@@ -1,0 +1,74 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\EvaluationFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+#[Fillable([
+    'intern_id',
+    'observation_days',
+    'asked_unprompted_count',
+    'self_tested_count',
+    'needed_push_count',
+    'talked_to_colleagues_count',
+    'found_own_errors_count',
+    'extra_initiative_count',
+    'found_error_obvious',
+    'found_error_edge_case',
+    'found_error_illogical',
+    'recommendation',
+    'justification',
+    'final_review_date',
+])]
+class Evaluation extends Model
+{
+    /** @use HasFactory<EvaluationFactory> */
+    use HasFactory;
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'observation_days' => 'integer',
+            'asked_unprompted_count' => 'integer',
+            'self_tested_count' => 'integer',
+            'needed_push_count' => 'integer',
+            'talked_to_colleagues_count' => 'integer',
+            'found_own_errors_count' => 'integer',
+            'extra_initiative_count' => 'integer',
+            'found_error_obvious' => 'boolean',
+            'found_error_edge_case' => 'boolean',
+            'found_error_illogical' => 'boolean',
+            'final_review_date' => 'date',
+        ];
+    }
+
+    /**
+     * Der bewertete Praktikant.
+     *
+     * @return BelongsTo<Intern, $this>
+     */
+    public function intern(): BelongsTo
+    {
+        return $this->belongsTo(Intern::class);
+    }
+
+    /**
+     * Die Einzelnoten, eine je Kriterium.
+     *
+     * @return HasMany<Score, $this>
+     */
+    public function scores(): HasMany
+    {
+        return $this->hasMany(Score::class);
+    }
+}

@@ -1,0 +1,122 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Criterion;
+use App\Models\Department;
+use App\Models\Evaluation;
+use App\Models\Intern;
+use App\Models\Score;
+use App\Models\TargetGroup;
+use App\Models\User;
+use Database\Seeders\CriterionSeeder;
+use Database\Seeders\TargetGroupSeeder;
+use Illuminate\Database\QueryException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class DataModelTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_department_head_is_a_member_of_the_department_they_lead(): void
+    {
+        $department = Department::factory()->create();
+        $head = $department->head->fresh();
+
+        $this->assertTrue($head->department->is($department));
+        $this->assertTrue($head->ledDepartment->is($department));
+        $this->assertTrue($department->members->contains($head));
+    }
+
+    public function test_intern_is_linked_to_mentor_target_group_and_evaluation(): void
+    {
+        $mentor = User::factory()->create();
+        $targetGroup = TargetGroup::factory()->create();
+        $intern = Intern::factory()->for($mentor, 'mentor')->for($targetGroup)->create();
+        $evaluation = Evaluation::factory()->for($intern)->create();
+        Score::factory()->count(2)->for($evaluation)->create();
+
+        $this->assertTrue($intern->mentor->is($mentor));
+        $this->assertTrue($intern->targetGroup->is($targetGroup));
+        $this->assertTrue($intern->evaluation->is($evaluation));
+        $this->assertCount(2, $intern->evaluation->scores);
+        $this->assertTrue($mentor->mentoredInterns->contains($intern));
+        $this->assertTrue($targetGroup->interns->contains($intern));
+    }
+
+    public function test_an_intern_can_have_only_one_evaluation(): void
+    {
+        $intern = Intern::factory()->create();
+        Evaluation::factory()->for($intern)->create();
+
+        $this->expectException(QueryException::class);
+
+        Evaluation::factory()->for($intern)->create();
+    }
+
+    public function test_an_evaluation_can_grade_each_criterion_only_once(): void
+    {
+        $evaluation = Evaluation::factory()->create();
+        $criterion = Criterion::factory()->create();
+        Score::factory()->for($evaluation)->for($criterion)->create();
+
+        $this->expectException(QueryException::class);
+
+        Score::factory()->for($evaluation)->for($criterion)->create();
+    }
+
+    public function test_a_criterion_with_scores_cannot_be_deleted(): void
+    {
+        $score = Score::factory()->create();
+
+        $this->expectException(QueryException::class);
+
+        $score->criterion->delete();
+    }
+
+    public function test_deleting_an_intern_deletes_their_evaluation_and_scores(): void
+    {
+        $score = Score::factory()->create();
+
+        $score->evaluation->intern->delete();
+
+        $this->assertDatabaseCount('evaluations', 0);
+        $this->assertDatabaseCount('scores', 0);
+    }
+
+    public function test_reference_data_seeders_create_target_groups_and_criteria(): void
+    {
+        $this->seed([TargetGroupSeeder::class, CriterionSeeder::class]);
+
+        $this->assertSame(5, TargetGroup::count());
+        $this->assertSame(1, TargetGroup::where('name', 'Praxissemester')->sole()->max_not_observed_per_area);
+        $this->assertSame(2, TargetGroup::where('threshold_applies', false)->count());
+
+        $this->assertSame(7, Criterion::where('area', 'fachlich')->count());
+        $this->assertSame(5, Criterion::where('area', 'sachlich')->count());
+        $this->assertSame(4, Criterion::where('area', 'persoenlich')->count());
+        $this->assertSame(['Prüfblick'], Criterion::where('is_calculated', true)->pluck('name')->all());
+    }
+
+    public function test_reference_data_seeders_can_run_twice(): void
+    {
+        $this->seed([TargetGroupSeeder::class, CriterionSeeder::class]);
+        $this->seed([TargetGroupSeeder::class, CriterionSeeder::class]);
+
+        $this->assertSame(5, TargetGroup::count());
+        $this->assertSame(16, Criterion::count());
+    }
+
+    public function test_database_seeder_creates_the_example_from_the_excel(): void
+    {
+        $this->seed();
+
+        $intern = Intern::where('name', 'Beispiel Praktikant')->sole();
+
+        $this->assertSame('Azubi-Anwärter', $intern->targetGroup->name);
+        $this->assertSame('Entwicklung', $intern->mentor->department->name);
+        $this->assertCount(15, $intern->evaluation->scores);
+        $this->assertSame(1, $intern->evaluation->scores->where('not_observed', true)->count());
+    }
+}
