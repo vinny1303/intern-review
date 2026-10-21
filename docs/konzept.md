@@ -201,7 +201,7 @@ Abgeleitete Werte (im Diagramm `/name`) werden berechnet und nicht eingegeben. K
 | Framework | Laravel, aktuelle Version: 13 |
 | Oberfläche | Blade |
 | Anmeldung | einfacher Login (Blade-Formular + Laravel-Authentifizierung), ohne Starter-Kit-Extras |
-| Datenbank | MySQL |
+| Datenbank | SQLite | nutzbar ohne Admin Rechte |
 | Betrieb | lokal (Prototyp) |
 | Testdaten | Seeder für Abteilung, Benutzer, Zielgruppen und Kriterien |
 
