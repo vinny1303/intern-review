@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\Area;
 use App\Models\Criterion;
 use Illuminate\Database\Seeder;
 
@@ -16,7 +17,7 @@ class CriterionSeeder extends Seeder
     {
         /** @var array<string, list<string>> $criteriaByArea */
         $criteriaByArea = [
-            'fachlich' => [
+            Area::Fachlich->value => [
                 'Prüfblick',
                 'Code-Verständnis',
                 'Projekt-Verständnis',
@@ -25,14 +26,14 @@ class CriterionSeeder extends Seeder
                 'Testverhalten',
                 'Ergebnisqualität',
             ],
-            'sachlich' => [
+            Area::Sachlich->value => [
                 'Nachfragen',
                 'Mentoring-Aufwand',
                 'Eigeninitiative',
                 'Selbstständigkeit',
                 'Sorgfalt',
             ],
-            'persoenlich' => [
+            Area::Persoenlich->value => [
                 'Interaktion im Team',
                 'Interesse über Aufgabe',
                 'Umgang mit Rückmeldung',

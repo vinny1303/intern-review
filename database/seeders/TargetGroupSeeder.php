@@ -8,10 +8,11 @@ use Illuminate\Database\Seeder;
 class TargetGroupSeeder extends Seeder
 {
     /**
-     * Die Zielgruppen aus dem Blatt "Listen" der Excel.
+     * Die Zielgruppen für den Prototyp.
      *
-     * Beim Praxissemester gilt die strengere Grenze von 1 n.b. je Bereich.
-     * Bei Schülerpraktikum und Orientierung entfallen Schwelle und "Belastbar?".
+     * Der Prototyp startet mit zwei der fünf Zielgruppen aus dem Blatt "Listen" der Excel.
+     * Sie decken beide Schwellenregeln ab: Azubi-Anwärter und Festanstellung.
+     * Praxissemester, Schülerpraktikum und Orientierung folgen später als weitere Einträge.
      */
     public function run(): void
     {
@@ -19,9 +20,6 @@ class TargetGroupSeeder extends Seeder
         $targetGroups = [
             ['name' => 'Azubi-Anwärter', 'threshold_applies' => true, 'max_not_observed_per_area' => 2],
             ['name' => 'Festanstellung / Dual-Studium', 'threshold_applies' => true, 'max_not_observed_per_area' => 2],
-            ['name' => 'Praxissemester', 'threshold_applies' => true, 'max_not_observed_per_area' => 1],
-            ['name' => 'Schülerpraktikum', 'threshold_applies' => false, 'max_not_observed_per_area' => 2],
-            ['name' => 'Orientierung', 'threshold_applies' => false, 'max_not_observed_per_area' => 2],
         ];
 
         foreach ($targetGroups as $targetGroup) {

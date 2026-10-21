@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Enums\Area;
+use App\Enums\Recommendation;
 use App\Models\Criterion;
 use App\Models\Department;
 use App\Models\Evaluation;
@@ -89,14 +91,26 @@ class DataModelTest extends TestCase
     {
         $this->seed([TargetGroupSeeder::class, CriterionSeeder::class]);
 
-        $this->assertSame(5, TargetGroup::count());
-        $this->assertSame(1, TargetGroup::where('name', 'Praxissemester')->sole()->max_not_observed_per_area);
-        $this->assertSame(2, TargetGroup::where('threshold_applies', false)->count());
+        $this->assertEqualsCanonicalizing(
+            ['Azubi-Anwärter', 'Festanstellung / Dual-Studium'],
+            TargetGroup::pluck('name')->all(),
+        );
 
-        $this->assertSame(7, Criterion::where('area', 'fachlich')->count());
-        $this->assertSame(5, Criterion::where('area', 'sachlich')->count());
-        $this->assertSame(4, Criterion::where('area', 'persoenlich')->count());
+        $this->assertSame(7, Criterion::where('area', Area::Fachlich)->count());
+        $this->assertSame(5, Criterion::where('area', Area::Sachlich)->count());
+        $this->assertSame(4, Criterion::where('area', Area::Persoenlich)->count());
         $this->assertSame(['Prüfblick'], Criterion::where('is_calculated', true)->pluck('name')->all());
+    }
+
+    public function test_area_and_recommendation_are_cast_to_enums(): void
+    {
+        $criterion = Criterion::factory()->create(['area' => Area::Sachlich]);
+        $evaluation = Evaluation::factory()->create(['recommendation' => Recommendation::NichtWeiterverfolgen]);
+
+        $this->assertSame(Area::Sachlich, $criterion->fresh()->area);
+        $this->assertSame('Persönlich', Area::Persoenlich->label());
+        $this->assertSame(Recommendation::NichtWeiterverfolgen, $evaluation->fresh()->recommendation);
+        $this->assertSame('nicht weiterverfolgen', Recommendation::NichtWeiterverfolgen->label());
     }
 
     public function test_reference_data_seeders_can_run_twice(): void
@@ -104,7 +118,7 @@ class DataModelTest extends TestCase
         $this->seed([TargetGroupSeeder::class, CriterionSeeder::class]);
         $this->seed([TargetGroupSeeder::class, CriterionSeeder::class]);
 
-        $this->assertSame(5, TargetGroup::count());
+        $this->assertSame(2, TargetGroup::count());
         $this->assertSame(16, Criterion::count());
     }
 

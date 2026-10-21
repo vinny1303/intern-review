@@ -63,6 +63,7 @@ Diese Punkte gehören bewusst nicht zum Prototyp:
 - **Import der bestehenden Excel-Daten**, weil bisher kaum Daten vorhanden sind
 - **PDF-Export, Benachrichtigungen, Zeugniserstellung, Zeiterfassung**
 - **Produktivbetrieb und Hosting.** Der Prototyp läuft lokal.
+- **Alle fünf Zielgruppen.** Der Prototyp startet mit *Azubi-Anwärter* und *Festanstellung / Dual-Studium*, die beide Schwellenregeln abdecken. *Praxissemester*, *Schülerpraktikum* und *Orientierung* kommen später als weitere Einträge hinzu. Ihre Regeln stehen bereits in Kapitel 5.
 
 ### Mögliche Erweiterungen
 
