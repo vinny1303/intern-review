@@ -1,11 +1,11 @@
 <mxfile host="app.diagrams.net">
   <diagram id="er" name="Datenmodell">
-    <mxGraphModel dx="1855" dy="1194" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="1300" math="0" shadow="0">
+    <mxGraphModel dx="686" dy="442" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="1300" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="benutzer" parent="1" style="shape=table;startSize=30;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;" value="BENUTZER" vertex="1">
-          <mxGeometry height="140" width="300" x="920" y="70" as="geometry" />
+          <mxGeometry height="162" width="300" x="920" y="70" as="geometry" />
         </mxCell>
         <mxCell id="benutzer_r0" parent="benutzer" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;strokeColor=#6c8ebf;" value="" vertex="1">
           <mxGeometry height="22" width="300" y="30" as="geometry" />
@@ -97,6 +97,24 @@
             <mxRectangle height="22" width="90" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
+        <mxCell id="benutzer_r5" parent="benutzer" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;strokeColor=#6c8ebf;" value="" vertex="1">
+          <mxGeometry height="22" width="300" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="benutzer_r5_c0" parent="benutzer_r5" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;fontSize=11;fontStyle=1;align=center;fontSize=10;" value="FK" vertex="1">
+          <mxGeometry height="22" width="50" as="geometry">
+            <mxRectangle height="22" width="50" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="benutzer_r5_c1" parent="benutzer_r5" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;fontSize=11;align=left;spacingLeft=6;" value="abteilung_id" vertex="1">
+          <mxGeometry height="22" width="160" x="50" as="geometry">
+            <mxRectangle height="22" width="160" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="benutzer_r5_c2" parent="benutzer_r5" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;fontSize=11;align=left;spacingLeft=6;fontColor=#555555;" value="bigint" vertex="1">
+          <mxGeometry height="22" width="90" x="210" as="geometry">
+            <mxRectangle height="22" width="90" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
         <mxCell id="zielgruppe" parent="1" style="shape=table;startSize=30;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;" value="ZIELGRUPPE" vertex="1">
           <mxGeometry height="118" width="300" x="40" y="70" as="geometry" />
         </mxCell>
@@ -173,7 +191,7 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="praktikant" parent="1" style="shape=table;startSize=30;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;" value="PRAKTIKANT" vertex="1">
-          <mxGeometry height="250" width="300" x="480" y="70" as="geometry" />
+          <mxGeometry height="228" width="300" x="480" y="70" as="geometry" />
         </mxCell>
         <mxCell id="praktikant_r0" parent="praktikant" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;strokeColor=#6c8ebf;" value="" vertex="1">
           <mxGeometry height="22" width="300" y="30" as="geometry" />
@@ -337,26 +355,8 @@
             <mxRectangle height="22" width="90" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="praktikant_r9" parent="praktikant" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;strokeColor=#6c8ebf;" value="" vertex="1">
-          <mxGeometry height="22" width="300" y="228" as="geometry" />
-        </mxCell>
-        <mxCell id="praktikant_r9_c0" parent="praktikant_r9" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;fontSize=11;fontStyle=1;align=center;fontSize=10;" value="FK" vertex="1">
-          <mxGeometry height="22" width="50" as="geometry">
-            <mxRectangle height="22" width="50" as="alternateBounds" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="praktikant_r9_c1" parent="praktikant_r9" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;fontSize=11;align=left;spacingLeft=6;" value="abteilung_id" vertex="1">
-          <mxGeometry height="22" width="160" x="50" as="geometry">
-            <mxRectangle height="22" width="160" as="alternateBounds" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="praktikant_r9_c2" parent="praktikant_r9" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;fontSize=11;align=left;spacingLeft=6;fontColor=#555555;" value="bigint" vertex="1">
-          <mxGeometry height="22" width="90" x="210" as="geometry">
-            <mxRectangle height="22" width="90" as="alternateBounds" />
-          </mxGeometry>
-        </mxCell>
         <mxCell id="abteilung" parent="1" style="shape=table;startSize=30;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;" value="ABTEILUNG" vertex="1">
-          <mxGeometry height="96" width="300" x="920" y="270" as="geometry" />
+          <mxGeometry height="96" width="300" x="920" y="300" as="geometry" />
         </mxCell>
         <mxCell id="abteilung_r0" parent="abteilung" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;strokeColor=#6c8ebf;" value="" vertex="1">
           <mxGeometry height="22" width="300" y="30" as="geometry" />
@@ -1231,15 +1231,20 @@
             <mxRectangle height="22" width="90" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e_betreut" edge="1" parent="1" source="benutzer" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=12;endSize=12;fontSize=11;labelBackgroundColor=#ffffff;exitX=0;exitY=0.3214;exitDx=0;exitDy=0;entryX=1;entryY=0.18;entryDx=0;entryDy=0;" target="praktikant" value="betreut">
+        <mxCell id="e_betreut" edge="1" parent="1" source="benutzer" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=12;endSize=12;fontSize=11;labelBackgroundColor=#ffffff;exitX=0;exitY=0.2778;exitDx=0;exitDy=0;entryX=1;entryY=0.18;entryDx=0;entryDy=0;" target="praktikant" value="betreut">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e_leitet" edge="1" parent="1" source="benutzer" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERmandOne;endArrow=ERzeroToOne;startFill=0;endFill=0;startSize=12;endSize=12;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="abteilung" value="leitet">
+        <mxCell id="e_leitet" edge="1" parent="1" source="benutzer" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERmandOne;endArrow=ERzeroToOne;startFill=0;endFill=0;startSize=12;endSize=12;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.7;exitY=1;exitDx=0;exitDy=0;entryX=0.7;entryY=0;entryDx=0;entryDy=0;" target="abteilung" value="leitet">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="28" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e_umfasst" edge="1" parent="1" source="abteilung" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=12;endSize=12;fontSize=11;labelBackgroundColor=#ffffff;exitX=0;exitY=0.3125;exitDx=0;exitDy=0;entryX=1;entryY=0.92;entryDx=0;entryDy=0;" target="praktikant" value="umfasst">
+        <mxCell id="e_gehoert" edge="1" parent="1" source="benutzer" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERmandOne;endArrow=ERzeroToOne;startFill=0;endFill=0;startSize=12;endSize=12;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.3;exitY=1;exitDx=0;exitDy=0;entryX=0.3;entryY=0;entryDx=0;entryDy=0;" target="abteilung" value="gehört zu">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="28" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_umfasst" edge="1" parent="1" source="abteilung" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=12;endSize=12;fontSize=11;labelBackgroundColor=#ffffff;exitX=0;exitY=0.1042;exitDx=0;exitDy=0;entryX=1;entryY=0.96;entryDx=0;entryDy=0;" target="praktikant" value="umfasst">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="e_zg" edge="1" parent="1" source="zielgruppe" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=12;endSize=12;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5085;exitDx=0;exitDy=0;entryX=0;entryY=0.24;entryDx=0;entryDy=0;" target="praktikant" value="ordnet ein">
@@ -1253,7 +1258,7 @@
         <mxCell id="e_verfasst" edge="1" parent="1" source="benutzer" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=12;endSize=12;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.0794;entryDx=0;entryDy=0;" target="bewertung" value="verfasst">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1260" y="140" />
+              <mxPoint x="1260" y="151" />
               <mxPoint x="1260" y="470" />
             </Array>
           </mxGeometry>
@@ -1267,8 +1272,8 @@
         <mxCell id="title" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=12;" value="&lt;b style=&#39;font-size:16px&#39;&gt;Datenmodell Bewertung Praktika&lt;/b&gt;&lt;br&gt;ER-Modell, Krähenfuß-Notation · abgeleitet aus Bewertungsmatrix_Praktika.xlsx, Blatt „Bewertungen“ · Stand 21.10.2026" vertex="1">
           <mxGeometry height="50" width="900" x="40" y="10" as="geometry" />
         </mxCell>
-        <mxCell id="legend" parent="1" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=11;spacing=10;strokeColor=#999999;fillColor=#fffdf0;rounded=1;arcSize=3;" value="&lt;b&gt;Legende&lt;/b&gt;&lt;br&gt;┼┼ genau eins · ○┼ null oder eins · ○&amp;lt; null oder viele&lt;br&gt;Das Symbol an einem Kasten sagt, wie viele &lt;i&gt;davon&lt;/i&gt; zu &lt;i&gt;einem&lt;/i&gt; Gegenüber gehören.&lt;br&gt;PK Primärschlüssel · FK Fremdschlüssel · UK eindeutig&lt;br&gt;&lt;font color=&#39;#888888&#39;&gt;&lt;i&gt;/name&lt;/i&gt;&lt;/font&gt; = abgeleitet: wird berechnet, nicht eingegeben&lt;br&gt;Grau hinterlegt = Abschnitt im Formular (keine eigene Entity)&lt;br&gt;&lt;br&gt;&lt;b&gt;Entwurfsentscheidungen&lt;/b&gt;&lt;br&gt;1. Kriterien als Zeilen (KRITERIUM + EINZELNOTE), Bereich fachlich/sachlich/persönlich als Attribut. 16 Kriterien, Schnitte und Regeln je Bereich.&lt;br&gt;2. Belegkarte und Eichteil als Attribute der BEWERTUNG: feste Felder, genau einmal je Bewertung.&lt;br&gt;3. Prüfblick ist ein Kriterium mit berechnet = ja (Treffer + 1).&lt;br&gt;4. n.b. = note leer + nicht_beobachtet = ja. Zählt nicht in den Schnitt.&lt;br&gt;5. ZIELGRUPPE als Entity, weil sie Regeln steuert (Schwelle entfällt, n.b.-Grenze).&lt;br&gt;&lt;br&gt;&lt;b&gt;Ergänzungen / offene Punkte&lt;/b&gt;&lt;br&gt;• verfasser_id steht nicht in der Excel (Ergänzung).&lt;br&gt;• ABTEILUNG: In der Excel gibt es nur „Entwicklung“ (Titelzeile). Kann ein Leiter mehrere Abteilungen haben?&lt;br&gt;• Schwellenregel unterscheidet sich je Zielgruppe (Azubi-Anwärter vs. Rest): Logik in der Anwendung.&lt;br&gt;• Werden die Kriterien geändert? Sonst wären auch Spalten in BEWERTUNG möglich." vertex="1">
-          <mxGeometry height="390" width="380" x="920" y="490" as="geometry" />
+        <mxCell id="legend" parent="1" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=11;spacing=10;strokeColor=#999999;fillColor=#fffdf0;rounded=1;arcSize=3;" value="&lt;b&gt;Legende&lt;/b&gt;&lt;br&gt;┼┼ genau eins · ○┼ null oder eins · ○&amp;lt; null oder viele&lt;br&gt;Das Symbol an einem Kasten sagt, wie viele &lt;i&gt;davon&lt;/i&gt; zu &lt;i&gt;einem&lt;/i&gt; Gegenüber gehören.&lt;br&gt;PK Primärschlüssel · FK Fremdschlüssel · UK eindeutig&lt;br&gt;&lt;font color=&#39;#888888&#39;&gt;&lt;i&gt;/name&lt;/i&gt;&lt;/font&gt; = abgeleitet: wird berechnet, nicht eingegeben&lt;br&gt;Grau hinterlegt = Abschnitt im Formular (keine eigene Entity)&lt;br&gt;&lt;br&gt;&lt;b&gt;Entwurfsentscheidungen&lt;/b&gt;&lt;br&gt;1. Kriterien als Zeilen (KRITERIUM + EINZELNOTE), Bereich fachlich/sachlich/persönlich als Attribut. 16 Kriterien, Schnitte und Regeln je Bereich.&lt;br&gt;2. Belegkarte und Eichteil als Attribute der BEWERTUNG: feste Felder, genau einmal je Bewertung.&lt;br&gt;3. Prüfblick ist ein Kriterium mit berechnet = ja (Treffer + 1).&lt;br&gt;4. n.b. = note leer + nicht_beobachtet = ja. Zählt nicht in den Schnitt.&lt;br&gt;5. ZIELGRUPPE als Entity, weil sie Regeln steuert (Schwelle entfällt, n.b.-Grenze).&lt;br&gt;&lt;br&gt;&lt;b&gt;Ergänzungen / offene Punkte&lt;/b&gt;&lt;br&gt;• verfasser_id steht nicht in der Excel (Ergänzung).&lt;br&gt;• ABTEILUNG: In der Excel gibt es nur „Entwicklung“ (Titelzeile). Kann ein Leiter mehrere Abteilungen haben?&lt;br&gt;• Ein Benutzer gehört zu höchstens einer Abteilung. Gehören HR/Admin keiner an? (abteilung_id leer erlaubt)&lt;br&gt;• Regel: Der Leiter ist auch Mitglied seiner Abteilung.&lt;br&gt;• Ist die Abteilung des Praktikanten immer die seines Betreuers? Dann ist praktikant.abteilung_id redundant und fällt weg.&lt;br&gt;• Schwellenregel unterscheidet sich je Zielgruppe (Azubi-Anwärter vs. Rest): Logik in der Anwendung.&lt;br&gt;• Werden die Kriterien geändert? Sonst wären auch Spalten in BEWERTUNG möglich." vertex="1">
+          <mxGeometry height="450" width="380" x="920" y="490" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
