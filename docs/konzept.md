@@ -192,6 +192,22 @@ Das vollständige Diagramm (Krähenfuß-Notation) liegt in [`datenmodell.drawio`
 
 Abgeleitete Werte (im Diagramm `/name`) werden berechnet und nicht eingegeben. Kriterien werden deaktiviert, nie gelöscht, damit alte Bewertungen vollständig bleiben.
 
+### Namen im Code
+
+Tabellen und Spalten sind im Code englisch benannt (Laravel-Konvention). Fachliche Werte, für die es keine saubere Übersetzung gibt, bleiben deutsch (Bereich, Empfehlung).
+
+| Datenmodell | Tabelle | Wichtige Spalten |
+|---|---|---|
+| BENUTZER | `users` | `department_id`, `active` |
+| ABTEILUNG | `departments` | `head_id` (Leiter) |
+| ZIELGRUPPE | `target_groups` | `threshold_applies`, `max_not_observed_per_area` |
+| PRAKTIKANT | `interns` | `start_date` (von), `end_date` (bis), `duration_weeks`, `tasks`, `tool`, `mentor_id` (Betreuer) |
+| BEWERTUNG | `evaluations` | Belegkarte: `observation_days`, `asked_unprompted_count` (NF), `self_tested_count` (TE), `needed_push_count` (AN), `talked_to_colleagues_count` (KO), `found_own_errors_count` (SF), `extra_initiative_count` (EI) · Eichteil: `found_error_obvious`, `found_error_edge_case`, `found_error_illogical` · Entscheidung: `recommendation`, `justification`, `final_review_date` |
+| KRITERIUM | `criteria` | `area` (fachlich, sachlich, persoenlich), `name`, `sort_order`, `is_calculated`, `active` |
+| EINZELNOTE | `scores` | `grade`, `not_observed` |
+
+**Abweichung vom Diagramm:** `users.department_id` ist in der Datenbank leer erlaubt, obwohl jeder Benutzer zu genau einer Abteilung gehört. Grund: Benutzer und Abteilung verweisen gegenseitig aufeinander (`department_id` und `head_id`). Eine Abteilung braucht einen bestehenden Benutzer als Leiter, also muss eine der beiden Spalten zunächst leer sein dürfen. Die Regel prüft die Anwendung.
+
 ---
 
 ## 7. Technik
