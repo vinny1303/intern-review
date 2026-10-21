@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\Recommendation;
 use App\Models\Criterion;
+use App\Models\Evaluation;
 use App\Models\Intern;
 use App\Models\TargetGroup;
 use App\Models\User;
@@ -12,11 +13,45 @@ use Illuminate\Database\Seeder;
 class InternSeeder extends Seeder
 {
     /**
-     * Testdaten: die Beispielzeile aus dem Blatt "Bewertungen" der Excel.
+     * Testdaten: die Beispielzeile aus der Excel und weitere Praktikanten.
      *
-     * Erwartet, dass Zielgruppen, Kriterien und der Test-Betreuer bereits angelegt sind.
+     * Die Praktikanten verteilen sich so auf Betreuer und Abteilungen, dass sich
+     * die Sichtbarkeit von Hand prüfen lässt. Erwartet, dass Zielgruppen, Kriterien
+     * und die Test-Benutzer bereits angelegt sind.
      */
     public function run(): void
+    {
+        $this->createExampleFromExcel();
+
+        $azubi = TargetGroup::where('name', 'Azubi-Anwärter')->sole();
+        $permanent = TargetGroup::where('name', 'Festanstellung / Dual-Studium')->sole();
+
+        Intern::factory()
+            ->for(User::where('email', 'betreuer@example.com')->sole(), 'mentor')
+            ->for($permanent)
+            ->create(['name' => 'Anna Beispiel', 'start_date' => '2026-10-19', 'end_date' => '2026-10-30']);
+
+        Intern::factory()
+            ->for(User::where('email', 'betreuer2@example.com')->sole(), 'mentor')
+            ->for($azubi)
+            ->has(Evaluation::factory()->state([
+                'observation_days' => 6,
+                'found_error_obvious' => true,
+                'found_error_edge_case' => false,
+                'found_error_illogical' => false,
+            ]), 'evaluation')
+            ->create(['name' => 'Ben Beispiel', 'start_date' => '2026-10-12', 'end_date' => '2026-10-23']);
+
+        Intern::factory()
+            ->for(User::where('email', 'betreuer.vertrieb@example.com')->sole(), 'mentor')
+            ->for($permanent)
+            ->create(['name' => 'Clara Beispiel', 'start_date' => '2026-10-19', 'end_date' => '2026-10-30']);
+    }
+
+    /**
+     * Die Beispielzeile aus dem Blatt "Bewertungen" der Excel, mit abgeschlossener Bewertung.
+     */
+    private function createExampleFromExcel(): void
     {
         $intern = Intern::create([
             'name' => 'Beispiel Praktikant',

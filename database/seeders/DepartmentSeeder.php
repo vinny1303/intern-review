@@ -9,25 +9,45 @@ use Illuminate\Database\Seeder;
 class DepartmentSeeder extends Seeder
 {
     /**
-     * Testdaten: Abteilung Entwicklung mit einem Abteilungsleiter und einem Betreuer.
+     * Testdaten: zwei Abteilungen mit je einem Abteilungsleiter und Betreuern.
      *
-     * Beide melden sich mit dem Passwort "password" an.
+     * Alle melden sich mit dem Passwort "password" an.
      */
     public function run(): void
     {
-        $head = User::factory()->create([
-            'name' => 'Test Abteilungsleiter',
-            'email' => 'leiter@example.com',
-        ]);
+        $this->createDepartment(
+            'Entwicklung',
+            ['name' => 'Test Abteilungsleiter', 'email' => 'leiter@example.com'],
+            [
+                ['name' => 'Test Betreuer', 'email' => 'betreuer@example.com'],
+                ['name' => 'Test Betreuer 2', 'email' => 'betreuer2@example.com'],
+            ],
+        );
 
+        $this->createDepartment(
+            'Vertrieb',
+            ['name' => 'Test Abteilungsleiter Vertrieb', 'email' => 'leiter.vertrieb@example.com'],
+            [
+                ['name' => 'Test Betreuer Vertrieb', 'email' => 'betreuer.vertrieb@example.com'],
+            ],
+        );
+    }
+
+    /**
+     * Legt eine Abteilung mit Leiter und Betreuern an.
+     *
+     * @param  array{name: string, email: string}  $head
+     * @param  list<array{name: string, email: string}>  $mentors
+     */
+    private function createDepartment(string $name, array $head, array $mentors): void
+    {
         $department = Department::factory()->create([
-            'name' => 'Entwicklung',
-            'head_id' => $head->id,
+            'name' => $name,
+            'head_id' => User::factory()->create($head)->id,
         ]);
 
-        User::factory()->for($department)->create([
-            'name' => 'Test Betreuer',
-            'email' => 'betreuer@example.com',
-        ]);
+        foreach ($mentors as $mentor) {
+            User::factory()->for($department)->create($mentor);
+        }
     }
 }

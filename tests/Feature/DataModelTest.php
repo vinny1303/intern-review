@@ -133,4 +133,15 @@ class DataModelTest extends TestCase
         $this->assertCount(15, $intern->evaluation->scores);
         $this->assertSame(1, $intern->evaluation->scores->where('not_observed', true)->count());
     }
+
+    public function test_database_seeder_spreads_interns_across_mentors_and_departments(): void
+    {
+        $this->seed();
+
+        $this->assertSame(2, User::where('email', 'betreuer@example.com')->sole()->mentoredInterns()->count());
+        $this->assertSame(1, User::where('email', 'betreuer2@example.com')->sole()->mentoredInterns()->count());
+        $this->assertSame(1, User::where('email', 'betreuer.vertrieb@example.com')->sole()->mentoredInterns()->count());
+        $this->assertSame(2, Department::count());
+        $this->assertSame(2, Evaluation::count());
+    }
 }
