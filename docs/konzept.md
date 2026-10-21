@@ -87,7 +87,6 @@ Es gibt keine Rollen-Spalte. Die Rolle ergibt sich aus den Daten:
 
 - Jeder Benutzer gehört zu genau einer Abteilung.
 - Ein Abteilungsleiter leitet genau eine Abteilung und gehört selbst zu ihr.
-- Ein Abteilungsleiter kann zugleich Betreuer sein.
 - Die Abteilung eines Praktikanten ist die Abteilung seines Betreuers.
 
 ---
@@ -203,7 +202,8 @@ Wegen der späteren Integration in die Plattform gilt:
 | O8 | Was bedeuten die Kürzel NF, TE, AN, KO, SF und EI? (aus der Doku übernehmen) |
 | O9 | Unstimmigkeit in der Excel: Die Anleitung nennt **vier** Zielgruppen, das Blatt *Listen* enthält **fünf**. |
 | O10 | Unstimmigkeit in der Excel: Die Formeln prüfen auf „Festanstellung“, in der Liste steht „Festanstellung / Dual-Studium“. Die Anwendung ordnet die Regeln je Zielgruppe ausdrücklich zu. |
-| O11 | Darf jeder Benutzer Betreuer sein? Wenn ja, bietet die Auswahl beim Anlegen eines Praktikanten alle aktiven Benutzer der Abteilung an. Wenn nein, braucht es ein Feld `benutzer.ist_betreuer` (ja/nein). Keine Rollen-Spalte, weil eine Person zugleich Betreuer und Abteilungsleiter sein kann. |
+| O11 | Darf jeder Benutzer Betreuer sein? Wenn ja, bietet die Auswahl beim Anlegen eines Praktikanten alle aktiven Benutzer der Abteilung an. Wenn nein, braucht es ein Feld `benutzer.ist_betreuer` (ja/nein). |
+| O12 | Darf ein Abteilungsleiter zugleich Betreuer sein? Ändert das Datenmodell nicht, nur eine Prüfung beim Zuweisen des Betreuers. |
 
 ## 9. Nächste Schritte
 
