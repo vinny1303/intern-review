@@ -19,7 +19,7 @@ Die Anwendung entsteht zunächst als **Prototyp**. Eine Version davon soll spät
 | **Listen** | Auswahlwerte (Zielgruppe, Dauer, ja/nein, Note, Empfehlung) |
 | **Anleitung** | Kurzanleitung, Farben, Ablauf, Notenskala |
 
-Das Blatt *Bewertungen* besteht aus diesen Blöcken: Kopfdaten, Belegkarte, Eichteil, Fachlich, Sachlich, Persönlich, Auswertung und Entscheidung.
+Das Blatt *Bewertungen* besteht aus den Blöcken: Kopfdaten, Belegkarte, Eichteil, Fachlich, Sachlich, Persönlich, Auswertung und Entscheidung.
 
 ### Heutiger Ablauf (laut Anleitung)
 
@@ -45,7 +45,7 @@ Das Blatt *Bewertungen* besteht aus diesen Blöcken: Kopfdaten, Belegkarte, Eich
 | Nr | Anforderung |
 |---|---|
 | F1 | **Anmeldung** mit E-Mail und Passwort, ohne Registrierung und ohne E-Mail-Bestätigung |
-| F2 | **Praktikanten anlegen und bearbeiten**: Name, Zeitraum, Zielgruppe, Dauer, Aufgabe(n), Werkzeug, Betreuer |
+| F2 | **Praktikanten anlegen (Abteilungsleiter) und bearbeiten**: Name, Zeitraum, Zielgruppe, Dauer, Aufgabe(n), Werkzeug, Betreuer |
 | F3 | **Bewertung erfassen**: Belegkarte, Eichteil, Einzelnoten (1–4 oder n.b.), Empfehlung, Begründung, Endabnahme. Die Bewertung kann schrittweise gefüllt werden, passend zum Ablauf über das Praktikum. |
 | F4 | **Automatische Berechnung** aller abgeleiteten Werte (siehe Kapitel 5). Berechnete Werte können nicht von Hand überschrieben werden. |
 | F5 | **Abweichung kennzeichnen**, wenn die Empfehlung vom Vorschlag abweicht |
@@ -78,17 +78,31 @@ Diese Punkte sind so vorbereitet, dass sie später mit wenig Aufwand ergänzt we
 
 ## 4. Rollen und Rechte
 
+### Rollen
+
 Es gibt keine Rollen-Spalte. Die Rolle ergibt sich aus den Daten:
 
-| Rolle | Woran erkennbar | Sieht | Bearbeitet |
-|---|---|---|---|
-| **Betreuer** | Praktikanten verweisen auf ihn (`betreuer_id`) | eigene Praktikanten und deren Bewertungen | eigene Praktikanten und deren Bewertungen |
-| **Abteilungsleiter** | leitet eine Abteilung (`leiter_id`) | alle Praktikanten der Abteilung | offen, siehe Kapitel 8 |
+| Rolle | Woran erkennbar |
+|---|---|
+| **Betreuer** | Praktikanten verweisen auf ihn (`praktikant.betreuer_id`) |
+| **Abteilungsleiter** | leitet eine Abteilung (`abteilung.leiter_id`) |
 
 - Jeder Benutzer gehört zu genau einer Abteilung.
 - Ein Abteilungsleiter leitet genau eine Abteilung und gehört selbst zu ihr.
 - Ein Abteilungsleiter kann zugleich Betreuer sein.
 - Die Abteilung eines Praktikanten ist die Abteilung seines Betreuers.
+
+### Rechte
+
+| Aktion | Betreuer | Abteilungsleiter |
+|---|---|---|
+| Praktikant anlegen und Betreuer zuweisen | – | ✔ für die eigene Abteilung |
+| Praktikant ansehen | eigene | alle der Abteilung |
+| Kopfdaten bearbeiten | eigene | offen (O3) |
+| Bewertung erfassen und bearbeiten | eigene | offen (O3) |
+| Übersicht (Matrix) | eigene | alle der Abteilung |
+
+Beim Anlegen wählt der Abteilungsleiter den Betreuer aus den Mitgliedern seiner Abteilung (siehe O11).
 
 ---
 
@@ -120,6 +134,15 @@ Die Regeln sind aus den Formeln und Kommentaren des Blatts *Bewertungen* abgelei
 - **TE-Anteil** = TE ÷ Beobachtungstage. *Hinweis:* Über 50 % ist die Schwelle für Note 4 im Testverhalten.
 - **AN je Tag** = AN ÷ Beobachtungstage, auf 2 Stellen gerundet. *Hinweis für „Nachfragen“:* kein AN = 4, unter 0,3 = 3, fast täglich = 2, ständig = 1.
 - Beide Hinweise sind **Orientierungshilfen**. Die Note setzt weiterhin der Betreuer.
+
+| Kürzel | Bedeutung |
+|---|---|
+| NF | von selbst nachgefragt |
+| TE | von Fertigmeldung selbst getestet, Sonderfall benannt |
+| AN | musste angeschoben werden |
+| KO | fachlich mit Kollegen geredet |
+| SF | Fehler selbst gefunden, ohne Hinweis |
+| EI | ergänzt oder verbessert, ohne dass es dran stand |
 
 ### Eichteil und Prüfblick
 
@@ -175,7 +198,7 @@ Abgeleitete Werte (im Diagramm `/name`) werden berechnet und nicht eingegeben. K
 
 | Thema | Entscheidung |
 |---|---|
-| Framework | Laravel, aktuelle Version |
+| Framework | Laravel, aktuelle Version: 13 |
 | Oberfläche | Blade |
 | Anmeldung | einfacher Login (Blade-Formular + Laravel-Authentifizierung), ohne Starter-Kit-Extras |
 | Datenbank | MySQL |
@@ -191,19 +214,19 @@ Wegen der späteren Integration in die Plattform gilt:
 
 ## 8. Offene Punkte
 
-| Nr | Frage |
-|---|---|
-| O1 | Wer pflegt Kriterien und Zielgruppen, wenn sie sich ändern? |
-| O2 | Wer legt Praktikanten an, der Betreuer selbst? |
-| O3 | Darf der Abteilungsleiter Bewertungen nur ansehen oder auch bearbeiten? |
-| O4 | Ist eine Bewertung nach der Endabnahme gesperrt? |
-| O5 | Ist die Begründung immer Pflicht oder nur bei Abweichung? |
-| O6 | Prüfblick bei Schülerpraktikum und Orientierung: leer oder von Hand? |
-| O7 | Was passiert, wenn der Betreuer nach der Bewertung wechselt? Ohne `verfasser_id` ist dann nicht mehr sichtbar, wer bewertet hat. |
-| O8 | Was bedeuten die Kürzel NF, TE, AN, KO, SF und EI? (aus der Doku übernehmen) |
-| O9 | Unstimmigkeit in der Excel: Die Anleitung nennt **vier** Zielgruppen, das Blatt *Listen* enthält **fünf**. |
-| O10 | Unstimmigkeit in der Excel: Die Formeln prüfen auf „Festanstellung“, in der Liste steht „Festanstellung / Dual-Studium“. Die Anwendung ordnet die Regeln je Zielgruppe ausdrücklich zu. |
-| O11 | Darf jeder Benutzer Betreuer sein? Wenn ja, bietet die Auswahl beim Anlegen eines Praktikanten alle aktiven Benutzer der Abteilung an. Wenn nein, braucht es ein Feld `benutzer.ist_betreuer` (ja/nein). Keine Rollen-Spalte, weil eine Person zugleich Betreuer und Abteilungsleiter sein kann. |
+| Nr | Frage | Antwort / Status|
+|---|---|---|
+| O1 | Wer pflegt Kriterien und Zielgruppen, wenn sie sich ändern? | offen |
+| O2 | Wer legt Praktikanten an, der Betreuer selbst? | Der Abteilungsleiter legt Praktikanten an |
+| O3 | Darf der Abteilungsleiter Bewertungen nur ansehen oder auch bearbeiten? | offen |
+| O4 | Ist eine Bewertung nach der Endabnahme gesperrt? | offen |
+| O5 | Ist die Begründung immer Pflicht oder nur bei Abweichung? | offen |
+| O6 | Prüfblick bei Schülerpraktikum und Orientierung: leer oder von Hand? | offen |
+| O7 | Was passiert, wenn der Betreuer nach der Bewertung wechselt? Ohne `verfasser_id` ist dann nicht mehr sichtbar, wer bewertet hat. | offen (wird warhscheinlich nicht passieren) |
+| O8 | Was bedeuten die Kürzel NF, TE, AN, KO, SF und EI? (aus der Doku übernehmen) | ergänzt |
+| O9 | Unstimmigkeit in der Excel: Die Anleitung nennt **vier** Zielgruppen, das Blatt *Listen* enthält **fünf**. | nicht relevant |
+| O10 | Unstimmigkeit in der Excel: Die Formeln prüfen auf „Festanstellung“, in der Liste steht „Festanstellung / Dual-Studium“. Die Anwendung ordnet die Regeln je Zielgruppe ausdrücklich zu. | nicht relevant |
+| O11 | Darf jeder Benutzer Betreuer sein? Wenn ja, bietet die Auswahl beim Anlegen eines Praktikanten alle aktiven Benutzer der Abteilung an. Wenn nein, braucht es ein Feld `benutzer.ist_betreuer` (ja/nein). Keine Rollen-Spalte, weil eine Person zugleich Betreuer und Abteilungsleiter sein kann. | offen (wahrscheinlich dürfen Abteilungsleiter keine Betreuer sein) |
 
 ## 9. Nächste Schritte
 
@@ -211,3 +234,4 @@ Wegen der späteren Integration in die Plattform gilt:
 2. Laravel-Projekt aufsetzen (lokal, MySQL)
 3. Migrations, Models und Seeder nach dem Datenmodell anlegen
 4. Funktionen umsetzen: Login → Praktikanten → Bewertungsformular → Berechnungen → Übersicht
+
