@@ -227,6 +227,7 @@ Wegen der späteren Integration in die Plattform gilt:
 | O9 | Unstimmigkeit in der Excel: Die Anleitung nennt **vier** Zielgruppen, das Blatt *Listen* enthält **fünf**. | nicht relevant |
 | O10 | Unstimmigkeit in der Excel: Die Formeln prüfen auf „Festanstellung“, in der Liste steht „Festanstellung / Dual-Studium“. Die Anwendung ordnet die Regeln je Zielgruppe ausdrücklich zu. | nicht relevant |
 | O11 | Darf jeder Benutzer Betreuer sein? Wenn ja, bietet die Auswahl beim Anlegen eines Praktikanten alle aktiven Benutzer der Abteilung an. Wenn nein, braucht es ein Feld `benutzer.ist_betreuer` (ja/nein). Keine Rollen-Spalte, weil eine Person zugleich Betreuer und Abteilungsleiter sein kann. | offen (wahrscheinlich dürfen Abteilungsleiter keine Betreuer sein) |
+| O12 |Darf ein Abteilungsleiter zugleich Betreuer sein? Ändert das Datenmodell nicht, nur eine Prüfung beim Zuweisen des Betreuers. | offen
 
 ## 9. Nächste Schritte
 
