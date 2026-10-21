@@ -34,7 +34,7 @@ return new class extends Migration
             $table->boolean('found_error_illogical')->nullable();
 
             // Entscheidung
-            $table->enum('recommendation', ['weiterverfolgen', 'offen', 'nicht_weiterverfolgen'])->nullable();
+            $table->enum('recommendation', ['pursue', 'open', 'do_not_pursue'])->nullable();
             $table->text('justification')->nullable();
             $table->date('final_review_date')->nullable();
 

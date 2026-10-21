@@ -7,9 +7,9 @@ namespace App\Enums;
  */
 enum Recommendation: string
 {
-    case Weiterverfolgen = 'weiterverfolgen';
-    case Offen = 'offen';
-    case NichtWeiterverfolgen = 'nicht_weiterverfolgen';
+    case Pursue = 'pursue';
+    case Open = 'open';
+    case DoNotPursue = 'do_not_pursue';
 
     /**
      * Bezeichnung für die Oberfläche.
@@ -17,9 +17,9 @@ enum Recommendation: string
     public function label(): string
     {
         return match ($this) {
-            self::Weiterverfolgen => 'weiterverfolgen',
-            self::Offen => 'offen',
-            self::NichtWeiterverfolgen => 'nicht weiterverfolgen',
+            self::Pursue => 'weiterverfolgen',
+            self::Open => 'offen',
+            self::DoNotPursue => 'nicht weiterverfolgen',
         };
     }
 }

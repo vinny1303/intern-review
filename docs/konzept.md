@@ -195,7 +195,7 @@ Abgeleitete Werte (im Diagramm `/name`) werden berechnet und nicht eingegeben. K
 
 ### Namen im Code
 
-Tabellen und Spalten sind im Code englisch benannt (Laravel-Konvention). Fachliche Werte, für die es keine saubere Übersetzung gibt, bleiben deutsch (Bereich, Empfehlung).
+Der Code ist durchgehend englisch benannt (Laravel-Konvention): Tabellen, Spalten, Klassen und gespeicherte Werte. Deutsch erscheint nur in der Oberfläche, z. B. über `label()` der Enums. Kommentare dürfen deutsch sein.
 
 | Datenmodell | Tabelle | Wichtige Spalten |
 |---|---|---|
@@ -204,8 +204,19 @@ Tabellen und Spalten sind im Code englisch benannt (Laravel-Konvention). Fachlic
 | ZIELGRUPPE | `target_groups` | `threshold_applies`, `max_not_observed_per_area` |
 | PRAKTIKANT | `interns` | `start_date` (von), `end_date` (bis), `duration_weeks`, `tasks`, `tool`, `mentor_id` (Betreuer) |
 | BEWERTUNG | `evaluations` | Belegkarte: `observation_days`, `asked_unprompted_count` (NF), `self_tested_count` (TE), `needed_push_count` (AN), `talked_to_colleagues_count` (KO), `found_own_errors_count` (SF), `extra_initiative_count` (EI) · Eichteil: `found_error_obvious`, `found_error_edge_case`, `found_error_illogical` · Entscheidung: `recommendation`, `justification`, `final_review_date` |
-| KRITERIUM | `criteria` | `area` (fachlich, sachlich, persoenlich), `name`, `sort_order`, `is_calculated`, `active` |
+| KRITERIUM | `criteria` | `area`, `name`, `sort_order`, `is_calculated`, `active` |
 | EINZELNOTE | `scores` | `grade`, `not_observed` |
+
+Festgelegte Werte (Enums in `app/Enums`):
+
+| Fachbegriff | Enum | Gespeicherter Wert |
+|---|---|---|
+| Bereich fachlich | `Area::Technical` | `technical` |
+| Bereich sachlich | `Area::WorkHabits` | `work_habits` |
+| Bereich persönlich | `Area::Personal` | `personal` |
+| Empfehlung weiterverfolgen | `Recommendation::Pursue` | `pursue` |
+| Empfehlung offen | `Recommendation::Open` | `open` |
+| Empfehlung nicht weiterverfolgen | `Recommendation::DoNotPursue` | `do_not_pursue` |
 
 **Abweichung vom Diagramm:** `users.department_id` ist in der Datenbank leer erlaubt, obwohl jeder Benutzer zu genau einer Abteilung gehört. Grund: Benutzer und Abteilung verweisen gegenseitig aufeinander (`department_id` und `head_id`). Eine Abteilung braucht einen bestehenden Benutzer als Leiter, also muss eine der beiden Spalten zunächst leer sein dürfen. Die Regel prüft die Anwendung.
 

@@ -17,7 +17,7 @@ class CriterionSeeder extends Seeder
     {
         /** @var array<string, list<string>> $criteriaByArea */
         $criteriaByArea = [
-            Area::Fachlich->value => [
+            Area::Technical->value => [
                 'Prüfblick',
                 'Code-Verständnis',
                 'Projekt-Verständnis',
@@ -26,14 +26,14 @@ class CriterionSeeder extends Seeder
                 'Testverhalten',
                 'Ergebnisqualität',
             ],
-            Area::Sachlich->value => [
+            Area::WorkHabits->value => [
                 'Nachfragen',
                 'Mentoring-Aufwand',
                 'Eigeninitiative',
                 'Selbstständigkeit',
                 'Sorgfalt',
             ],
-            Area::Persoenlich->value => [
+            Area::Personal->value => [
                 'Interaktion im Team',
                 'Interesse über Aufgabe',
                 'Umgang mit Rückmeldung',

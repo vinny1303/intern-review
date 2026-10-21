@@ -40,7 +40,7 @@ class InternSeeder extends Seeder
             'found_error_obvious' => true,
             'found_error_edge_case' => true,
             'found_error_illogical' => false,
-            'recommendation' => Recommendation::Weiterverfolgen,
+            'recommendation' => Recommendation::Pursue,
             'justification' => 'Hat den Änderungsauftrag gezielt umgesetzt und den eingebauten Fehler selbst gefunden. '
                 .'Fragt von selbst nach und redet mit den Kollegen.',
             'final_review_date' => '2026-09-25',

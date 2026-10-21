@@ -7,9 +7,9 @@ namespace App\Enums;
  */
 enum Area: string
 {
-    case Fachlich = 'fachlich';
-    case Sachlich = 'sachlich';
-    case Persoenlich = 'persoenlich';
+    case Technical = 'technical';
+    case WorkHabits = 'work_habits';
+    case Personal = 'personal';
 
     /**
      * Bezeichnung für die Oberfläche.
@@ -17,9 +17,9 @@ enum Area: string
     public function label(): string
     {
         return match ($this) {
-            self::Fachlich => 'Fachlich',
-            self::Sachlich => 'Sachlich',
-            self::Persoenlich => 'Persönlich',
+            self::Technical => 'Fachlich',
+            self::WorkHabits => 'Sachlich',
+            self::Personal => 'Persönlich',
         };
     }
 }

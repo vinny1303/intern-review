@@ -96,21 +96,21 @@ class DataModelTest extends TestCase
             TargetGroup::pluck('name')->all(),
         );
 
-        $this->assertSame(7, Criterion::where('area', Area::Fachlich)->count());
-        $this->assertSame(5, Criterion::where('area', Area::Sachlich)->count());
-        $this->assertSame(4, Criterion::where('area', Area::Persoenlich)->count());
+        $this->assertSame(7, Criterion::where('area', Area::Technical)->count());
+        $this->assertSame(5, Criterion::where('area', Area::WorkHabits)->count());
+        $this->assertSame(4, Criterion::where('area', Area::Personal)->count());
         $this->assertSame(['Prüfblick'], Criterion::where('is_calculated', true)->pluck('name')->all());
     }
 
     public function test_area_and_recommendation_are_cast_to_enums(): void
     {
-        $criterion = Criterion::factory()->create(['area' => Area::Sachlich]);
-        $evaluation = Evaluation::factory()->create(['recommendation' => Recommendation::NichtWeiterverfolgen]);
+        $criterion = Criterion::factory()->create(['area' => Area::WorkHabits]);
+        $evaluation = Evaluation::factory()->create(['recommendation' => Recommendation::DoNotPursue]);
 
-        $this->assertSame(Area::Sachlich, $criterion->fresh()->area);
-        $this->assertSame('Persönlich', Area::Persoenlich->label());
-        $this->assertSame(Recommendation::NichtWeiterverfolgen, $evaluation->fresh()->recommendation);
-        $this->assertSame('nicht weiterverfolgen', Recommendation::NichtWeiterverfolgen->label());
+        $this->assertSame(Area::WorkHabits, $criterion->fresh()->area);
+        $this->assertSame('Persönlich', Area::Personal->label());
+        $this->assertSame(Recommendation::DoNotPursue, $evaluation->fresh()->recommendation);
+        $this->assertSame('nicht weiterverfolgen', Recommendation::DoNotPursue->label());
     }
 
     public function test_reference_data_seeders_can_run_twice(): void
