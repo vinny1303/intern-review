@@ -1,0 +1,212 @@
+# Konzept: Bewertung Praktika
+
+**Entwurf**, Stand 21.10.2026 · Datenmodell: [`datenmodell.drawio`](datenmodell.drawio)
+
+Die Bewertung von Praktikanten läuft heute über die Excel-Datei `Bewertungsmatrix_Praktika.xlsx`. Sie soll durch eine Laravel-Anwendung abgelöst werden. Die Excel ist dabei **Pflichtenheft, nicht Vorbild**: Alle Daten, Berechnungen und Regeln aus der Excel müssen in der Anwendung enthalten sein. Den Aufbau der Tabelle (eine Zeile pro Praktikant, eine Spalte pro Kriterium) übernimmt die Anwendung nicht.
+
+Die Anwendung entsteht zunächst als **Prototyp**. Eine Version davon soll später in eine bestehende Plattform integriert werden.
+
+---
+
+## 1. Ausgangslage
+
+### Aufbau der Excel
+
+| Blatt | Zweck |
+|---|---|
+| **Bewertungen** | Datenblatt, eine Zeile pro Praktikant. Hier wird gearbeitet. |
+| **Matrix** | Vergleichsübersicht, besteht nur aus Formeln, die auf *Bewertungen* verweisen |
+| **Listen** | Auswahlwerte (Zielgruppe, Dauer, ja/nein, Note, Empfehlung) |
+| **Anleitung** | Kurzanleitung, Farben, Ablauf, Notenskala |
+
+Das Blatt *Bewertungen* besteht aus diesen Blöcken: Kopfdaten, Belegkarte, Eichteil, Fachlich, Sachlich, Persönlich, Auswertung und Entscheidung.
+
+### Heutiger Ablauf (laut Anleitung)
+
+1. **Erster Tag:** neue Zeile anlegen, Kopfdaten füllen.
+2. **Nach dem Eichteil:** die drei Fehlerspalten auf ja/nein setzen. Der Prüfblick berechnet sich selbst.
+3. **Letzter Tag:** Belegkarte auszählen und die sechs Spalten NF bis EI eintragen.
+4. **Feedbackgespräch:** Einzelnoten setzen (1 bis 4 oder n.b.).
+5. Schnitte, Schwelle und Vorschlag werden berechnet. Die Empfehlung setzt man selbst, denn der Vorschlag ist keine Entscheidung.
+6. Weicht die Empfehlung vom Vorschlag ab, erscheint „abweichend“. Das ist erlaubt, muss aber begründet werden.
+
+### Schwächen der Excel-Lösung
+
+- Formelfelder lassen sich überschreiben. Die Anleitung kann nur darum bitten, das nicht zu tun.
+- Jeder, der die Datei öffnen kann, sieht alle Praktikanten.
+- Neue Zeilen müssen auf zwei Blättern von Hand nach unten gezogen werden.
+- Kriterien stecken als Spalten fest in den Formeln. Wenn sich ein Kriterium ändert, müssen alle Formeln angepasst werden.
+- Die Datei wurde bisher kaum genutzt. Die Kriterien gelten deshalb noch nicht als endgültig.
+
+---
+
+## 2. Ziele (Muss)
+
+| Nr | Anforderung |
+|---|---|
+| F1 | **Anmeldung** mit E-Mail und Passwort, ohne Registrierung und ohne E-Mail-Bestätigung |
+| F2 | **Praktikanten anlegen und bearbeiten**: Name, Zeitraum, Zielgruppe, Dauer, Aufgabe(n), Werkzeug, Betreuer |
+| F3 | **Bewertung erfassen**: Belegkarte, Eichteil, Einzelnoten (1–4 oder n.b.), Empfehlung, Begründung, Endabnahme. Die Bewertung kann schrittweise gefüllt werden, passend zum Ablauf über das Praktikum. |
+| F4 | **Automatische Berechnung** aller abgeleiteten Werte (siehe Kapitel 5). Berechnete Werte können nicht von Hand überschrieben werden. |
+| F5 | **Abweichung kennzeichnen**, wenn die Empfehlung vom Vorschlag abweicht |
+| F6 | **Übersicht** als Ersatz für das Blatt *Matrix*: Nr, Name, von, bis, Zielgruppe, Dauer, Aufgabe(n), Schnitt fachlich, sachlich und persönlich, Schwelle, Empfehlung, Belastbar?, Betreuer |
+| F7 | **Sichtbarkeit nach Zuständigkeit** (siehe Kapitel 4) |
+| F8 | **Kriterien und Zielgruppen sind Daten, kein Code.** Sie lassen sich ändern, ohne die Anwendung anzupassen. Im Prototyp werden sie per Seeder angelegt. |
+
+## 3. Nicht-Ziele
+
+Diese Punkte gehören bewusst nicht zum Prototyp:
+
+- **Benutzerverwaltung, Registrierung, Passwort-Reset, E-Mail-Bestätigung, Firmen-Login.** Das übernimmt später die Zielplattform. Benutzer werden im Prototyp per Seeder angelegt.
+- **Rolle HR**
+- **Bewertung durch andere Personen als den Betreuer**
+- **Import der bestehenden Excel-Daten**, weil bisher kaum Daten vorhanden sind
+- **PDF-Export, Benachrichtigungen, Zeugniserstellung, Zeiterfassung**
+- **Produktivbetrieb und Hosting.** Der Prototyp läuft lokal.
+
+### Mögliche Erweiterungen
+
+Diese Punkte sind so vorbereitet, dass sie später mit wenig Aufwand ergänzt werden können:
+
+| Erweiterung | Änderung |
+|---|---|
+| Rolle HR | Spalte `benutzer.rolle` + Berechtigungen |
+| Bewertung durch andere Personen | Spalte `bewertung.verfasser_id` (bestehende Bewertungen erhalten den Betreuer) |
+| Pflege von Kriterien und Zielgruppen in der Oberfläche | eigene Verwaltungsseiten |
+
+---
+
+## 4. Rollen und Rechte
+
+Es gibt keine Rollen-Spalte. Die Rolle ergibt sich aus den Daten:
+
+| Rolle | Woran erkennbar | Sieht | Bearbeitet |
+|---|---|---|---|
+| **Betreuer** | Praktikanten verweisen auf ihn (`betreuer_id`) | eigene Praktikanten und deren Bewertungen | eigene Praktikanten und deren Bewertungen |
+| **Abteilungsleiter** | leitet eine Abteilung (`leiter_id`) | alle Praktikanten der Abteilung | offen, siehe Kapitel 8 |
+
+- Jeder Benutzer gehört zu genau einer Abteilung.
+- Ein Abteilungsleiter leitet genau eine Abteilung und gehört selbst zu ihr.
+- Ein Abteilungsleiter kann zugleich Betreuer sein.
+- Die Abteilung eines Praktikanten ist die Abteilung seines Betreuers.
+
+---
+
+## 5. Geschäftsregeln
+
+Die Regeln sind aus den Formeln und Kommentaren des Blatts *Bewertungen* abgeleitet.
+
+### Noten
+
+| Note | Bedeutung |
+|---|---|
+| 4 | deutlich über Erwartung |
+| 3 | erfüllt |
+| 2 | teilweise |
+| 1 | nicht erfüllt |
+| n.b. | nicht beobachtet. Zählt nicht in den Schnitt. |
+
+### Kriterien
+
+| Bereich | Kriterien |
+|---|---|
+| fachlich | Prüfblick, Code-Verständnis, Projekt-Verständnis, Auftragsklarheit, Werkzeugführung, Testverhalten, Ergebnisqualität |
+| sachlich | Nachfragen, Mentoring-Aufwand, Eigeninitiative, Selbstständigkeit, Sorgfalt |
+| persönlich | Interaktion im Team, Interesse über Aufgabe, Umgang mit Rückmeldung, Zusammenarbeit |
+
+### Belegkarte
+
+- Erfasst werden Beobachtungstage sowie die Anzahlen NF, TE, AN, KO, SF und EI.
+- **TE-Anteil** = TE ÷ Beobachtungstage. *Hinweis:* Über 50 % ist die Schwelle für Note 4 im Testverhalten.
+- **AN je Tag** = AN ÷ Beobachtungstage, auf 2 Stellen gerundet. *Hinweis für „Nachfragen“:* kein AN = 4, unter 0,3 = 3, fast täglich = 2, ständig = 1.
+- Beide Hinweise sind **Orientierungshilfen**. Die Note setzt weiterhin der Betreuer.
+
+### Eichteil und Prüfblick
+
+- Es gibt drei eingebaute Fehler: offensichtlich, Sonderfall, unsinnige Logik. Für jeden wird erfasst, ob er gefunden wurde (ja/nein).
+- **Treffer** = Anzahl „ja“
+- **Prüfblick** = Treffer + 1, also 0 Treffer = Note 1 und 3 Treffer = Note 4
+- Wie der Prüfblick entsteht, hängt von der Zielgruppe ab:
+  - Festanstellung: wird berechnet
+  - Azubi-Anwärter: bleibt leer
+  - Praxissemester: wird von Hand aus PS2 gesetzt (Bestandsprojekt aufsetzen, schriftlicher Befund), nicht aus einem gestellten Eichteil
+
+### Auswertung
+
+| Wert | Regel |
+|---|---|
+| Schnitt je Bereich | Mittelwert der Noten des Bereichs ohne n.b., auf 2 Stellen gerundet |
+| n.b. gesamt | Anzahl n.b. über alle Kriterien |
+| Anzahl Noten 1 | über alle Kriterien |
+| Anzahl 4 fachlich | Anzahl Note 4 im Bereich fachlich |
+| **Belastbar?** | Schülerpraktikum und Orientierung: „entfällt“. Sonst: Sind in einem Bereich mehr n.b. als erlaubt, gilt „nicht belastbar“, andernfalls „ja“. Erlaubt sind beim Praxissemester 1 n.b. je Bereich, sonst 2. |
+| **Schwelle** | Schülerpraktikum und Orientierung: „entfällt“.<br>Azubi-Anwärter: erfüllt, wenn Schnitt fachlich ≥ 3 und keine 1 im Sachlichen.<br>Festanstellung und Praxissemester: erfüllt, wenn Schnitt fachlich ≥ 3,5, mindestens eine 4 im Fachlichen, nirgends eine 1 und Schnitt persönlich ≥ 3. |
+| **Vorschlag** | Schwelle erfüllt: „weiterverfolgen“. Nicht erfüllt, aber Schnitt fachlich ≥ 2,5: „offen“. Sonst: „nicht weiterverfolgen“. Bei „entfällt“ gibt es keinen Vorschlag. |
+
+Beim Praxissemester ist eine erfüllte Schwelle eine Übernahmeempfehlung, keine Bedingung für die Bescheinigung.
+
+### Entscheidung
+
+- Die **Empfehlung** (weiterverfolgen, offen, nicht weiterverfolgen) setzt der Betreuer von Hand. Der Vorschlag ist keine Entscheidung.
+- **Abweichung**: Die Empfehlung unterscheidet sich vom Vorschlag. Das ist erlaubt, muss aber in der Begründung (zwei Sätze) erklärt werden.
+- **Endabnahme am**: Datum des Abschlusses
+
+---
+
+## 6. Datenmodell
+
+Das vollständige Diagramm (Krähenfuß-Notation) liegt in [`datenmodell.drawio`](datenmodell.drawio).
+
+| Entity | Inhalt | Beziehungen |
+|---|---|---|
+| **BENUTZER** | Name, E-Mail, aktiv | gehört zu genau 1 Abteilung, betreut 0..n Praktikanten, leitet 0..1 Abteilung |
+| **ABTEILUNG** | Name, Leiter (eindeutig) | hat 1..n Mitglieder |
+| **ZIELGRUPPE** | Name, Schwelle gilt?, n.b.-Grenze je Bereich | ordnet 0..n Praktikanten ein |
+| **PRAKTIKANT** | Kopfdaten | hat 1 Betreuer und 1 Zielgruppe, erhält 0..1 Bewertung |
+| **BEWERTUNG** | Belegkarte, Eichteil, Entscheidung, abgeleitete Werte | gehört zu genau 1 Praktikanten, enthält 0..n Einzelnoten |
+| **KRITERIUM** | Bereich, Bezeichnung, Reihenfolge, berechnet?, aktiv | wird in 0..n Einzelnoten bewertet |
+| **EINZELNOTE** | Note 1–4 oder n.b. | je Bewertung und Kriterium höchstens einmal |
+
+Abgeleitete Werte (im Diagramm `/name`) werden berechnet und nicht eingegeben. Kriterien werden deaktiviert, nie gelöscht, damit alte Bewertungen vollständig bleiben.
+
+---
+
+## 7. Technik
+
+| Thema | Entscheidung |
+|---|---|
+| Framework | Laravel, aktuelle Version |
+| Oberfläche | Blade |
+| Anmeldung | einfacher Login (Blade-Formular + Laravel-Authentifizierung), ohne Starter-Kit-Extras |
+| Datenbank | MySQL |
+| Betrieb | lokal (Prototyp) |
+| Testdaten | Seeder für Abteilung, Benutzer, Zielgruppen und Kriterien |
+
+Wegen der späteren Integration in die Plattform gilt:
+
+- Anmeldung und Benutzer werden von der Plattform kommen. Deshalb bleibt der Login bewusst einfach und austauschbar.
+- Die Berechnungen aus Kapitel 5 liegen gebündelt an einer Stelle (eigene Klasse) und nicht verteilt in Controllern oder Views. So lassen sie sich mitnehmen und testen.
+
+---
+
+## 8. Offene Punkte
+
+| Nr | Frage |
+|---|---|
+| O1 | Wer pflegt Kriterien und Zielgruppen, wenn sie sich ändern? |
+| O2 | Wer legt Praktikanten an, der Betreuer selbst? |
+| O3 | Darf der Abteilungsleiter Bewertungen nur ansehen oder auch bearbeiten? |
+| O4 | Ist eine Bewertung nach der Endabnahme gesperrt? |
+| O5 | Ist die Begründung immer Pflicht oder nur bei Abweichung? |
+| O6 | Prüfblick bei Schülerpraktikum und Orientierung: leer oder von Hand? |
+| O7 | Was passiert, wenn der Betreuer nach der Bewertung wechselt? Ohne `verfasser_id` ist dann nicht mehr sichtbar, wer bewertet hat. |
+| O8 | Was bedeuten die Kürzel NF, TE, AN, KO, SF und EI? (aus der Doku übernehmen) |
+| O9 | Unstimmigkeit in der Excel: Die Anleitung nennt **vier** Zielgruppen, das Blatt *Listen* enthält **fünf**. |
+| O10 | Unstimmigkeit in der Excel: Die Formeln prüfen auf „Festanstellung“, in der Liste steht „Festanstellung / Dual-Studium“. Die Anwendung ordnet die Regeln je Zielgruppe ausdrücklich zu. |
+
+## 9. Nächste Schritte
+
+1. Konzept mit dem Betreuer abstimmen und die offenen Punkte klären
+2. Laravel-Projekt aufsetzen (lokal, MySQL)
+3. Migrations, Models und Seeder nach dem Datenmodell anlegen
+4. Funktionen umsetzen: Login → Praktikanten → Bewertungsformular → Berechnungen → Übersicht
