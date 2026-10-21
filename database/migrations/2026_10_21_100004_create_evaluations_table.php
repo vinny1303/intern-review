@@ -9,17 +9,17 @@ return new class extends Migration
     /**
      * Run the migrations.
      *
-     * Derived values (averages, threshold, suggestion, ...) are calculated, not stored.
-     * Everything except the intern is nullable because the evaluation is filled in step by step.
+     * abgeleitete Werte (Durchschnitt, Schwelle, Empfehlung) werden berechnet, nicht hinterlegt
+     * alles außer dem Praktikanten ist nullable, weil die Evaluation Stück für Stück ausgefüllt wird
      */
     public function up(): void
     {
         Schema::create('evaluations', function (Blueprint $table) {
             $table->id();
-            // Unique: an intern has at most one evaluation (1:1).
+            // Unique: ein Praktikant hat maximal eine Evaluation (1:1)
             $table->foreignId('intern_id')->unique()->constrained()->cascadeOnDelete();
 
-            // Belegkarte (counted on the last day)
+            // Belegkarte (am letzten Tag gezählt)
             $table->unsignedTinyInteger('observation_days')->nullable();
             $table->unsignedTinyInteger('asked_unprompted_count')->nullable();          // NF
             $table->unsignedTinyInteger('self_tested_count')->nullable();               // TE
@@ -28,7 +28,7 @@ return new class extends Migration
             $table->unsignedTinyInteger('found_own_errors_count')->nullable();          // SF
             $table->unsignedTinyInteger('extra_initiative_count')->nullable();          // EI
 
-            // Eichteil: was the planted error found?
+            // Eichteil: wurde der eingebaute Fehler gefunden?
             $table->boolean('found_error_obvious')->nullable();
             $table->boolean('found_error_edge_case')->nullable();
             $table->boolean('found_error_illogical')->nullable();

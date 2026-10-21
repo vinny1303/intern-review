@@ -14,7 +14,8 @@ return new class extends Migration
         Schema::create('departments', function (Blueprint $table) {
             $table->id();
             $table->string('name')->unique();
-            // Unique: a user leads at most one department.
+            
+            // Unique: Nutzer leitet maximal eine Abteilung
             $table->foreignId('head_id')->unique()->constrained('users')->restrictOnDelete();
             $table->timestamps();
         });

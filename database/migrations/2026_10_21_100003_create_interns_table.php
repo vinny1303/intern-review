@@ -20,7 +20,7 @@ return new class extends Migration
             $table->text('tasks')->nullable();
             $table->string('tool')->nullable();
             $table->foreignId('target_group_id')->constrained()->restrictOnDelete();
-            // The intern's department is the mentor's department, so it is not stored here.
+            // die Abteilung von Betreuer und Praktikant ist dasselbe, wird nicht hier gespeichert
             $table->foreignId('mentor_id')->constrained('users')->restrictOnDelete();
             $table->timestamps();
         });

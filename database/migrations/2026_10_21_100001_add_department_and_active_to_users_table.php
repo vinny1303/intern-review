@@ -12,9 +12,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            // Every user belongs to exactly one department. The column is nullable only
-            // because users and departments reference each other (head_id): a department
-            // needs an existing user as its head. The application enforces the rule.
+            // Jeder Nutzer gehört zu genau einer Abteilung
+            // ist nullable, weil Abteilung einen Nutzer braucht,
+            // der sie leitet -> ein Nutzer muss einer Abteilung angehören
+            // es würde sich widersprechen 
             $table->foreignId('department_id')->nullable()->after('email')->constrained()->restrictOnDelete();
             $table->boolean('active')->default(true)->after('department_id');
         });

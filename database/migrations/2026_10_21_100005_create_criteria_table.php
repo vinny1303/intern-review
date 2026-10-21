@@ -16,9 +16,10 @@ return new class extends Migration
             $table->enum('area', ['fachlich', 'sachlich', 'persoenlich']);
             $table->string('name');
             $table->unsignedTinyInteger('sort_order');
-            // true for Prüfblick: its grade is calculated from the Eichteil.
+            // true für Prüfblick: die Note wird aus Eichteil errechnet
             $table->boolean('is_calculated')->default(false);
-            // Criteria are deactivated, never deleted, so old evaluations stay complete.
+            
+            // Kriterien werden deaktiviert, nicht gelösch, alte Evaluationen bleiben vollständig
             $table->boolean('active')->default(true);
             $table->timestamps();
 
