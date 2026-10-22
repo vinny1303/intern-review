@@ -27,6 +27,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/scores', 'editScores')->name('scores');
         Route::put('/scores', 'updateScores')->name('scores.update');
         Route::get('/decision', 'editDecision')->name('decision');
+        Route::put('/decision', 'updateDecision')->name('decision.update');
     });
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 });

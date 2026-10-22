@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\CriterionArea;
 use App\Enums\EvaluationRecommendation;
 use App\Http\Requests\UpdateCalibrationRequest;
+use App\Http\Requests\UpdateDecisionRequest;
 use App\Http\Requests\UpdateObservationsRequest;
 use App\Http\Requests\UpdateScoresRequest;
 use App\Models\Criterion;
@@ -132,6 +133,16 @@ class EvaluationController extends Controller
         return $this->sectionView('evaluations.decision', $intern, [
             'recommendations' => EvaluationRecommendation::cases(),
         ]);
+    }
+
+    /**
+     * Speichert den Abschnitt Entscheidung.
+     */
+    public function updateDecision(UpdateDecisionRequest $request, Intern $intern): RedirectResponse
+    {
+        $this->evaluationFor($intern)->update($request->validated());
+
+        return $this->backToOverview($intern, 'Entscheidung gespeichert.');
     }
 
     /**
