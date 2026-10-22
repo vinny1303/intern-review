@@ -271,6 +271,8 @@ Wegen der späteren Integration in die Plattform gilt:
 | O10 | Unstimmigkeit in der Excel: Die Formeln prüfen auf „Festanstellung“, in der Liste steht „Festanstellung / Dual-Studium“. Die Anwendung ordnet die Regeln je Zielgruppe ausdrücklich zu. | nicht relevant |
 | O11 | Darf jeder Benutzer Betreuer sein? Wenn ja, bietet die Auswahl beim Anlegen eines Praktikanten alle Benutzer der Abteilung an. Wenn nein, braucht es ein Feld `benutzer.ist_betreuer` (ja/nein). Keine Rollen-Spalte, weil eine Person zugleich Betreuer und Abteilungsleiter sein kann. | offen (wahrscheinlich dürfen Abteilungsleiter keine Betreuer sein) |
 | O12 |Darf ein Abteilungsleiter zugleich Betreuer sein? Ändert das Datenmodell nicht, nur eine Prüfung beim Zuweisen des Betreuers. | offen
+| O13 | Wie wird die Anwendung in die Plattform integriert: eigene Anwendung, Modul mit eigenem Namespace oder Übernahme in den Plattform-Code? Davon hängen Benennung und Anbindung an Benutzer und Abteilungen der Plattform ab. | offen |
+
 
 ## 9. Nächste Schritte
 
