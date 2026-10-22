@@ -10,7 +10,7 @@
     <form onsubmit="return false">
         <label for="recommendation">Empfehlung</label>
         <select id="recommendation" name="recommendation">
-            <option hidden value="">offen</option>
+            <option value="">noch nicht entschieden</option>
             @foreach ($recommendations as $recommendation)
                 <option value="{{ $recommendation->value }}" @selected($evaluation?->recommendation === $recommendation)>
                     {{ $recommendation->label() }}

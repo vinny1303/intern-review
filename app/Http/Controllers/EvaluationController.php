@@ -156,7 +156,7 @@ class EvaluationController extends Controller
             $evaluation?->final_review_date ? 'Endabnahme am '.$evaluation->final_review_date->format('d.m.Y') : null,
         ]);
 
-        return $parts === [] ? 'noch offen' : implode(' · ', $parts);
+        return $parts === [] ? 'noch nicht entschieden' : implode(' · ', $parts);
     }
 
     /**
