@@ -9,4 +9,45 @@
     </header>
 
     <p>Angemeldet als {{ auth()->user()->name }}.</p>
+
+    <h2>Praktikanten</h2>
+
+    @if ($interns->isEmpty())
+        <p>Keine Praktikanten vorhanden.</p>
+    @else
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Zeitraum</th>
+                    <th>Praktikumsart</th>
+                    @if ($showMentorColumn)
+                        <th>Betreuer</th>
+                    @endif
+                    <th>Bewertung</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($interns as $intern)
+                    <tr>
+                        <td>{{ $intern->name }}</td>
+                        <td>{{ $intern->start_date->format('d.m.Y') }} – {{ $intern->end_date->format('d.m.Y') }}</td>
+                        <td>{{ $intern->internshipType->name }}</td>
+                        @if ($showMentorColumn)
+                            <td>{{ $intern->mentor->name }}</td>
+                        @endif
+                        <td>
+                            @if (! $intern->evaluation)
+                                noch nicht begonnen
+                            @elseif ($intern->evaluation->final_review_date)
+                                abgeschlossen am {{ $intern->evaluation->final_review_date->format('d.m.Y') }}
+                            @else
+                                in Arbeit
+                            @endif
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    @endif
 </x-layout>

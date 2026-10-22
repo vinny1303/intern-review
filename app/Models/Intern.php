@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Database\Factories\InternFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -36,6 +38,20 @@ class Intern extends Model
             'end_date' => 'date',
             'duration_weeks' => 'integer',
         ];
+    }
+
+    /**
+     * Schränkt die Abfrage auf die Praktikanten ein, die der Benutzer sehen darf.
+     *
+     * Ein Betreuer sieht seine eigenen Praktikanten, ein Abteilungsleiter alle
+     * Praktikanten seiner Abteilung. Aufruf: Intern::visibleTo($user)->get()
+     *
+     * @param  Builder<Intern>  $query
+     */
+    #[Scope]
+    protected function visibleTo(Builder $query, User $user): void
+    {
+        // TODO: Übung, siehe tests/Feature/InternVisibilityTest.php
     }
 
     /**
