@@ -43,7 +43,8 @@ class CreateInternTest extends TestCase
 
         $this->actingAs($mentor)
             ->post(route('interns.store'), [
-                'name' => 'Anna Beispiel',
+                'first_name' => 'Anna',
+                'last_name' => 'Beispiel',
                 'start_date' => '2026-11-02',
                 'end_date' => '2026-11-13',
                 'duration_weeks' => 2,
@@ -63,7 +64,8 @@ class CreateInternTest extends TestCase
 
         $this->actingAs($department->head)
             ->post(route('interns.store'), [
-                'name' => 'Anna Beispiel',
+                'first_name' => 'Anna',
+                'last_name' => 'Beispiel',
                 'start_date' => '2026-11-02',
                 'end_date' => '2026-11-13',
                 'duration_weeks' => 2,
@@ -76,7 +78,8 @@ class CreateInternTest extends TestCase
             ->assertSessionHas('status', 'Praktikant angelegt.');
 
         $this->assertDatabaseHas('interns', [
-            'name' => 'Anna Beispiel',
+            'first_name' => 'Anna',
+            'last_name' => 'Beispiel',
             'duration_weeks' => 2,
             'internship_type_id' => $internshipType->id,
             'mentor_id' => $mentor->id,

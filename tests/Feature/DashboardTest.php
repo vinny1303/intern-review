@@ -17,8 +17,8 @@ class DashboardTest extends TestCase
     {
         $department = Department::factory()->create();
         $mentor = User::factory()->for($department)->create();
-        Intern::factory()->for($mentor, 'mentor')->create(['name' => 'Anna Beispiel']);
-        Intern::factory()->for(User::factory()->for($department), 'mentor')->create(['name' => 'Ben Beispiel']);
+        Intern::factory()->for($mentor, 'mentor')->create(['first_name' => 'Anna', 'last_name' => 'Beispiel']);
+        Intern::factory()->for(User::factory()->for($department), 'mentor')->create(['first_name' => 'Ben', 'last_name' => 'Beispiel']);
 
         $this->actingAs($mentor)
             ->get(route('dashboard'))
@@ -31,7 +31,7 @@ class DashboardTest extends TestCase
     {
         $department = Department::factory()->create();
         $mentor = User::factory()->for($department)->create(['name' => 'Bettina Betreuer']);
-        Intern::factory()->for($mentor, 'mentor')->create(['name' => 'Anna Beispiel']);
+        Intern::factory()->for($mentor, 'mentor')->create(['first_name' => 'Anna', 'last_name' => 'Beispiel']);
 
         $this->actingAs($department->head)
             ->get(route('dashboard'))

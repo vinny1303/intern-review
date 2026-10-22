@@ -4,9 +4,15 @@
     <form method="POST" action="{{ route('interns.store') }}">
         @csrf
 
-        <label for="name">Name</label>
-        <input id="name" type="text" name="name" value="{{ old('name') }}" required maxlength="255">
-        @error('name')
+        <label for="first_name">Vorname</label>
+        <input id="first_name" type="text" name="first_name" value="{{ old('first_name') }}" required maxlength="255">
+        @error('first_name')
+            <p class="error">{{ $message }}</p>
+        @enderror
+
+        <label for="last_name">Nachname</label>
+        <input id="last_name" type="text" name="last_name" value="{{ old('last_name') }}" required maxlength="255">
+        @error('last_name')
             <p class="error">{{ $message }}</p>
         @enderror
 

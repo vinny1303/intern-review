@@ -23,7 +23,8 @@ class InternFactory extends Factory
         $startDate = Carbon::instance(fake()->dateTimeBetween('-2 months', '+1 month'))->startOfDay();
 
         return [
-            'name' => fake()->name(),
+            'first_name' => fake()->firstName(),
+            'last_name' => fake()->lastName(),
             'start_date' => $startDate,
             'end_date' => $startDate->copy()->addWeeks(2),
             'duration_weeks' => 2,

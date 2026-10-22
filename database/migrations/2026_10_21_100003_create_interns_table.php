@@ -13,7 +13,8 @@ return new class extends Migration
     {
         Schema::create('interns', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
+            $table->string('first_name');
+            $table->string('last_name');
             $table->date('start_date');
             $table->date('end_date');
             $table->unsignedTinyInteger('duration_weeks');

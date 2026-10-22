@@ -67,23 +67,23 @@ class InternVisibilityTest extends TestCase
     }
 
     /**
-     * Legt einen Praktikanten mit dem angegebenen Betreuer an.
+     * Legt einen Praktikanten mit Vornamen und Betreuer an.
      */
-    private function createIntern(string $name, User $mentor): Intern
+    private function createIntern(string $firstName, User $mentor): Intern
     {
-        return Intern::factory()->for($mentor, 'mentor')->create(['name' => $name]);
+        return Intern::factory()->for($mentor, 'mentor')->create(['first_name' => $firstName]);
     }
 
     /**
      * Prüft, dass der Benutzer genau diese Praktikanten sieht (Reihenfolge egal).
      *
-     * @param  list<string>  $expectedNames
+     * @param  list<string>  $expectedNames  Vornamen
      */
     private function assertVisibleInterns(array $expectedNames, User $user): void
     {
         $this->assertEqualsCanonicalizing(
             $expectedNames,
-            Intern::visibleTo($user)->pluck('name')->all(),
+            Intern::visibleTo($user)->pluck('first_name')->all(),
         );
     }
 }

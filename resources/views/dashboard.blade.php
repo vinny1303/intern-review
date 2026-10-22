@@ -38,7 +38,7 @@
             <tbody>
                 @foreach ($interns as $intern)
                     <tr>
-                        <td>{{ $intern->name }}</td>
+                        <td>{{ $intern->full_name }}</td>
                         <td>{{ $intern->start_date->format('d.m.Y') }} – {{ $intern->end_date->format('d.m.Y') }}</td>
                         <td>{{ $intern->internshipType->name }}</td>
                         @if ($showMentorColumn)
