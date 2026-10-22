@@ -18,8 +18,6 @@ class InternPolicy
      */
     public function create(User $user): bool
     {
-        // TODO Teil 1: true für Abteilungsleiter, sonst false.
-        // Tipp: Die Beziehung aus dem User-Model, die du schon in visibleTo() benutzt hast.
-        return false;
+        return $user->ledDepartment()->exists();
     }
 }

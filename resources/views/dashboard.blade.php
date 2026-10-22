@@ -10,7 +10,15 @@
 
     <p>Angemeldet als {{ auth()->user()->name }}.</p>
 
+    @if (session('status'))
+        <p class="status">{{ session('status') }}</p>
+    @endif
+
     <h2>Praktikanten</h2>
+
+    @can('create', App\Models\Intern::class)
+        <p><a href="{{ route('interns.create') }}">Praktikant anlegen</a></p>
+    @endcan
 
     @if ($interns->isEmpty())
         <p>Keine Praktikanten vorhanden.</p>
