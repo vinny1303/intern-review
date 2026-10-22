@@ -8,11 +8,11 @@ use App\Models\Criterion;
 use App\Models\Department;
 use App\Models\Evaluation;
 use App\Models\Intern;
+use App\Models\InternshipType;
 use App\Models\Score;
-use App\Models\TargetGroup;
 use App\Models\User;
 use Database\Seeders\CriterionSeeder;
-use Database\Seeders\TargetGroupSeeder;
+use Database\Seeders\InternshipTypeSeeder;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -31,20 +31,20 @@ class DataModelTest extends TestCase
         $this->assertTrue($department->members->contains($head));
     }
 
-    public function test_intern_is_linked_to_mentor_target_group_and_evaluation(): void
+    public function test_intern_is_linked_to_mentor_internship_type_and_evaluation(): void
     {
         $mentor = User::factory()->create();
-        $targetGroup = TargetGroup::factory()->create();
-        $intern = Intern::factory()->for($mentor, 'mentor')->for($targetGroup)->create();
+        $internshipType = InternshipType::factory()->create();
+        $intern = Intern::factory()->for($mentor, 'mentor')->for($internshipType)->create();
         $evaluation = Evaluation::factory()->for($intern)->create();
         Score::factory()->count(2)->for($evaluation)->create();
 
         $this->assertTrue($intern->mentor->is($mentor));
-        $this->assertTrue($intern->targetGroup->is($targetGroup));
+        $this->assertTrue($intern->internshipType->is($internshipType));
         $this->assertTrue($intern->evaluation->is($evaluation));
         $this->assertCount(2, $intern->evaluation->scores);
         $this->assertTrue($mentor->mentoredInterns->contains($intern));
-        $this->assertTrue($targetGroup->interns->contains($intern));
+        $this->assertTrue($internshipType->interns->contains($intern));
     }
 
     public function test_an_intern_can_have_only_one_evaluation(): void
@@ -87,13 +87,13 @@ class DataModelTest extends TestCase
         $this->assertDatabaseCount('scores', 0);
     }
 
-    public function test_reference_data_seeders_create_target_groups_and_criteria(): void
+    public function test_reference_data_seeders_create_internship_types_and_criteria(): void
     {
-        $this->seed([TargetGroupSeeder::class, CriterionSeeder::class]);
+        $this->seed([InternshipTypeSeeder::class, CriterionSeeder::class]);
 
         $this->assertEqualsCanonicalizing(
             ['Azubi-Anwärter', 'Festanstellung / Dual-Studium'],
-            TargetGroup::pluck('name')->all(),
+            InternshipType::pluck('name')->all(),
         );
 
         $this->assertSame(7, Criterion::where('area', CriterionArea::Technical)->count());
@@ -115,10 +115,10 @@ class DataModelTest extends TestCase
 
     public function test_reference_data_seeders_can_run_twice(): void
     {
-        $this->seed([TargetGroupSeeder::class, CriterionSeeder::class]);
-        $this->seed([TargetGroupSeeder::class, CriterionSeeder::class]);
+        $this->seed([InternshipTypeSeeder::class, CriterionSeeder::class]);
+        $this->seed([InternshipTypeSeeder::class, CriterionSeeder::class]);
 
-        $this->assertSame(2, TargetGroup::count());
+        $this->assertSame(2, InternshipType::count());
         $this->assertSame(16, Criterion::count());
     }
 
@@ -128,7 +128,7 @@ class DataModelTest extends TestCase
 
         $intern = Intern::where('name', 'Beispiel Praktikant')->sole();
 
-        $this->assertSame('Azubi-Anwärter', $intern->targetGroup->name);
+        $this->assertSame('Azubi-Anwärter', $intern->internshipType->name);
         $this->assertSame('Entwicklung', $intern->mentor->department->name);
         $this->assertCount(15, $intern->evaluation->scores);
         $this->assertSame(1, $intern->evaluation->scores->where('not_observed', true)->count());

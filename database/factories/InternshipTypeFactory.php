@@ -2,13 +2,13 @@
 
 namespace Database\Factories;
 
-use App\Models\TargetGroup;
+use App\Models\InternshipType;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<TargetGroup>
+ * @extends Factory<InternshipType>
  */
-class TargetGroupFactory extends Factory
+class InternshipTypeFactory extends Factory
 {
     /**
      * Define the model's default state.

@@ -2,16 +2,16 @@
 
 namespace App\Models;
 
-use Database\Factories\TargetGroupFactory;
+use Database\Factories\InternshipTypeFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['name', 'threshold_applies', 'max_not_observed_per_area'])]
-class TargetGroup extends Model
+class InternshipType extends Model
 {
-    /** @use HasFactory<TargetGroupFactory> */
+    /** @use HasFactory<InternshipTypeFactory> */
     use HasFactory;
 
     /**

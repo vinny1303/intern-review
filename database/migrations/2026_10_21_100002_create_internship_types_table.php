@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('target_groups', function (Blueprint $table) {
+        Schema::create('internship_types', function (Blueprint $table) {
             $table->id();
             $table->string('name')->unique();
             // falsch für Schülerpraktikum und Orientierung: Schwelle und "Belastbar?" treffen nicht zu
@@ -27,6 +27,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('target_groups');
+        Schema::dropIfExists('internship_types');
     }
 };

@@ -6,7 +6,7 @@ use App\Enums\EvaluationRecommendation;
 use App\Models\Criterion;
 use App\Models\Evaluation;
 use App\Models\Intern;
-use App\Models\TargetGroup;
+use App\Models\InternshipType;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -23,8 +23,8 @@ class InternSeeder extends Seeder
     {
         $this->createExampleFromExcel();
 
-        $azubi = TargetGroup::where('name', 'Azubi-Anwärter')->sole();
-        $permanent = TargetGroup::where('name', 'Festanstellung / Dual-Studium')->sole();
+        $azubi = InternshipType::where('name', 'Azubi-Anwärter')->sole();
+        $permanent = InternshipType::where('name', 'Festanstellung / Dual-Studium')->sole();
 
         Intern::factory()
             ->for(User::where('email', 'betreuer@example.com')->sole(), 'mentor')
@@ -60,7 +60,7 @@ class InternSeeder extends Seeder
             'duration_weeks' => 2,
             'tasks' => 'Projekt-Tool (Laravel), Runden 1–3',
             'tool' => 'noch festzulegen',
-            'target_group_id' => TargetGroup::where('name', 'Azubi-Anwärter')->sole()->id,
+            'internship_type_id' => InternshipType::where('name', 'Azubi-Anwärter')->sole()->id,
             'mentor_id' => User::where('email', 'betreuer@example.com')->sole()->id,
         ]);
 

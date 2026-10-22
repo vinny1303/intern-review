@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'duration_weeks',
     'tasks',
     'tool',
-    'target_group_id',
+    'internship_type_id',
     'mentor_id',
 ])]
 class Intern extends Model
@@ -49,13 +49,13 @@ class Intern extends Model
     }
 
     /**
-     * Die Zielgruppe, die die Bewertungsregeln bestimmt.
+     * Die Art des Praktikums (in der Excel "Zielgruppe"), die die Bewertungsregeln bestimmt.
      *
-     * @return BelongsTo<TargetGroup, $this>
+     * @return BelongsTo<InternshipType, $this>
      */
-    public function targetGroup(): BelongsTo
+    public function internshipType(): BelongsTo
     {
-        return $this->belongsTo(TargetGroup::class);
+        return $this->belongsTo(InternshipType::class);
     }
 
     /**

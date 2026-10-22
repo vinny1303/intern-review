@@ -3,7 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Intern;
-use App\Models\TargetGroup;
+use App\Models\InternshipType;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Carbon;
@@ -29,7 +29,7 @@ class InternFactory extends Factory
             'duration_weeks' => 2,
             'tasks' => fake()->sentence(),
             'tool' => fake()->word(),
-            'target_group_id' => TargetGroup::factory(),
+            'internship_type_id' => InternshipType::factory(),
             'mentor_id' => User::factory(),
         ];
     }

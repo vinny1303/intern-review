@@ -19,7 +19,7 @@ return new class extends Migration
             $table->unsignedTinyInteger('duration_weeks');
             $table->text('tasks')->nullable();
             $table->string('tool')->nullable();
-            $table->foreignId('target_group_id')->constrained()->restrictOnDelete();
+            $table->foreignId('internship_type_id')->constrained()->restrictOnDelete();
             // die Abteilung von Betreuer und Praktikant ist dasselbe, wird nicht hier gespeichert
             $table->foreignId('mentor_id')->constrained('users')->restrictOnDelete();
             $table->timestamps();
