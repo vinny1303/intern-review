@@ -51,7 +51,17 @@ class Intern extends Model
     #[Scope]
     protected function visibleTo(Builder $query, User $user): void
     {
-        // TODO: Übung, siehe tests/Feature/InternVisibilityTest.php
+        $department = $user->ledDepartment; // the department I lead, or null
+
+        $query->where(function (Builder $query) use ($user, $department): void {
+            $query->where('mentor_id', $user->id);
+
+            if ($department !== null) {
+                $query->orWhereHas('mentor', function (Builder $mentor) use ($department): void {
+                    $mentor->where("department_id", $department->id);
+                });
+            }
+        });
     }
 
     /**
