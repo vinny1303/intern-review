@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Enums\CriterionArea;
 use Database\Factories\CriterionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -28,6 +30,17 @@ class Criterion extends Model
             'is_calculated' => 'boolean',
             'active' => 'boolean',
         ];
+    }
+
+    /**
+     * Nur die Kriterien, die von Hand bewertet werden: aktiv und nicht berechnet (also ohne Prüfblick).
+     *
+     * @param  Builder<Criterion>  $query
+     */
+    #[Scope]
+    protected function gradable(Builder $query): void
+    {
+        $query->where('active', true)->where('is_calculated', false);
     }
 
     /**

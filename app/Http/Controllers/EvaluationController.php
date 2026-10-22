@@ -6,11 +6,13 @@ use App\Enums\CriterionArea;
 use App\Enums\EvaluationRecommendation;
 use App\Http\Requests\UpdateCalibrationRequest;
 use App\Http\Requests\UpdateObservationsRequest;
+use App\Http\Requests\UpdateScoresRequest;
 use App\Models\Criterion;
 use App\Models\Evaluation;
 use App\Models\Intern;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -91,6 +93,35 @@ class EvaluationController extends Controller
             'areas' => CriterionArea::cases(),
             'scoresByCriterion' => $intern->evaluation?->scores->keyBy('criterion_id') ?? collect(),
         ]);
+    }
+
+    /**
+     * Speichert den Abschnitt Einzelnoten.
+     *
+     * Je Kriterium: Note oder n.b. speichern, "offen" löscht eine vorhandene Einzelnote.
+     */
+    public function updateScores(UpdateScoresRequest $request, Intern $intern): RedirectResponse
+    {
+        $evaluation = $this->evaluationFor($intern);
+
+        DB::transaction(function () use ($request, $evaluation): void {
+            foreach ($request->validated('scores', []) as $criterionId => $value) {
+                if ($value === null) {
+                    $evaluation->scores()->where('criterion_id', $criterionId)->delete();
+
+                    continue;
+                }
+
+                $notObserved = $value === UpdateScoresRequest::NOT_OBSERVED;
+
+                $evaluation->scores()->updateOrCreate(
+                    ['criterion_id' => $criterionId],
+                    ['grade' => $notObserved ? null : (int) $value, 'not_observed' => $notObserved],
+                );
+            }
+        });
+
+        return $this->backToOverview($intern, 'Einzelnoten gespeichert.');
     }
 
     /**
@@ -206,9 +237,6 @@ class EvaluationController extends Controller
      */
     private function gradableCriteria(): Collection
     {
-        return Criterion::where('active', true)
-            ->where('is_calculated', false)
-            ->orderBy('sort_order')
-            ->get();
+        return Criterion::gradable()->orderBy('sort_order')->get();
     }
 }

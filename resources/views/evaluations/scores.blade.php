@@ -9,8 +9,14 @@
         n.b. nicht beobachtet (zählt nicht in den Schnitt)
     </p>
 
-    {{-- Speichern folgt im nächsten Schritt. --}}
-    <form onsubmit="return false">
+    @foreach ($errors->all() as $message)
+        <p class="error">{{ $message }}</p>
+    @endforeach
+
+    <form method="POST" action="{{ route('interns.evaluation.scores.update', $intern) }}">
+        @csrf
+        @method('PUT')
+
         @foreach ($areas as $area)
             <h2>{{ $area->label() }}</h2>
 
@@ -46,7 +52,6 @@
             </table>
         @endforeach
 
-        <button type="submit" disabled>Speichern</button>
-        <p class="muted">Speichern folgt im nächsten Schritt.</p>
+        <button type="submit">Speichern</button>
     </form>
 </x-layout>
