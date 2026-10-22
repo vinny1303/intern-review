@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\InternController;
 use App\Http\Controllers\LoginController;
 use Illuminate\Support\Facades\Route;
 
@@ -13,5 +14,7 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/interns/create', [InternController::class, 'create'])->name('interns.create');
+    Route::post('/interns', [InternController::class, 'store'])->name('interns.store');
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 });
