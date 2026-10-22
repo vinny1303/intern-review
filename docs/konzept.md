@@ -224,14 +224,29 @@ Festgelegte Werte (Enums in `app/Enums`):
 
 ## 7. Technik
 
-| Thema | Entscheidung |
-|---|---|
-| Framework | Laravel, aktuelle Version: 13 |
-| Oberfläche | Blade |
-| Anmeldung | einfacher Login (Blade-Formular + Laravel-Authentifizierung), ohne Starter-Kit-Extras |
-| Datenbank | SQLite | nutzbar ohne Admin Rechte |
-| Betrieb | lokal (Prototyp) |
-| Testdaten | Seeder für Abteilung, Benutzer, Zielgruppen und Kriterien |
+### Eingesetzte Werkzeuge
+
+| Name | Version | Beschreibung |
+|---|---|---|
+| PHP | 8.5 | Programmiersprache der Anwendung. |
+| Laravel | 13.38 | PHP-Framework. Enthält Datenbankzugriff (Eloquent), Migrations, Seeder, Routing, Anmeldung und Validierung. |
+| SQLite | in PHP enthalten | Datenbank als einzelne Datei (`database/database.sqlite`), ohne Server und ohne Admin-Rechte nutzbar. Ein späterer Wechsel zu MySQL erfolgt über die `.env`. |
+| Frontend | Blade (Laravel 13) | Seiten werden mit Blade-Templates auf dem Server erzeugt, mit wenig eigenem CSS und ohne JavaScript. |
+| PHPUnit | 12.5 | Automatisierte Tests (`php artisan test`). Die Tests laufen in einer eigenen In-Memory-Datenbank. |
+| Laravel Pint | 1.32 | Formatiert den PHP-Code automatisch nach dem Laravel-Stil. |
+| Composer | 2.x | Paketverwaltung für PHP. Installiert Laravel und alle Abhängigkeiten (`composer.json`, `composer.lock`). |
+| Artisan | Laravel 13 | Kommandozeile von Laravel, z. B. für Migrations (`migrate`), Code-Gerüste (`make:model`) und den lokalen Server (`serve`). |
+| Tinker | 3.0 | Interaktive PHP-Konsole im Kontext der Anwendung. |
+
+### Rund um das Projekt
+
+| Name | Version | Beschreibung |
+|---|---|---|
+| Git / GitHub | – | Versionsverwaltung, Repository `vinny1303/intern-review` |
+| draw.io | – | Erstellung des Datenmodells (`docs/datenmodell.drawio`) |
+| Markdown | – | Dokumentation, z. B. dieses Konzept (`docs/konzept.md`) |
+| Letos | – | Anzeige und Prüfung der SQLite-Datenbank |
+| Windows / PowerShell | – | Entwicklungsumgebung |
 
 Wegen der späteren Integration in die Plattform gilt:
 
@@ -259,8 +274,5 @@ Wegen der späteren Integration in die Plattform gilt:
 
 ## 9. Nächste Schritte
 
-1. Konzept mit dem Betreuer abstimmen und die offenen Punkte klären
-2. Laravel-Projekt aufsetzen (lokal, MySQL)
-3. Migrations, Models und Seeder nach dem Datenmodell anlegen
-4. Funktionen umsetzen: Login → Praktikanten → Bewertungsformular → Berechnungen → Übersicht
-
+1. Die offenen Punkte klären
+2. Funktionen umsetzen: Login → Praktikanten → Bewertungsformular → Berechnungen → Übersicht
