@@ -44,7 +44,8 @@ class StoreInternRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
+            'first_name' => ['required', 'string', 'max:255'],
+            'last_name' => ['required', 'string', 'max:255'],
             'start_date' => ['required', 'date'],
             'end_date' => ['required', 'date', 'after_or_equal:start_date'],
             'duration_weeks' => ['required', 'integer', Rule::in(self::DURATIONS_IN_WEEKS)],
@@ -68,8 +69,10 @@ class StoreInternRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'Bitte den Namen eingeben.',
-            'name.max' => 'Der Name darf höchstens 255 Zeichen lang sein.',
+            'first_name.required' => 'Bitte den Vornamen eingeben.',
+            'first_name.max' => 'Der Vorname darf höchstens 255 Zeichen lang sein.',
+            'last_name.required' => 'Bitte den Nachnamen eingeben.',
+            'last_name.max' => 'Der Nachname darf höchstens 255 Zeichen lang sein.',
             'start_date.required' => 'Bitte das Startdatum eingeben.',
             'start_date.date' => 'Bitte ein gültiges Startdatum eingeben.',
             'end_date.required' => 'Bitte das Enddatum eingeben.',

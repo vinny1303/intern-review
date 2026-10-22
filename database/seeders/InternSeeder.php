@@ -29,7 +29,7 @@ class InternSeeder extends Seeder
         Intern::factory()
             ->for(User::where('email', 'betreuer@example.com')->sole(), 'mentor')
             ->for($permanent)
-            ->create(['name' => 'Anna Beispiel', 'start_date' => '2026-10-19', 'end_date' => '2026-10-30']);
+            ->create(['first_name' => 'Anna', 'last_name' => 'Beispiel', 'start_date' => '2026-10-19', 'end_date' => '2026-10-30']);
 
         Intern::factory()
             ->for(User::where('email', 'betreuer2@example.com')->sole(), 'mentor')
@@ -40,12 +40,12 @@ class InternSeeder extends Seeder
                 'found_error_edge_case' => false,
                 'found_error_illogical' => false,
             ]), 'evaluation')
-            ->create(['name' => 'Ben Beispiel', 'start_date' => '2026-10-12', 'end_date' => '2026-10-23']);
+            ->create(['first_name' => 'Ben', 'last_name' => 'Beispiel', 'start_date' => '2026-10-12', 'end_date' => '2026-10-23']);
 
         Intern::factory()
             ->for(User::where('email', 'betreuer.vertrieb@example.com')->sole(), 'mentor')
             ->for($permanent)
-            ->create(['name' => 'Clara Beispiel', 'start_date' => '2026-10-19', 'end_date' => '2026-10-30']);
+            ->create(['first_name' => 'Clara', 'last_name' => 'Beispiel', 'start_date' => '2026-10-19', 'end_date' => '2026-10-30']);
     }
 
     /**
@@ -54,7 +54,8 @@ class InternSeeder extends Seeder
     private function createExampleFromExcel(): void
     {
         $intern = Intern::create([
-            'name' => 'Beispiel Praktikant',
+            'first_name' => 'Beispiel',
+            'last_name' => 'Praktikant',
             'start_date' => '2026-09-14',
             'end_date' => '2026-09-25',
             'duration_weeks' => 2,

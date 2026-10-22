@@ -43,13 +43,14 @@ class StoreInternValidationTest extends TestCase
     public function test_required_fields_must_be_filled_in(): void
     {
         $this->submit([])->assertSessionHasErrors([
-            'name', 'start_date', 'end_date', 'duration_weeks', 'internship_type_id', 'mentor_id',
+            'first_name', 'last_name', 'start_date', 'end_date', 'duration_weeks', 'internship_type_id', 'mentor_id',
         ]);
     }
 
-    public function test_the_name_may_have_at_most_255_characters(): void
+    public function test_first_and_last_name_may_have_at_most_255_characters(): void
     {
-        $this->submit($this->validInput(['name' => str_repeat('a', 256)]))->assertSessionHasErrors('name');
+        $this->submit($this->validInput(['first_name' => str_repeat('a', 256)]))->assertSessionHasErrors('first_name');
+        $this->submit($this->validInput(['last_name' => str_repeat('a', 256)]))->assertSessionHasErrors('last_name');
     }
 
     public function test_the_end_date_must_not_be_before_the_start_date(): void
@@ -111,7 +112,8 @@ class StoreInternValidationTest extends TestCase
     private function validInput(array $overrides = []): array
     {
         return [
-            'name' => 'Anna Beispiel',
+            'first_name' => 'Anna',
+            'last_name' => 'Beispiel',
             'start_date' => '2026-11-02',
             'end_date' => '2026-11-13',
             'duration_weeks' => 2,

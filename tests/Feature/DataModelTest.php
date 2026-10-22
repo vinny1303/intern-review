@@ -41,6 +41,13 @@ class DataModelTest extends TestCase
         $this->assertFalse(User::factory()->create()->isDepartmentHead());
     }
 
+    public function test_the_full_name_joins_first_and_last_name(): void
+    {
+        $intern = Intern::factory()->create(['first_name' => 'Anna', 'last_name' => 'Beispiel']);
+
+        $this->assertSame('Anna Beispiel', $intern->full_name);
+    }
+
     public function test_intern_is_linked_to_mentor_internship_type_and_evaluation(): void
     {
         $mentor = User::factory()->create();
@@ -136,7 +143,7 @@ class DataModelTest extends TestCase
     {
         $this->seed();
 
-        $intern = Intern::where('name', 'Beispiel Praktikant')->sole();
+        $intern = Intern::where('last_name', 'Praktikant')->sole();
 
         $this->assertSame('Azubi-Anwärter', $intern->internshipType->name);
         $this->assertSame('Entwicklung', $intern->mentor->department->name);
