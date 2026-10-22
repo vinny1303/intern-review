@@ -20,7 +20,7 @@
             'extra_initiative_count' => 'EI – ergänzt oder verbessert, ohne dass es dran stand',
         ] as $field => $label)
             <label for="{{ $field }}">{{ $label }}</label>
-            <input id="{{ $field }}" type="number" name="{{ $field }}" min="0" max="255" value="{{ old($field, $evaluation?->$field) }}">
+            <input id="{{ $field }}" type="number" name="{{ $field }}" min="{{ $field === 'observation_days' ? 1 : 0 }}" max="255" value="{{ old($field, $evaluation?->$field) }}">
             @error($field)
                 <p class="error">{{ $message }}</p>
             @enderror

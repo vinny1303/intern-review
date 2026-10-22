@@ -71,6 +71,18 @@ class SaveObservationsTest extends TestCase
             ->assertSessionHasErrors(['observation_days' => 'Bitte die Beobachtungstage eintragen, sobald eine Anzahl eingetragen ist.']);
     }
 
+    public function test_zero_observation_days_are_rejected(): void
+    {
+        $this->submit(['observation_days' => 0])->assertSessionHasErrors('observation_days');
+        $this->submit(['observation_days' => 0, 'needed_push_count' => 15])
+            ->assertSessionHasErrors(['observation_days' => 'Es muss mindestens 1 Beobachtungstag eingetragen sein. Ohne Beobachtung bitte leer lassen.']);
+    }
+
+    public function test_counts_may_be_zero(): void
+    {
+        $this->submit(['observation_days' => 10, 'needed_push_count' => 0])->assertSessionHasNoErrors();
+    }
+
     public function test_negative_and_fractional_numbers_are_rejected(): void
     {
         $this->submit(['observation_days' => -1])->assertSessionHasErrors('observation_days');
