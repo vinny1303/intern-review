@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Enums\Area;
-use App\Enums\Recommendation;
+use App\Enums\CriterionArea;
+use App\Enums\EvaluationRecommendation;
 use App\Models\Criterion;
 use App\Models\Department;
 use App\Models\Evaluation;
@@ -96,21 +96,21 @@ class DataModelTest extends TestCase
             TargetGroup::pluck('name')->all(),
         );
 
-        $this->assertSame(7, Criterion::where('area', Area::Technical)->count());
-        $this->assertSame(5, Criterion::where('area', Area::WorkHabits)->count());
-        $this->assertSame(4, Criterion::where('area', Area::Personal)->count());
+        $this->assertSame(7, Criterion::where('area', CriterionArea::Technical)->count());
+        $this->assertSame(5, Criterion::where('area', CriterionArea::WorkHabits)->count());
+        $this->assertSame(4, Criterion::where('area', CriterionArea::Personal)->count());
         $this->assertSame(['Prüfblick'], Criterion::where('is_calculated', true)->pluck('name')->all());
     }
 
     public function test_area_and_recommendation_are_cast_to_enums(): void
     {
-        $criterion = Criterion::factory()->create(['area' => Area::WorkHabits]);
-        $evaluation = Evaluation::factory()->create(['recommendation' => Recommendation::DoNotPursue]);
+        $criterion = Criterion::factory()->create(['area' => CriterionArea::WorkHabits]);
+        $evaluation = Evaluation::factory()->create(['recommendation' => EvaluationRecommendation::DoNotPursue]);
 
-        $this->assertSame(Area::WorkHabits, $criterion->fresh()->area);
-        $this->assertSame('Persönlich', Area::Personal->label());
-        $this->assertSame(Recommendation::DoNotPursue, $evaluation->fresh()->recommendation);
-        $this->assertSame('nicht weiterverfolgen', Recommendation::DoNotPursue->label());
+        $this->assertSame(CriterionArea::WorkHabits, $criterion->fresh()->area);
+        $this->assertSame('Persönlich', CriterionArea::Personal->label());
+        $this->assertSame(EvaluationRecommendation::DoNotPursue, $evaluation->fresh()->recommendation);
+        $this->assertSame('nicht weiterverfolgen', EvaluationRecommendation::DoNotPursue->label());
     }
 
     public function test_reference_data_seeders_can_run_twice(): void

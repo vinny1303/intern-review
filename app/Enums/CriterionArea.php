@@ -5,7 +5,7 @@ namespace App\Enums;
 /**
  * Bereich eines Kriteriums. Je Bereich wird ein eigener Schnitt berechnet.
  */
-enum Area: string
+enum CriterionArea: string
 {
     case Technical = 'technical';
     case WorkHabits = 'work_habits';

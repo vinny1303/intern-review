@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Enums\Recommendation;
+use App\Enums\EvaluationRecommendation;
 use Database\Factories\EvaluationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -49,7 +49,7 @@ class Evaluation extends Model
             'found_error_obvious' => 'boolean',
             'found_error_edge_case' => 'boolean',
             'found_error_illogical' => 'boolean',
-            'recommendation' => Recommendation::class,
+            'recommendation' => EvaluationRecommendation::class,
             'final_review_date' => 'date',
         ];
     }

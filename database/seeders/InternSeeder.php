@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Enums\Recommendation;
+use App\Enums\EvaluationRecommendation;
 use App\Models\Criterion;
 use App\Models\Evaluation;
 use App\Models\Intern;
@@ -75,7 +75,7 @@ class InternSeeder extends Seeder
             'found_error_obvious' => true,
             'found_error_edge_case' => true,
             'found_error_illogical' => false,
-            'recommendation' => Recommendation::Pursue,
+            'recommendation' => EvaluationRecommendation::Pursue,
             'justification' => 'Hat den Änderungsauftrag gezielt umgesetzt und den eingebauten Fehler selbst gefunden. '
                 .'Fragt von selbst nach und redet mit den Kollegen.',
             'final_review_date' => '2026-09-25',

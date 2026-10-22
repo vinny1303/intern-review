@@ -5,7 +5,7 @@ namespace App\Enums;
 /**
  * Empfehlung des Betreuers. Dieselben Werte nutzt auch der berechnete Vorschlag.
  */
-enum Recommendation: string
+enum EvaluationRecommendation: string
 {
     case Pursue = 'pursue';
     case Open = 'open';
