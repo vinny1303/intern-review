@@ -207,16 +207,16 @@ Der Code ist durchgehend englisch benannt (Laravel-Konvention): Tabellen, Spalte
 | KRITERIUM | `criteria` | `area`, `name`, `sort_order`, `is_calculated`, `active` |
 | EINZELNOTE | `scores` | `grade`, `not_observed` |
 
-Festgelegte Werte (Enums in `app/Enums`):
+Festgelegte Werte (Enums in `app/Enums`). Enums heißen nach Model und Attribut, z. B. `CriterionArea` für `criteria.area`:
 
 | Fachbegriff | Enum | Gespeicherter Wert |
 |---|---|---|
-| Bereich fachlich | `Area::Technical` | `technical` |
-| Bereich sachlich | `Area::WorkHabits` | `work_habits` |
-| Bereich persönlich | `Area::Personal` | `personal` |
-| Empfehlung weiterverfolgen | `Recommendation::Pursue` | `pursue` |
-| Empfehlung offen | `Recommendation::Open` | `open` |
-| Empfehlung nicht weiterverfolgen | `Recommendation::DoNotPursue` | `do_not_pursue` |
+| Bereich fachlich | `CriterionArea::Technical` | `technical` |
+| Bereich sachlich | `CriterionArea::WorkHabits` | `work_habits` |
+| Bereich persönlich | `CriterionArea::Personal` | `personal` |
+| Empfehlung weiterverfolgen | `EvaluationRecommendation::Pursue` | `pursue` |
+| Empfehlung offen | `EvaluationRecommendation::Open` | `open` |
+| Empfehlung nicht weiterverfolgen | `EvaluationRecommendation::DoNotPursue` | `do_not_pursue` |
 
 **Abweichung vom Diagramm:** `users.department_id` ist in der Datenbank leer erlaubt, obwohl jeder Benutzer zu genau einer Abteilung gehört. Grund: Benutzer und Abteilung verweisen gegenseitig aufeinander (`department_id` und `head_id`). Eine Abteilung braucht einen bestehenden Benutzer als Leiter, also muss eine der beiden Spalten zunächst leer sein dürfen. Die Regel prüft die Anwendung.
 

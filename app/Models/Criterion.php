@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Enums\Area;
+use App\Enums\CriterionArea;
 use Database\Factories\CriterionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -23,7 +23,7 @@ class Criterion extends Model
     protected function casts(): array
     {
         return [
-            'area' => Area::class,
+            'area' => CriterionArea::class,
             'sort_order' => 'integer',
             'is_calculated' => 'boolean',
             'active' => 'boolean',

@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Enums\Area;
+use App\Enums\CriterionArea;
 use App\Models\Criterion;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -19,7 +19,7 @@ class CriterionFactory extends Factory
     public function definition(): array
     {
         return [
-            'area' => fake()->randomElement(Area::cases()),
+            'area' => fake()->randomElement(CriterionArea::cases()),
             'name' => fake()->unique()->words(2, true),
             'sort_order' => fake()->numberBetween(1, 10),
             'is_calculated' => false,
