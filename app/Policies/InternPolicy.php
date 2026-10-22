@@ -18,6 +18,6 @@ class InternPolicy
      */
     public function create(User $user): bool
     {
-        return $user->ledDepartment()->exists();
+        return $user->isDepartmentHead();
     }
 }

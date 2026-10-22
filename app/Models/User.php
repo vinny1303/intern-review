@@ -62,4 +62,12 @@ class User extends Authenticatable
     {
         return $this->hasMany(Intern::class, 'mentor_id');
     }
+
+    /**
+     * Leitet der Benutzer eine Abteilung?
+     */
+    public function isDepartmentHead(): bool
+    {
+        return $this->ledDepartment()->exists();
+    }
 }
