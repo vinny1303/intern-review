@@ -6,8 +6,10 @@
 
     <p>Im Eichteil sind drei Fehler eingebaut. Wurde der jeweilige Fehler gefunden?</p>
 
-    {{-- Speichern folgt im nächsten Schritt. --}}
-    <form onsubmit="return false">
+    <form method="POST" action="{{ route('interns.evaluation.calibration.update', $intern) }}">
+        @csrf
+        @method('PUT')
+
         @foreach ([
             'found_error_obvious' => 'Fehler 1: offensichtlich',
             'found_error_edge_case' => 'Fehler 2: Sonderfall',
@@ -21,7 +23,6 @@
             </fieldset>
         @endforeach
 
-        <button type="submit" disabled>Speichern</button>
-        <p class="muted">Speichern folgt im nächsten Schritt.</p>
+        <button type="submit">Speichern</button>
     </form>
 </x-layout>

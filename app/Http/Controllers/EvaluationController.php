@@ -4,17 +4,20 @@ namespace App\Http\Controllers;
 
 use App\Enums\CriterionArea;
 use App\Enums\EvaluationRecommendation;
+use App\Http\Requests\UpdateCalibrationRequest;
 use App\Models\Criterion;
 use App\Models\Evaluation;
 use App\Models\Intern;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 /**
  * Die Bewertung eines Praktikanten: eine Übersicht und je Abschnitt eine Seite zum Ausfüllen.
  *
- * Bisher nur Anzeige. Das Speichern der Abschnitte folgt im nächsten Schritt.
+ * Jeder Abschnitt hat eine edit-Methode (Formular anzeigen) und eine update-Methode (speichern).
+ * Die Bewertung wird beim ersten Speichern automatisch angelegt.
  */
 class EvaluationController extends Controller
 {
@@ -47,6 +50,16 @@ class EvaluationController extends Controller
     public function editCalibration(Intern $intern): View
     {
         return $this->sectionView('evaluations.calibration', $intern);
+    }
+
+    /**
+     * Speichert den Abschnitt Eichteil.
+     */
+    public function updateCalibration(UpdateCalibrationRequest $request, Intern $intern): RedirectResponse
+    {
+        $this->evaluationFor($intern)->update($request->validated());
+
+        return $this->backToOverview($intern, 'Eichteil gespeichert.');
     }
 
     /**
@@ -95,6 +108,22 @@ class EvaluationController extends Controller
             'evaluation' => $intern->evaluation,
             ...$data,
         ]);
+    }
+
+    /**
+     * Die Bewertung des Praktikanten. Gibt es noch keine, wird sie angelegt.
+     */
+    private function evaluationFor(Intern $intern): Evaluation
+    {
+        return $intern->evaluation()->firstOrCreate();
+    }
+
+    /**
+     * Zurück zur Übersicht der Bewertung, mit einer Meldung.
+     */
+    private function backToOverview(Intern $intern, string $message): RedirectResponse
+    {
+        return redirect()->route('interns.evaluation.show', $intern)->with('status', $message);
     }
 
     /**

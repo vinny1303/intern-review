@@ -3,6 +3,10 @@
 
     <h1>Bewertung: {{ $intern->full_name }}</h1>
 
+    @if (session('status'))
+        <p class="status">{{ session('status') }}</p>
+    @endif
+
     <x-intern-header :intern="$intern" />
 
     <h2>Abschnitte</h2>

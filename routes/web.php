@@ -21,6 +21,7 @@ Route::middleware('auth')->group(function () {
     Route::prefix('/interns/{intern}/evaluation')->name('interns.evaluation.')->controller(EvaluationController::class)->group(function () {
         Route::get('/', 'show')->name('show');
         Route::get('/calibration', 'editCalibration')->name('calibration');
+        Route::put('/calibration', 'updateCalibration')->name('calibration.update');
         Route::get('/observations', 'editObservations')->name('observations');
         Route::get('/scores', 'editScores')->name('scores');
         Route::get('/decision', 'editDecision')->name('decision');
