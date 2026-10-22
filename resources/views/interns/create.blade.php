@@ -28,19 +28,6 @@
             <p class="error">{{ $message }}</p>
         @enderror
 
-        <label for="duration_weeks">Dauer</label>
-        <select id="duration_weeks" name="duration_weeks" required>
-            <option value="">Bitte wählen</option>
-            @foreach ($durations as $weeks)
-                <option value="{{ $weeks }}" @selected(old('duration_weeks') == $weeks)>
-                    {{ $weeks }} {{ $weeks === 1 ? 'Woche' : 'Wochen' }}
-                </option>
-            @endforeach
-        </select>
-        @error('duration_weeks')
-            <p class="error">{{ $message }}</p>
-        @enderror
-
         <label for="internship_type_id">Praktikumsart</label>
         <select id="internship_type_id" name="internship_type_id" required>
             <option value="">Bitte wählen</option>

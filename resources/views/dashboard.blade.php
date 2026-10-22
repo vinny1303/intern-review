@@ -39,7 +39,10 @@
                 @foreach ($interns as $intern)
                     <tr>
                         <td>{{ $intern->full_name }}</td>
-                        <td>{{ $intern->start_date->format('d.m.Y') }} – {{ $intern->end_date->format('d.m.Y') }}</td>
+                        <td>
+                            {{ $intern->start_date->format('d.m.Y') }} – {{ $intern->end_date->format('d.m.Y') }}
+                            ({{ $intern->duration_in_weeks }} {{ $intern->duration_in_weeks === 1 ? 'Woche' : 'Wochen' }})
+                        </td>
                         <td>{{ $intern->internshipType->name }}</td>
                         @if ($showMentorColumn)
                             <td>{{ $intern->mentor->name }}</td>

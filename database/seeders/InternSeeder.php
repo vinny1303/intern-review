@@ -58,7 +58,6 @@ class InternSeeder extends Seeder
             'last_name' => 'Praktikant',
             'start_date' => '2026-09-14',
             'end_date' => '2026-09-25',
-            'duration_weeks' => 2,
             'tasks' => 'Projekt-Tool (Laravel), Runden 1–3',
             'tool' => 'noch festzulegen',
             'internship_type_id' => InternshipType::where('name', 'Azubi-Anwärter')->sole()->id,

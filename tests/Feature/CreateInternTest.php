@@ -47,7 +47,6 @@ class CreateInternTest extends TestCase
                 'last_name' => 'Beispiel',
                 'start_date' => '2026-11-02',
                 'end_date' => '2026-11-13',
-                'duration_weeks' => 2,
                 'internship_type_id' => InternshipType::factory()->create()->id,
                 'mentor_id' => $mentor->id,
             ])
@@ -68,7 +67,6 @@ class CreateInternTest extends TestCase
                 'last_name' => 'Beispiel',
                 'start_date' => '2026-11-02',
                 'end_date' => '2026-11-13',
-                'duration_weeks' => 2,
                 'internship_type_id' => $internshipType->id,
                 'tasks' => 'Projekt-Tool',
                 'tool' => 'Laravel',
@@ -80,7 +78,6 @@ class CreateInternTest extends TestCase
         $this->assertDatabaseHas('interns', [
             'first_name' => 'Anna',
             'last_name' => 'Beispiel',
-            'duration_weeks' => 2,
             'internship_type_id' => $internshipType->id,
             'mentor_id' => $mentor->id,
         ]);

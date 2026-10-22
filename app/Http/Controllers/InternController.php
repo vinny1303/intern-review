@@ -26,7 +26,6 @@ class InternController extends Controller
         return view('interns.create', [
             'mentors' => $head->ledDepartment->members()->whereKeyNot($head->id)->orderBy('name')->get(),
             'internshipTypes' => InternshipType::orderBy('name')->get(),
-            'durations' => StoreInternRequest::DURATIONS_IN_WEEKS,
         ]);
     }
 

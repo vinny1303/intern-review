@@ -16,13 +16,6 @@ use Illuminate\Validation\Rule;
 class StoreInternRequest extends FormRequest
 {
     /**
-     * Die Dauern aus dem Blatt "Listen" der Excel, in Wochen.
-     *
-     * @var list<int>
-     */
-    public const DURATIONS_IN_WEEKS = [1, 2, 3, 9];
-
-    /**
      * Determine if the user is authorized to make this request.
      *
      * Fragt die InternPolicy. Ohne Berechtigung gibt es "403 Forbidden".
@@ -47,7 +40,6 @@ class StoreInternRequest extends FormRequest
             'last_name' => ['required', 'string', 'max:255'],
             'start_date' => ['required', 'date'],
             'end_date' => ['required', 'date', 'after_or_equal:start_date'],
-            'duration_weeks' => ['required', 'integer', Rule::in(self::DURATIONS_IN_WEEKS)],
             'internship_type_id' => ['required', Rule::exists('internship_types', 'id')],
             'tasks' => ['nullable', 'string'],
             'tool' => ['nullable', 'string', 'max:255'],
@@ -77,9 +69,6 @@ class StoreInternRequest extends FormRequest
             'end_date.required' => 'Bitte das Enddatum eingeben.',
             'end_date.date' => 'Bitte ein gültiges Enddatum eingeben.',
             'end_date.after_or_equal' => 'Das Enddatum darf nicht vor dem Startdatum liegen.',
-            'duration_weeks.required' => 'Bitte die Dauer auswählen.',
-            'duration_weeks.integer' => 'Bitte eine der vorgegebenen Dauern auswählen.',
-            'duration_weeks.in' => 'Bitte eine der vorgegebenen Dauern auswählen.',
             'internship_type_id.required' => 'Bitte die Praktikumsart auswählen.',
             'internship_type_id.exists' => 'Diese Praktikumsart gibt es nicht.',
             'tool.max' => 'Das Werkzeug darf höchstens 255 Zeichen lang sein.',

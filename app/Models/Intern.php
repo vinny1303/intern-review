@@ -17,7 +17,6 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'last_name',
     'start_date',
     'end_date',
-    'duration_weeks',
     'tasks',
     'tool',
     'internship_type_id',
@@ -38,7 +37,6 @@ class Intern extends Model
         return [
             'start_date' => 'date',
             'end_date' => 'date',
-            'duration_weeks' => 'integer',
         ];
     }
 
@@ -50,6 +48,20 @@ class Intern extends Model
     protected function fullName(): Attribute
     {
         return Attribute::get(fn (): string => "{$this->first_name} {$this->last_name}");
+    }
+
+    /**
+     * Dauer des Praktikums in angefangenen Wochen, berechnet aus von und bis: $intern->duration_in_weeks
+     *
+     * Beide Tage zählen mit. Montag bis Freitag ergibt 1 Woche, 14.09. bis 25.09. ergibt 2 Wochen.
+     *
+     * @return Attribute<int, never>
+     */
+    protected function durationInWeeks(): Attribute
+    {
+        return Attribute::get(
+            fn (): int => (int) ceil(($this->start_date->diffInDays($this->end_date) + 1) / 7),
+        );
     }
 
     /**

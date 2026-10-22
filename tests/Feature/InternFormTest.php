@@ -21,7 +21,7 @@ class InternFormTest extends TestCase
     {
         $response = $this->actingAs(Department::factory()->create()->head)->get(route('interns.create'));
 
-        foreach (['first_name', 'last_name', 'start_date', 'end_date', 'duration_weeks', 'internship_type_id', 'mentor_id', 'tasks', 'tool'] as $field) {
+        foreach (['first_name', 'last_name', 'start_date', 'end_date', 'internship_type_id', 'mentor_id', 'tasks', 'tool'] as $field) {
             $response->assertSee('name="'.$field.'"', false);
         }
 
@@ -71,7 +71,6 @@ class InternFormTest extends TestCase
                 'last_name' => 'Beispiel',
                 'start_date' => '2026-11-02',
                 'end_date' => '2026-11-13',
-                'duration_weeks' => 2,
                 'internship_type_id' => InternshipType::factory()->create()->id,
                 'mentor_id' => User::factory()->for($department)->create()->id,
             ])

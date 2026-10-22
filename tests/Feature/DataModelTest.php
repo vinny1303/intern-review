@@ -48,6 +48,19 @@ class DataModelTest extends TestCase
         $this->assertSame('Anna Beispiel', $intern->full_name);
     }
 
+    public function test_the_duration_is_calculated_in_started_weeks_from_the_dates(): void
+    {
+        $durationInWeeks = fn (string $start, string $end): int => Intern::factory()
+            ->make(['start_date' => $start, 'end_date' => $end])
+            ->duration_in_weeks;
+
+        $this->assertSame(1, $durationInWeeks('2026-09-14', '2026-09-18'));
+        $this->assertSame(2, $durationInWeeks('2026-09-14', '2026-09-25'));
+        $this->assertSame(3, $durationInWeeks('2026-09-14', '2026-10-02'));
+        $this->assertSame(9, $durationInWeeks('2026-03-02', '2026-05-01'));
+        $this->assertSame(1, $durationInWeeks('2026-09-14', '2026-09-14'));
+    }
+
     public function test_intern_is_linked_to_mentor_internship_type_and_evaluation(): void
     {
         $mentor = User::factory()->create();

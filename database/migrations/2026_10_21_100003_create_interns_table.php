@@ -17,7 +17,6 @@ return new class extends Migration
             $table->string('last_name');
             $table->date('start_date');
             $table->date('end_date');
-            $table->unsignedTinyInteger('duration_weeks');
             $table->text('tasks')->nullable();
             $table->string('tool')->nullable();
             $table->foreignId('internship_type_id')->constrained()->restrictOnDelete();

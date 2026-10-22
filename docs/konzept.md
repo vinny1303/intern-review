@@ -45,7 +45,7 @@ Das Blatt *Bewertungen* besteht aus den Blöcken: Kopfdaten, Belegkarte, Eichtei
 | Nr | Anforderung |
 |---|---|
 | F1 | **Anmeldung** mit E-Mail und Passwort, ohne Registrierung und ohne E-Mail-Bestätigung |
-| F2 | **Praktikanten anlegen (Abteilungsleiter) und bearbeiten**: Name, Zeitraum, Zielgruppe, Dauer, Aufgabe(n), Werkzeug, Betreuer |
+| F2 | **Praktikanten anlegen (Abteilungsleiter) und bearbeiten**: Name, Zeitraum, Zielgruppe, Aufgabe(n), Werkzeug, Betreuer. Die Dauer wird aus dem Zeitraum berechnet. |
 | F3 | **Bewertung erfassen**: Belegkarte, Eichteil, Einzelnoten (1–4 oder n.b.), Empfehlung, Begründung, Endabnahme. Die Bewertung kann schrittweise gefüllt werden, passend zum Ablauf über das Praktikum. |
 | F4 | **Automatische Berechnung** aller abgeleiteten Werte (siehe Kapitel 5). Berechnete Werte können nicht von Hand überschrieben werden. |
 | F5 | **Abweichung kennzeichnen**, wenn die Empfehlung vom Vorschlag abweicht |
@@ -202,7 +202,7 @@ Der Code ist durchgehend englisch benannt (Laravel-Konvention): Tabellen, Spalte
 | BENUTZER | `users` | `department_id` |
 | ABTEILUNG | `departments` | `head_id` (Leiter) |
 | ZIELGRUPPE | `internship_types` | `threshold_applies`, `max_not_observed_per_area` |
-| PRAKTIKANT | `interns` | `first_name`, `last_name`, `start_date` (von), `end_date` (bis), `duration_weeks`, `tasks`, `tool`, `mentor_id` (Betreuer) |
+| PRAKTIKANT | `interns` | `first_name`, `last_name`, `start_date` (von), `end_date` (bis), `tasks`, `tool`, `mentor_id` (Betreuer) |
 | BEWERTUNG | `evaluations` | Belegkarte: `observation_days`, `asked_unprompted_count` (NF), `self_tested_count` (TE), `needed_push_count` (AN), `talked_to_colleagues_count` (KO), `found_own_errors_count` (SF), `extra_initiative_count` (EI) · Eichteil: `found_error_obvious`, `found_error_edge_case`, `found_error_illogical` · Entscheidung: `recommendation`, `justification`, `final_review_date` |
 | KRITERIUM | `criteria` | `area`, `name`, `sort_order`, `is_calculated`, `active` |
 | EINZELNOTE | `scores` | `grade`, `not_observed` |

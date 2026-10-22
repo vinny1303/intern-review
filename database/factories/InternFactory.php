@@ -27,7 +27,6 @@ class InternFactory extends Factory
             'last_name' => fake()->lastName(),
             'start_date' => $startDate,
             'end_date' => $startDate->copy()->addWeeks(2),
-            'duration_weeks' => 2,
             'tasks' => fake()->sentence(),
             'tool' => fake()->word(),
             'internship_type_id' => InternshipType::factory(),

@@ -43,7 +43,7 @@ class StoreInternValidationTest extends TestCase
     public function test_required_fields_must_be_filled_in(): void
     {
         $this->submit([])->assertSessionHasErrors([
-            'first_name', 'last_name', 'start_date', 'end_date', 'duration_weeks', 'internship_type_id', 'mentor_id',
+            'first_name', 'last_name', 'start_date', 'end_date', 'internship_type_id', 'mentor_id',
         ]);
     }
 
@@ -63,15 +63,6 @@ class StoreInternValidationTest extends TestCase
     {
         $this->submit($this->validInput(['start_date' => '2026-11-10', 'end_date' => '2026-11-10']))
             ->assertSessionHasNoErrors();
-    }
-
-    public function test_the_duration_must_be_one_of_the_durations_from_the_excel(): void
-    {
-        foreach ([1, 2, 3, 9] as $weeks) {
-            $this->submit($this->validInput(['duration_weeks' => $weeks]))->assertSessionHasNoErrors();
-        }
-
-        $this->submit($this->validInput(['duration_weeks' => 4]))->assertSessionHasErrors('duration_weeks');
     }
 
     public function test_the_internship_type_must_exist(): void
@@ -116,7 +107,6 @@ class StoreInternValidationTest extends TestCase
             'last_name' => 'Beispiel',
             'start_date' => '2026-11-02',
             'end_date' => '2026-11-13',
-            'duration_weeks' => 2,
             'internship_type_id' => InternshipType::factory()->create()->id,
             'tasks' => 'Projekt-Tool',
             'tool' => 'Laravel',
