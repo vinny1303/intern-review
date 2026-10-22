@@ -31,6 +31,16 @@ class DataModelTest extends TestCase
         $this->assertTrue($department->members->contains($head));
     }
 
+    public function test_only_the_head_of_a_department_is_a_department_head(): void
+    {
+        $department = Department::factory()->create();
+        $member = User::factory()->for($department)->create();
+
+        $this->assertTrue($department->head->isDepartmentHead());
+        $this->assertFalse($member->isDepartmentHead());
+        $this->assertFalse(User::factory()->create()->isDepartmentHead());
+    }
+
     public function test_intern_is_linked_to_mentor_internship_type_and_evaluation(): void
     {
         $mentor = User::factory()->create();

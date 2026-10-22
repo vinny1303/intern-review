@@ -20,7 +20,7 @@ class DashboardController extends Controller
                 ->with(['mentor', 'internshipType', 'evaluation'])
                 ->orderByDesc('start_date')
                 ->get(),
-            'showMentorColumn' => $user->ledDepartment()->exists(),
+            'showMentorColumn' => $user->isDepartmentHead(),
         ]);
     }
 }
