@@ -27,8 +27,6 @@ class StoreInternRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * TODO Teil 2. Welche Eingaben sind erlaubt?
-     *
      * - name: Pflicht, Text, höchstens 255 Zeichen
      * - start_date: Pflicht, Datum
      * - end_date: Pflicht, Datum, nicht vor start_date
@@ -50,7 +48,8 @@ class StoreInternRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            "name" => ["required","string","max:255"],
+            "start_date" => ["required","datetime"],
         ];
     }
 }
