@@ -24,7 +24,7 @@ class LoginController extends Controller
     }
 
     /**
-     * Meldet den Benutzer an. Nur aktive Benutzer dürfen sich anmelden.
+     * Meldet den Benutzer an.
      */
     public function store(Request $request): RedirectResponse
     {
@@ -37,7 +37,7 @@ class LoginController extends Controller
             'password.required' => 'Bitte das Passwort eingeben.',
         ]);
 
-        if (! Auth::attempt([...$credentials, 'active' => true])) {
+        if (! Auth::attempt($credentials)) {
             throw ValidationException::withMessages([
                 'email' => 'E-Mail-Adresse oder Passwort ist falsch.',
             ]);

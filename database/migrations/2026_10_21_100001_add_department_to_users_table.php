@@ -17,7 +17,6 @@ return new class extends Migration
             // der sie leitet -> ein Nutzer muss einer Abteilung angehören
             // es würde sich widersprechen 
             $table->foreignId('department_id')->nullable()->after('email')->constrained()->restrictOnDelete();
-            $table->boolean('active')->default(true)->after('department_id');
         });
     }
 
@@ -28,7 +27,6 @@ return new class extends Migration
     {
         Schema::table('users', function (Blueprint $table) {
             $table->dropConstrainedForeignId('department_id');
-            $table->dropColumn('active');
         });
     }
 };

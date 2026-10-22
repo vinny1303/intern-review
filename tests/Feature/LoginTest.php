@@ -42,16 +42,6 @@ class LoginTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_inactive_users_cannot_log_in(): void
-    {
-        $user = User::factory()->create(['active' => false]);
-
-        $this->post(route('login'), ['email' => $user->email, 'password' => 'password'])
-            ->assertSessionHasErrors('email');
-
-        $this->assertGuest();
-    }
-
     public function test_login_is_blocked_after_five_failed_attempts(): void
     {
         $user = User::factory()->create();

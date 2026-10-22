@@ -183,7 +183,7 @@ Das vollständige Diagramm (Krähenfuß-Notation) liegt in [`datenmodell.drawio`
 
 | Entity | Inhalt | Beziehungen |
 |---|---|---|
-| **BENUTZER** | Name, E-Mail, aktiv | gehört zu genau 1 Abteilung, betreut 0..n Praktikanten, leitet 0..1 Abteilung |
+| **BENUTZER** | Name, E-Mail | gehört zu genau 1 Abteilung, betreut 0..n Praktikanten, leitet 0..1 Abteilung |
 | **ABTEILUNG** | Name, Leiter (eindeutig) | hat 1..n Mitglieder |
 | **ZIELGRUPPE** | Name, Schwelle gilt?, n.b.-Grenze je Bereich | ordnet 0..n Praktikanten ein |
 | **PRAKTIKANT** | Kopfdaten | hat 1 Betreuer und 1 Zielgruppe, erhält 0..1 Bewertung |
@@ -199,7 +199,7 @@ Der Code ist durchgehend englisch benannt (Laravel-Konvention): Tabellen, Spalte
 
 | Datenmodell | Tabelle | Wichtige Spalten |
 |---|---|---|
-| BENUTZER | `users` | `department_id`, `active` |
+| BENUTZER | `users` | `department_id` |
 | ABTEILUNG | `departments` | `head_id` (Leiter) |
 | ZIELGRUPPE | `target_groups` | `threshold_applies`, `max_not_observed_per_area` |
 | PRAKTIKANT | `interns` | `start_date` (von), `end_date` (bis), `duration_weeks`, `tasks`, `tool`, `mentor_id` (Betreuer) |
@@ -269,7 +269,7 @@ Wegen der späteren Integration in die Plattform gilt:
 | O8 | Was bedeuten die Kürzel NF, TE, AN, KO, SF und EI? (aus der Doku übernehmen) | ergänzt |
 | O9 | Unstimmigkeit in der Excel: Die Anleitung nennt **vier** Zielgruppen, das Blatt *Listen* enthält **fünf**. | nicht relevant |
 | O10 | Unstimmigkeit in der Excel: Die Formeln prüfen auf „Festanstellung“, in der Liste steht „Festanstellung / Dual-Studium“. Die Anwendung ordnet die Regeln je Zielgruppe ausdrücklich zu. | nicht relevant |
-| O11 | Darf jeder Benutzer Betreuer sein? Wenn ja, bietet die Auswahl beim Anlegen eines Praktikanten alle aktiven Benutzer der Abteilung an. Wenn nein, braucht es ein Feld `benutzer.ist_betreuer` (ja/nein). Keine Rollen-Spalte, weil eine Person zugleich Betreuer und Abteilungsleiter sein kann. | offen (wahrscheinlich dürfen Abteilungsleiter keine Betreuer sein) |
+| O11 | Darf jeder Benutzer Betreuer sein? Wenn ja, bietet die Auswahl beim Anlegen eines Praktikanten alle Benutzer der Abteilung an. Wenn nein, braucht es ein Feld `benutzer.ist_betreuer` (ja/nein). Keine Rollen-Spalte, weil eine Person zugleich Betreuer und Abteilungsleiter sein kann. | offen (wahrscheinlich dürfen Abteilungsleiter keine Betreuer sein) |
 | O12 |Darf ein Abteilungsleiter zugleich Betreuer sein? Ändert das Datenmodell nicht, nur eine Prüfung beim Zuweisen des Betreuers. | offen
 
 ## 9. Nächste Schritte
