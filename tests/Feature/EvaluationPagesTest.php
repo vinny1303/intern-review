@@ -95,7 +95,7 @@ class EvaluationPagesTest extends TestCase
         $this->actingAs($this->mentor)
             ->get(route('interns.evaluation.show', $this->intern))
             ->assertSee('noch nicht ausgefüllt')
-            ->assertSee('noch offen');
+            ->assertSee('noch nicht entschieden');
     }
 
     public function test_the_overview_shows_the_state_of_each_section(): void
@@ -119,6 +119,14 @@ class EvaluationPagesTest extends TestCase
             ->assertSee('10 Beobachtungstage erfasst')
             ->assertSee('2 von 15 Kriterien bewertet, davon 1× n.b.')
             ->assertSee('Empfehlung: weiterverfolgen · Endabnahme am 25.09.2026');
+    }
+
+    public function test_the_decision_page_does_not_confuse_no_decision_with_the_recommendation_open(): void
+    {
+        $this->actingAs($this->mentor)
+            ->get(route('interns.evaluation.decision', $this->intern))
+            ->assertSee('<option value="">noch nicht entschieden</option>', false)
+            ->assertSeeInOrder(['weiterverfolgen', 'offen', 'nicht weiterverfolgen']);
     }
 
     public function test_the_scores_page_lists_the_gradable_criteria_by_area(): void
