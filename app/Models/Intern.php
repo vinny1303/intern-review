@@ -58,7 +58,7 @@ class Intern extends Model
 
             if ($department !== null) {
                 $query->orWhereHas('mentor', function (Builder $mentor) use ($department): void {
-                    $mentor->where("department_id", $department->id);
+                    $mentor->where('department_id', $department->id);
                 });
             }
         });

@@ -15,7 +15,7 @@ return new class extends Migration
             // Jeder Nutzer gehört zu genau einer Abteilung
             // ist nullable, weil Abteilung einen Nutzer braucht,
             // der sie leitet -> ein Nutzer muss einer Abteilung angehören
-            // es würde sich widersprechen 
+            // es würde sich widersprechen
             $table->foreignId('department_id')->nullable()->after('email')->constrained()->restrictOnDelete();
         });
     }
