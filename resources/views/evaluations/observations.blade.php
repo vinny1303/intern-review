@@ -6,8 +6,10 @@
 
     <p>Am letzten Tag auszählen: An wie vielen Tagen wurde beobachtet, und wie oft kam es vor?</p>
 
-    {{-- Speichern folgt im nächsten Schritt. --}}
-    <form onsubmit="return false">
+    <form method="POST" action="{{ route('interns.evaluation.observations.update', $intern) }}">
+        @csrf
+        @method('PUT')
+
         @foreach ([
             'observation_days' => 'Beobachtungstage',
             'asked_unprompted_count' => 'NF – von selbst nachgefragt',
@@ -18,12 +20,14 @@
             'extra_initiative_count' => 'EI – ergänzt oder verbessert, ohne dass es dran stand',
         ] as $field => $label)
             <label for="{{ $field }}">{{ $label }}</label>
-            <input id="{{ $field }}" type="number" name="{{ $field }}" min="0" max="255" value="{{ $evaluation?->$field }}">
+            <input id="{{ $field }}" type="number" name="{{ $field }}" min="0" max="255" value="{{ old($field, $evaluation?->$field) }}">
+            @error($field)
+                <p class="error">{{ $message }}</p>
+            @enderror
         @endforeach
 
         <p class="muted">TE-Anteil und AN je Tag werden daraus berechnet (folgt mit der Auswertung).</p>
 
-        <button type="submit" disabled>Speichern</button>
-        <p class="muted">Speichern folgt im nächsten Schritt.</p>
+        <button type="submit">Speichern</button>
     </form>
 </x-layout>

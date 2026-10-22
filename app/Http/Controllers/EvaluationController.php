@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\CriterionArea;
 use App\Enums\EvaluationRecommendation;
 use App\Http\Requests\UpdateCalibrationRequest;
+use App\Http\Requests\UpdateObservationsRequest;
 use App\Models\Criterion;
 use App\Models\Evaluation;
 use App\Models\Intern;
@@ -68,6 +69,16 @@ class EvaluationController extends Controller
     public function editObservations(Intern $intern): View
     {
         return $this->sectionView('evaluations.observations', $intern);
+    }
+
+    /**
+     * Speichert den Abschnitt Belegkarte.
+     */
+    public function updateObservations(UpdateObservationsRequest $request, Intern $intern): RedirectResponse
+    {
+        $this->evaluationFor($intern)->update($request->validated());
+
+        return $this->backToOverview($intern, 'Belegkarte gespeichert.');
     }
 
     /**

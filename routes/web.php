@@ -23,6 +23,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/calibration', 'editCalibration')->name('calibration');
         Route::put('/calibration', 'updateCalibration')->name('calibration.update');
         Route::get('/observations', 'editObservations')->name('observations');
+        Route::put('/observations', 'updateObservations')->name('observations.update');
         Route::get('/scores', 'editScores')->name('scores');
         Route::get('/decision', 'editDecision')->name('decision');
     });
