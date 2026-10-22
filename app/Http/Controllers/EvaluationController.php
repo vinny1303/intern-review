@@ -204,7 +204,7 @@ class EvaluationController extends Controller
      */
     private function observationsStatus(?Evaluation $evaluation): string
     {
-        if ($evaluation?->observation_days === null) {
+        if (($evaluation?->observation_days ?? 0) === 0) {
             return 'noch nicht ausgefüllt';
         }
 

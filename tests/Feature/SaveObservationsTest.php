@@ -47,9 +47,28 @@ class SaveObservationsTest extends TestCase
         $this->assertSame(6, $evaluation->self_tested_count);
     }
 
-    public function test_everything_may_stay_empty(): void
+    public function test_empty_fields_are_saved_as_zero(): void
     {
         $this->submit(['observation_days' => '', 'asked_unprompted_count' => ''])->assertSessionHasNoErrors();
+
+        $evaluation = $this->intern->evaluation()->sole();
+        $this->assertSame(0, $evaluation->observation_days);
+        $this->assertSame(0, $evaluation->asked_unprompted_count);
+    }
+
+    public function test_zero_counts_need_no_observation_days(): void
+    {
+        $this->submit(['observation_days' => 0, 'needed_push_count' => 0])->assertSessionHasNoErrors();
+        $this->submit(['observation_days' => '', 'needed_push_count' => 0])->assertSessionHasNoErrors();
+    }
+
+    public function test_counting_something_requires_at_least_one_observation_day(): void
+    {
+        $message = 'Sobald etwas gezählt ist, bitte die Beobachtungstage eintragen (mindestens 1).';
+
+        $this->submit(['observation_days' => 0, 'needed_push_count' => 15])->assertSessionHasErrors(['observation_days' => $message]);
+        $this->submit(['observation_days' => '', 'asked_unprompted_count' => 2])->assertSessionHasErrors(['observation_days' => $message]);
+        $this->submit(['observation_days' => 10, 'needed_push_count' => 15])->assertSessionHasNoErrors();
     }
 
     public function test_te_may_not_be_larger_than_the_observation_days(): void
@@ -65,28 +84,17 @@ class SaveObservationsTest extends TestCase
         $this->submit(['observation_days' => 5, 'asked_unprompted_count' => 12])->assertSessionHasNoErrors();
     }
 
-    public function test_counts_require_the_observation_days(): void
-    {
-        $this->submit(['observation_days' => '', 'needed_push_count' => 2])
-            ->assertSessionHasErrors(['observation_days' => 'Bitte die Beobachtungstage eintragen, sobald eine Anzahl eingetragen ist.']);
-    }
-
-    public function test_zero_observation_days_are_rejected(): void
-    {
-        $this->submit(['observation_days' => 0])->assertSessionHasErrors('observation_days');
-        $this->submit(['observation_days' => 0, 'needed_push_count' => 15])
-            ->assertSessionHasErrors(['observation_days' => 'Es muss mindestens 1 Beobachtungstag eingetragen sein. Ohne Beobachtung bitte leer lassen.']);
-    }
-
-    public function test_counts_may_be_zero(): void
-    {
-        $this->submit(['observation_days' => 10, 'needed_push_count' => 0])->assertSessionHasNoErrors();
-    }
-
     public function test_negative_and_fractional_numbers_are_rejected(): void
     {
         $this->submit(['observation_days' => -1])->assertSessionHasErrors('observation_days');
         $this->submit(['observation_days' => 5, 'asked_unprompted_count' => 1.5])->assertSessionHasErrors('asked_unprompted_count');
+    }
+
+    public function test_the_form_starts_with_zero(): void
+    {
+        $this->actingAs($this->mentor)
+            ->get(route('interns.evaluation.observations', $this->intern))
+            ->assertSee('name="observation_days" min="0" max="255" value="0"', false);
     }
 
     public function test_only_the_mentor_can_save(): void

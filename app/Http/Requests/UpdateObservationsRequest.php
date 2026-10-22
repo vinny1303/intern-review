@@ -4,9 +4,12 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
 /**
  * Speichern des Abschnitts Belegkarte: Beobachtungstage und ausgezählte Beobachtungen.
+ *
+ * 0 bedeutet "nichts": Alle Felder starten bei 0, ein leeres Feld zählt ebenfalls als 0.
  */
 class UpdateObservationsRequest extends FormRequest
 {
@@ -35,25 +38,57 @@ class UpdateObservationsRequest extends FormRequest
     }
 
     /**
+     * Leere Felder werden vor der Prüfung zu 0.
+     */
+    protected function prepareForValidation(): void
+    {
+        foreach (['observation_days', ...self::COUNT_FIELDS] as $field) {
+            if ($this->input($field) === null) {
+                $this->merge([$field => 0]);
+            }
+        }
+    }
+
+    /**
      * Get the validation rules that apply to the request.
      *
-     * Alle Werte sind optional, ganze Zahlen und nicht negativ.
-     * - Beobachtungstage sind, wenn eingetragen, mindestens 1. Bei 0 Tagen wurde nichts beobachtet,
-     *   und TE-Anteil und AN je Tag ließen sich nicht berechnen (Division durch 0).
-     * - Sobald eine Anzahl eingetragen ist, sind die Beobachtungstage Pflicht.
-     * - TE darf nicht größer sein als die Beobachtungstage, weil der TE-Anteil
-     *   (TE ÷ Beobachtungstage) sonst über 100 % läge.
+     * Alle Werte sind ganze Zahlen von 0 bis 255.
+     * TE darf nicht größer sein als die Beobachtungstage, weil der TE-Anteil
+     * (TE ÷ Beobachtungstage) sonst über 100 % läge.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
-        $countRules = ['nullable', 'integer', 'min:0', 'max:255'];
+        $countRules = ['integer', 'min:0', 'max:255'];
 
         return [
-            'observation_days' => ['nullable', 'integer', 'min:1', 'max:255', 'required_with:'.implode(',', self::COUNT_FIELDS)],
+            'observation_days' => $countRules,
             ...array_fill_keys(self::COUNT_FIELDS, $countRules),
             'self_tested_count' => [...$countRules, 'lte:observation_days'],
+        ];
+    }
+
+    /**
+     * Zusätzliche Prüfung: Sobald etwas gezählt ist, braucht es mindestens einen Beobachtungstag.
+     *
+     * Sonst ließen sich TE-Anteil und AN je Tag nicht berechnen (Division durch 0).
+     *
+     * @return array<int, callable(Validator): void>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                $somethingCounted = collect(self::COUNT_FIELDS)->contains(fn (string $field) => (int) $this->input($field) > 0);
+
+                if ($somethingCounted && (int) $this->input('observation_days') < 1) {
+                    $validator->errors()->add(
+                        'observation_days',
+                        'Sobald etwas gezählt ist, bitte die Beobachtungstage eintragen (mindestens 1).',
+                    );
+                }
+            },
         ];
     }
 
@@ -65,8 +100,6 @@ class UpdateObservationsRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'observation_days.required_with' => 'Bitte die Beobachtungstage eintragen, sobald eine Anzahl eingetragen ist.',
-            'observation_days.min' => 'Es muss mindestens 1 Beobachtungstag eingetragen sein. Ohne Beobachtung bitte leer lassen.',
             'self_tested_count.lte' => 'TE kann höchstens so groß sein wie die Beobachtungstage.',
             '*.integer' => 'Bitte eine ganze Zahl eintragen.',
             '*.min' => 'Der Wert darf nicht negativ sein.',

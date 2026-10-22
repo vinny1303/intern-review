@@ -4,7 +4,7 @@
     <h1>Belegkarte</h1>
     <x-intern-header :intern="$intern" compact />
 
-    <p>Am letzten Tag auszählen: An wie vielen Tagen wurde beobachtet, und wie oft kam es vor?</p>
+    <p>Am letzten Tag auszählen: An wie vielen Tagen wurde beobachtet, und wie oft kam es vor? 0 heißt „nichts“.</p>
 
     <form method="POST" action="{{ route('interns.evaluation.observations.update', $intern) }}">
         @csrf
@@ -20,7 +20,7 @@
             'extra_initiative_count' => 'EI – ergänzt oder verbessert, ohne dass es dran stand',
         ] as $field => $label)
             <label for="{{ $field }}">{{ $label }}</label>
-            <input id="{{ $field }}" type="number" name="{{ $field }}" min="{{ $field === 'observation_days' ? 1 : 0 }}" max="255" value="{{ old($field, $evaluation?->$field) }}">
+            <input id="{{ $field }}" type="number" name="{{ $field }}" min="0" max="255" value="{{ old($field, $evaluation?->$field ?? 0) }}">
             @error($field)
                 <p class="error">{{ $message }}</p>
             @enderror
