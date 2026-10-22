@@ -10,7 +10,9 @@ return new class extends Migration
      * Run the migrations.
      *
      * abgeleitete Werte (Durchschnitt, Schwelle, Empfehlung) werden berechnet, nicht hinterlegt
-     * alles außer dem Praktikanten ist nullable, weil die Evaluation Stück für Stück ausgefüllt wird
+     * Belegkarte startet bei 0, 0 heißt "nichts gezählt"
+     * Eichteil und Entscheidung sind nullable, weil leer dort "noch offen" bedeutet
+     * und die Evaluation Stück für Stück ausgefüllt wird
      */
     public function up(): void
     {
@@ -20,13 +22,13 @@ return new class extends Migration
             $table->foreignId('intern_id')->unique()->constrained()->cascadeOnDelete();
 
             // Belegkarte (am letzten Tag gezählt)
-            $table->unsignedTinyInteger('observation_days')->nullable();
-            $table->unsignedTinyInteger('asked_unprompted_count')->nullable();          // NF
-            $table->unsignedTinyInteger('self_tested_count')->nullable();               // TE
-            $table->unsignedTinyInteger('needed_push_count')->nullable();               // AN
-            $table->unsignedTinyInteger('talked_to_colleagues_count')->nullable();      // KO
-            $table->unsignedTinyInteger('found_own_errors_count')->nullable();          // SF
-            $table->unsignedTinyInteger('extra_initiative_count')->nullable();          // EI
+            $table->unsignedTinyInteger('observation_days')->default(0);
+            $table->unsignedTinyInteger('asked_unprompted_count')->default(0);          // NF
+            $table->unsignedTinyInteger('self_tested_count')->default(0);               // TE
+            $table->unsignedTinyInteger('needed_push_count')->default(0);               // AN
+            $table->unsignedTinyInteger('talked_to_colleagues_count')->default(0);      // KO
+            $table->unsignedTinyInteger('found_own_errors_count')->default(0);          // SF
+            $table->unsignedTinyInteger('extra_initiative_count')->default(0);          // EI
 
             // Eichteil: wurde der eingebaute Fehler gefunden?
             $table->boolean('found_error_obvious')->nullable();

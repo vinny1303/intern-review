@@ -32,6 +32,21 @@ class Evaluation extends Model
     use HasFactory;
 
     /**
+     * Startwerte, passend zur Datenbank: Die Belegkarte beginnt bei 0 (nichts gezählt).
+     *
+     * @var array<string, int>
+     */
+    protected $attributes = [
+        'observation_days' => 0,
+        'asked_unprompted_count' => 0,
+        'self_tested_count' => 0,
+        'needed_push_count' => 0,
+        'talked_to_colleagues_count' => 0,
+        'found_own_errors_count' => 0,
+        'extra_initiative_count' => 0,
+    ];
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

@@ -77,6 +77,18 @@ class DataModelTest extends TestCase
         $this->assertTrue($internshipType->interns->contains($intern));
     }
 
+    public function test_a_new_evaluation_starts_with_zero_counts_and_open_answers(): void
+    {
+        $evaluation = Evaluation::factory()->create();
+
+        foreach ([$evaluation, $evaluation->fresh()] as $loaded) {
+            $this->assertSame(0, $loaded->observation_days);
+            $this->assertSame(0, $loaded->needed_push_count);
+            $this->assertNull($loaded->found_error_obvious);
+            $this->assertNull($loaded->recommendation);
+        }
+    }
+
     public function test_an_intern_can_have_only_one_evaluation(): void
     {
         $intern = Intern::factory()->create();
