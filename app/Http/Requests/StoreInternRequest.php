@@ -35,8 +35,9 @@ class StoreInternRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * Der Betreuer muss zur Abteilung gehören, die der angemeldete Benutzer leitet,
-     * darf aber nicht er selbst sein (offener Punkt O12).
+     * Der angemeldete Benutzer ist hier immer ein Abteilungsleiter (siehe authorize()).
+     * Als Betreuer wählbar ist jedes Mitglied seiner Abteilung, nur der Abteilungsleiter
+     * selbst nicht (offener Punkt O12).
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
