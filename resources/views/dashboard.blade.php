@@ -38,10 +38,10 @@
             <tbody>
                 @foreach ($interns as $intern)
                     <tr>
-                        <td>{{ $intern->full_name }}</td>
+                        <td><a href="{{ route('interns.evaluation.show', $intern) }}">{{ $intern->full_name }}</a></td>
                         <td>
                             {{ $intern->start_date->format('d.m.Y') }} – {{ $intern->end_date->format('d.m.Y') }}
-                            ({{ $intern->duration_in_weeks }} {{ $intern->duration_in_weeks === 1 ? 'Woche' : 'Wochen' }})
+                            ({{ $intern->duration_label }})
                         </td>
                         <td>{{ $intern->internshipType->name }}</td>
                         @if ($showMentorColumn)

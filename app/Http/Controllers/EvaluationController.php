@@ -1,0 +1,174 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\CriterionArea;
+use App\Enums\EvaluationRecommendation;
+use App\Models\Criterion;
+use App\Models\Evaluation;
+use App\Models\Intern;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
+
+/**
+ * Die Bewertung eines Praktikanten: eine Übersicht und je Abschnitt eine Seite zum Ausfüllen.
+ *
+ * Bisher nur Anzeige. Das Speichern der Abschnitte folgt im nächsten Schritt.
+ */
+class EvaluationController extends Controller
+{
+    /**
+     * Übersicht: Kopfdaten und Stand der einzelnen Abschnitte.
+     */
+    public function show(Intern $intern): View
+    {
+        Gate::authorize('view', $intern);
+
+        $intern->load(['mentor', 'internshipType', 'evaluation.scores']);
+
+        $evaluation = $intern->evaluation;
+
+        return view('evaluations.show', [
+            'intern' => $intern,
+            'sections' => [
+                ['title' => 'Eichteil', 'status' => $this->calibrationStatus($evaluation), 'route' => 'interns.evaluation.calibration'],
+                ['title' => 'Belegkarte', 'status' => $this->observationsStatus($evaluation), 'route' => 'interns.evaluation.observations'],
+                ['title' => 'Einzelnoten', 'status' => $this->scoresStatus($evaluation), 'route' => 'interns.evaluation.scores'],
+                ['title' => 'Auswertung', 'status' => 'wird aus den Eingaben berechnet (folgt)', 'route' => null],
+                ['title' => 'Entscheidung', 'status' => $this->decisionStatus($evaluation), 'route' => 'interns.evaluation.decision'],
+            ],
+        ]);
+    }
+
+    /**
+     * Abschnitt Eichteil: Wurden die drei eingebauten Fehler gefunden?
+     */
+    public function editCalibration(Intern $intern): View
+    {
+        return $this->sectionView('evaluations.calibration', $intern);
+    }
+
+    /**
+     * Abschnitt Belegkarte: Beobachtungstage und ausgezählte Beobachtungen.
+     */
+    public function editObservations(Intern $intern): View
+    {
+        return $this->sectionView('evaluations.observations', $intern);
+    }
+
+    /**
+     * Abschnitt Einzelnoten: je Kriterium 1 bis 4 oder n.b., gruppiert nach Bereich.
+     */
+    public function editScores(Intern $intern): View
+    {
+        return $this->sectionView('evaluations.scores', $intern, [
+            'criteriaByArea' => $this->gradableCriteria()->groupBy(fn (Criterion $criterion) => $criterion->area->value),
+            'areas' => CriterionArea::cases(),
+            'scoresByCriterion' => $intern->evaluation?->scores->keyBy('criterion_id') ?? collect(),
+        ]);
+    }
+
+    /**
+     * Abschnitt Entscheidung: Empfehlung, Begründung und Endabnahme.
+     */
+    public function editDecision(Intern $intern): View
+    {
+        return $this->sectionView('evaluations.decision', $intern, [
+            'recommendations' => EvaluationRecommendation::cases(),
+        ]);
+    }
+
+    /**
+     * Gemeinsamer Teil aller Abschnittsseiten: Berechtigung prüfen und Daten laden.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function sectionView(string $view, Intern $intern, array $data = []): View
+    {
+        Gate::authorize('evaluate', $intern);
+
+        $intern->load(['mentor', 'internshipType', 'evaluation.scores']);
+
+        return view($view, [
+            'intern' => $intern,
+            'evaluation' => $intern->evaluation,
+            ...$data,
+        ]);
+    }
+
+    /**
+     * Stand des Eichteils, z. B. "2 von 3 Fehlern gefunden".
+     */
+    private function calibrationStatus(?Evaluation $evaluation): string
+    {
+        $answers = collect([
+            $evaluation?->found_error_obvious,
+            $evaluation?->found_error_edge_case,
+            $evaluation?->found_error_illogical,
+        ])->reject(fn (?bool $answer) => $answer === null);
+
+        if ($answers->isEmpty()) {
+            return 'noch nicht ausgefüllt';
+        }
+
+        $status = $answers->filter()->count().' von 3 Fehlern gefunden';
+
+        return $answers->count() < 3 ? $status.' ('.$answers->count().' von 3 beantwortet)' : $status;
+    }
+
+    /**
+     * Stand der Belegkarte, z. B. "10 Beobachtungstage erfasst".
+     */
+    private function observationsStatus(?Evaluation $evaluation): string
+    {
+        if ($evaluation?->observation_days === null) {
+            return 'noch nicht ausgefüllt';
+        }
+
+        return $evaluation->observation_days.' Beobachtungstage erfasst';
+    }
+
+    /**
+     * Stand der Einzelnoten, z. B. "15 von 15 Kriterien bewertet, davon 1× n.b.".
+     */
+    private function scoresStatus(?Evaluation $evaluation): string
+    {
+        $scores = $evaluation?->scores ?? collect();
+
+        if ($scores->isEmpty()) {
+            return 'noch nicht ausgefüllt';
+        }
+
+        $status = $scores->count().' von '.$this->gradableCriteria()->count().' Kriterien bewertet';
+        $notObservedCount = $scores->where('not_observed', true)->count();
+
+        return $notObservedCount > 0 ? $status.', davon '.$notObservedCount.'× n.b.' : $status;
+    }
+
+    /**
+     * Stand der Entscheidung, z. B. "Empfehlung: weiterverfolgen · Endabnahme am 25.09.2026".
+     */
+    private function decisionStatus(?Evaluation $evaluation): string
+    {
+        $parts = array_filter([
+            $evaluation?->recommendation ? 'Empfehlung: '.$evaluation->recommendation->label() : null,
+            $evaluation?->final_review_date ? 'Endabnahme am '.$evaluation->final_review_date->format('d.m.Y') : null,
+        ]);
+
+        return $parts === [] ? 'noch offen' : implode(' · ', $parts);
+    }
+
+    /**
+     * Die Kriterien, die von Hand bewertet werden: aktiv und nicht berechnet (also ohne Prüfblick).
+     *
+     * @return Collection<int, Criterion>
+     */
+    private function gradableCriteria(): Collection
+    {
+        return Criterion::where('active', true)
+            ->where('is_calculated', false)
+            ->orderBy('sort_order')
+            ->get();
+    }
+}

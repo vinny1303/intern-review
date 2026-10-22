@@ -1,0 +1,52 @@
+<x-layout :title="'Einzelnoten: '.$intern->full_name">
+    <p><a href="{{ route('interns.evaluation.show', $intern) }}">← Zurück zur Bewertung</a></p>
+
+    <h1>Einzelnoten</h1>
+    <x-intern-header :intern="$intern" compact />
+
+    <p class="muted">
+        4 deutlich über Erwartung · 3 erfüllt · 2 teilweise · 1 nicht erfüllt ·
+        n.b. nicht beobachtet (zählt nicht in den Schnitt)
+    </p>
+
+    {{-- Speichern folgt im nächsten Schritt. --}}
+    <form onsubmit="return false">
+        @foreach ($areas as $area)
+            <h2>{{ $area->label() }}</h2>
+
+            @if ($area === App\Enums\CriterionArea::Technical)
+                <p class="muted">Der Prüfblick wird aus dem Eichteil berechnet und hier nicht vergeben.</p>
+            @endif
+
+            <table class="grades">
+                <thead>
+                    <tr>
+                        <th>Kriterium</th>
+                        <th>offen</th>
+                        <th>1</th>
+                        <th>2</th>
+                        <th>3</th>
+                        <th>4</th>
+                        <th>n.b.</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($criteriaByArea->get($area->value, []) as $criterion)
+                        @php($score = $scoresByCriterion->get($criterion->id))
+                        <tr>
+                            <td>{{ $criterion->name }}</td>
+                            <td><input type="radio" name="scores[{{ $criterion->id }}]" value="" aria-label="{{ $criterion->name }}: offen" @checked($score === null)></td>
+                            @foreach ([1, 2, 3, 4] as $grade)
+                                <td><input type="radio" name="scores[{{ $criterion->id }}]" value="{{ $grade }}" aria-label="{{ $criterion->name }}: {{ $grade }}" @checked($score?->grade === $grade)></td>
+                            @endforeach
+                            <td><input type="radio" name="scores[{{ $criterion->id }}]" value="nb" aria-label="{{ $criterion->name }}: n.b." @checked($score?->not_observed === true)></td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        @endforeach
+
+        <button type="submit" disabled>Speichern</button>
+        <p class="muted">Speichern folgt im nächsten Schritt.</p>
+    </form>
+</x-layout>

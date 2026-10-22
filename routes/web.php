@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EvaluationController;
 use App\Http\Controllers\InternController;
 use App\Http\Controllers\LoginController;
 use Illuminate\Support\Facades\Route;
@@ -16,5 +17,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::get('/interns/create', [InternController::class, 'create'])->name('interns.create');
     Route::post('/interns', [InternController::class, 'store'])->name('interns.store');
+
+    Route::prefix('/interns/{intern}/evaluation')->name('interns.evaluation.')->controller(EvaluationController::class)->group(function () {
+        Route::get('/', 'show')->name('show');
+        Route::get('/calibration', 'editCalibration')->name('calibration');
+        Route::get('/observations', 'editObservations')->name('observations');
+        Route::get('/scores', 'editScores')->name('scores');
+        Route::get('/decision', 'editDecision')->name('decision');
+    });
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 });

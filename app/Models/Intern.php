@@ -65,6 +65,18 @@ class Intern extends Model
     }
 
     /**
+     * Die Dauer als Text für die Anzeige, z. B. "1 Woche" oder "2 Wochen": $intern->duration_label
+     *
+     * @return Attribute<string, never>
+     */
+    protected function durationLabel(): Attribute
+    {
+        return Attribute::get(
+            fn (): string => $this->duration_in_weeks.' '.($this->duration_in_weeks === 1 ? 'Woche' : 'Wochen'),
+        );
+    }
+
+    /**
      * Schränkt die Abfrage auf die Praktikanten ein, die der Benutzer sehen darf.
      *
      * Ein Betreuer sieht seine eigenen Praktikanten, ein Abteilungsleiter alle
