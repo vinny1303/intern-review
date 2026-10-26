@@ -284,7 +284,11 @@ eichteil bleibt leer wenn?
 | O9 | Unstimmigkeit in der Excel: Die Anleitung nennt **vier** Zielgruppen, das Blatt *Listen* enthält **fünf**. | nicht relevant |
 | O10 | Unstimmigkeit in der Excel: Die Formeln prüfen auf „Festanstellung“, in der Liste steht „Festanstellung / Dual-Studium“. Die Anwendung ordnet die Regeln je Zielgruppe ausdrücklich zu. | nicht relevant |
 | O11 | Darf jeder Benutzer Betreuer sein? Wenn ja, bietet die Auswahl beim Anlegen eines Praktikanten alle Benutzer der Abteilung an. Wenn nein, braucht es ein Feld `benutzer.ist_betreuer` (ja/nein). Keine Rollen-Spalte, weil eine Person zugleich Betreuer und Abteilungsleiter sein kann. | Abteilungsleiter kann Betreuer sein |
-| O12 |Darf ein Abteilungsleiter zugleich Betreuer sein? Ändert das Datenmodell nicht, nur eine Prüfung beim Zuweisen des Betreuers. | see above |
+| O12 | Darf ein Abteilungsleiter zugleich Betreuer sein? Ändert das Datenmodell nicht, nur eine Prüfung beim Zuweisen des Betreuers. | see above |
+| O13 | Zählt man Tage mit TE oder die Summe, weil TE wird geteilt durch Anzahl Tage, dann könnte es Werte größer als 100% geben | |
+| O14 | Was bedeutet D und S? Steht in Dokument 26 das uns fehlt | |
+| O15 | Orientierung ist 3 Wochen aber max 10 Tageskarten also noch eine WOchenkarte ja? | |
+| O16 | 
 
 ## 9. Nächste Schritte
 
