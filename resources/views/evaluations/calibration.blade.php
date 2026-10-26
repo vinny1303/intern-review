@@ -17,9 +17,9 @@
         ] as $field => $label)
             <fieldset>
                 <legend>{{ $label }}</legend>
-                <label class="inline"><input type="radio" name="{{ $field }}" value="" @checked($evaluation?->$field === null)> noch offen</label>
-                <label class="inline"><input type="radio" name="{{ $field }}" value="1" @checked($evaluation?->$field === true)> gefunden</label>
-                <label class="inline"><input type="radio" name="{{ $field }}" value="0" @checked($evaluation?->$field === false)> nicht gefunden</label>
+                <label class="mt-1 mr-5 inline-flex items-center gap-1.5 font-normal"><input type="radio" name="{{ $field }}" value="" @checked($evaluation?->$field === null)> noch offen</label>
+                <label class="mt-1 mr-5 inline-flex items-center gap-1.5 font-normal"><input type="radio" name="{{ $field }}" value="1" @checked($evaluation?->$field === true)> gefunden</label>
+                <label class="mt-1 mr-5 inline-flex items-center gap-1.5 font-normal"><input type="radio" name="{{ $field }}" value="0" @checked($evaluation?->$field === false)> nicht gefunden</label>
             </fieldset>
         @endforeach
 

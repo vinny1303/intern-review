@@ -1,17 +1,17 @@
 <x-layout title="Übersicht">
-    <header>
-        <h1>Übersicht</h1>
+    <header class="flex items-center justify-between">
+        <h1 class="mb-0">Übersicht</h1>
 
         <form method="POST" action="{{ route('logout') }}">
             @csrf
-            <button type="submit">Abmelden</button>
+            <button type="submit" class="mt-0">Abmelden</button>
         </form>
     </header>
 
     <p>Angemeldet als {{ auth()->user()->name }}.</p>
 
     @if (session('status'))
-        <p class="status">{{ session('status') }}</p>
+        <p class="bg-green-50 px-3 py-2 text-green-800">{{ session('status') }}</p>
     @endif
 
     <h2>Praktikanten</h2>

@@ -7,13 +7,13 @@
         <label for="first_name">Vorname</label>
         <input id="first_name" type="text" name="first_name" value="{{ old('first_name') }}" required maxlength="255">
         @error('first_name')
-            <p class="error">{{ $message }}</p>
+            <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
         @enderror
 
         <label for="last_name">Nachname</label>
         <input id="last_name" type="text" name="last_name" value="{{ old('last_name') }}" required maxlength="255">
         @error('last_name')
-            <p class="error">{{ $message }}</p>
+            <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
         @enderror
 
         <label for="internship_type_id">Praktikumsart</label>
@@ -26,13 +26,13 @@
             @endforeach
         </select>
         @error('internship_type_id')
-            <p class="error">{{ $message }}</p>
+            <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
         @enderror
 
         <label for="start_date">von</label>
         <input id="start_date" type="date" name="start_date" value="{{ old('start_date') }}" required>
         @error('start_date')
-            <p class="error">{{ $message }}</p>
+            <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
         @enderror
 
         <label for="internship_duration_id">Dauer</label>
@@ -45,21 +45,21 @@
             @endforeach
         </select>
         @error('internship_duration_id')
-            <p class="error">{{ $message }}</p>
+            <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
         @enderror
 
         <div id="end_date_field">
             <label for="end_date">bis</label>
             <input id="end_date" type="date" name="end_date" value="{{ old('end_date') }}">
-            <p class="muted">Nur beim Praxissemester. Frühestens am letzten Tag der Dauer. Sonst wird „bis“ aus von + Dauer berechnet.</p>
+            <p class="text-gray-500">Nur beim Praxissemester. Frühestens am letzten Tag der Dauer. Sonst wird „bis“ aus von + Dauer berechnet.</p>
             @error('end_date')
-                <p class="error">{{ $message }}</p>
+                <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
             @enderror
         </div>
 
         <label for="mentor_id">Betreuer</label>
         @if ($mentors->isEmpty())
-            <p class="error">In deiner Abteilung gibt es noch keine Betreuer.</p>
+            <p class="mt-1 text-sm text-red-700">In deiner Abteilung gibt es noch keine Betreuer.</p>
         @endif
         <select id="mentor_id" name="mentor_id" required>
             <option value="">Bitte wählen</option>
@@ -70,19 +70,19 @@
             @endforeach
         </select>
         @error('mentor_id')
-            <p class="error">{{ $message }}</p>
+            <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
         @enderror
 
         <label for="tasks">Aufgabe(n)</label>
         <textarea id="tasks" name="tasks" rows="3">{{ old('tasks') }}</textarea>
         @error('tasks')
-            <p class="error">{{ $message }}</p>
+            <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
         @enderror
 
         <label for="tool">Werkzeug</label>
         <input id="tool" type="text" name="tool" value="{{ old('tool') }}" maxlength="255">
         @error('tool')
-            <p class="error">{{ $message }}</p>
+            <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
         @enderror
 
         <button type="submit">Speichern</button>

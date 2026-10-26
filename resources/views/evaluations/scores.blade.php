@@ -4,13 +4,13 @@
     <h1>Einzelnoten</h1>
     <x-intern-header :intern="$intern" compact />
 
-    <p class="muted">
+    <p class="text-gray-500">
         4 deutlich über Erwartung · 3 erfüllt · 2 teilweise · 1 nicht erfüllt ·
         n.b. nicht beobachtet (zählt nicht in den Schnitt)
     </p>
 
     @foreach ($errors->all() as $message)
-        <p class="error">{{ $message }}</p>
+        <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
     @endforeach
 
     <form method="POST" action="{{ route('interns.evaluation.scores.update', $intern) }}">
@@ -21,13 +21,13 @@
             <h2>{{ $area->label() }}</h2>
 
             @if ($area === App\Enums\CriterionArea::Technical)
-                <p class="muted">Der Prüfblick wird aus dem Eichteil berechnet und hier nicht vergeben.</p>
+                <p class="text-gray-500">Der Prüfblick wird aus dem Eichteil berechnet und hier nicht vergeben.</p>
             @endif
 
-            <table class="grades">
+            <table class="table-fixed">
                 <thead>
                     <tr>
-                        <th>Kriterium</th>
+                        <th class="w-2/5">Kriterium</th>
                         <th>offen</th>
                         <th>1</th>
                         <th>2</th>

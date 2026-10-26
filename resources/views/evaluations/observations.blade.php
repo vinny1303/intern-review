@@ -22,11 +22,11 @@
             <label for="{{ $field }}">{{ $label }}</label>
             <input id="{{ $field }}" type="number" name="{{ $field }}" min="0" max="255" value="{{ old($field, $evaluation?->$field ?? 0) }}">
             @error($field)
-                <p class="error">{{ $message }}</p>
+                <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
             @enderror
         @endforeach
 
-        <p class="muted">TE-Anteil und AN je Tag werden daraus berechnet (folgt mit der Auswertung).</p>
+        <p class="text-gray-500">TE-Anteil und AN je Tag werden daraus berechnet (folgt mit der Auswertung).</p>
 
         <button type="submit">Speichern</button>
     </form>

@@ -7,3 +7,62 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+/*
+ * Grundstil der Anwendung. Überschriften, Links, Formularfelder und Tabellen sehen auf
+ * allen Seiten gleich aus. Deshalb stehen sie hier einmal und nicht als Klassen an jedem
+ * Element. Tailwind setzt diese Elemente sonst komplett zurück (Preflight).
+ * Was nur eine Seite betrifft, steht als Tailwind-Klasse direkt im Blade-Template.
+ */
+@layer base {
+    h1 {
+        @apply mb-4 text-2xl font-bold;
+    }
+
+    h2 {
+        @apply mt-8 mb-3 text-lg font-semibold;
+    }
+
+    p {
+        @apply my-3;
+    }
+
+    a {
+        @apply text-blue-700 underline hover:text-blue-900;
+    }
+
+    label {
+        @apply mt-4 block font-semibold;
+    }
+
+    input:not([type='radio']),
+    select,
+    textarea {
+        @apply mt-1 w-full rounded border border-gray-300 px-3 py-2;
+    }
+
+    button {
+        @apply mt-6 cursor-pointer rounded bg-gray-800 px-4 py-2 text-white hover:bg-gray-700;
+    }
+
+    table {
+        @apply w-full;
+    }
+
+    th,
+    td {
+        @apply border-b border-gray-200 px-2 py-1.5 text-left;
+    }
+
+    th {
+        @apply font-semibold;
+    }
+
+    fieldset {
+        @apply mt-4 border border-gray-200 px-4 pt-2 pb-4;
+    }
+
+    legend {
+        @apply px-1 font-semibold;
+    }
+}

@@ -4,7 +4,7 @@
     <h1>Bewertung: {{ $intern->full_name }}</h1>
 
     @if (session('status'))
-        <p class="status">{{ session('status') }}</p>
+        <p class="bg-green-50 px-3 py-2 text-green-800">{{ session('status') }}</p>
     @endif
 
     <x-intern-header :intern="$intern" />
