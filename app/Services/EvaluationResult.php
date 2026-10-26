@@ -35,6 +35,11 @@ class EvaluationResult
      *
      * n.b. zählt nicht mit, vier Noten und ein n.b. ergeben also den Schnitt aus vier Noten.
      * Ist im Bereich keine Note gesetzt, ist der Schnitt null (leer), nicht 0.
+     *
+     * In der Excel, z. B. Schnitt fachlich: =IFERROR(ROUND(AVERAGE($W4:$AC4),2),"")
+     * - AVERAGE($W4:$AC4) → gradesIn() holt die Noten des Bereichs, avg() bildet das Mittel
+     * - ROUND(…, 2)       → round(…, 2)
+     * - IFERROR(…, "")    → keine einzige Note im Bereich: null statt einer Zahl
      */
     public function average(CriterionArea $area): ?float
     {
@@ -49,6 +54,9 @@ class EvaluationResult
 
     /**
      * Die gesetzten Noten eines Bereichs. n.b. und noch offene Kriterien haben keine Note.
+     *
+     * Entspricht der Spaltenspanne in der Excel ($W4:$AC4 für fachlich). Bei uns gibt es keine
+     * Spalten: Der Bereich steht am Kriterium, also werden die Noten danach gefiltert.
      *
      * @return Collection<int, int>
      */
