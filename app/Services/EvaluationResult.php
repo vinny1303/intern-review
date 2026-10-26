@@ -95,14 +95,6 @@ class EvaluationResult
     }
 
     /**
-     * Alle Einzelnoten der Bewertung. Ohne Bewertung eine leere Liste, dann sind alle Zähler 0.
-     */
-    private function scores(): Collection
-    {
-        return $this->evaluation?->scores ?? new Collection;
-    }
-
-    /**
      * Die gesetzten Noten eines Bereichs. n.b. und noch offene Kriterien haben keine Note.
      *
      * Entspricht der Spaltenspanne in der Excel ($W4:$AC4 für fachlich). Bei uns gibt es keine
@@ -112,8 +104,18 @@ class EvaluationResult
      */
     private function gradesIn(CriterionArea $area): Collection
     {
-        return ($this->evaluation?->scores ?? new Collection)
+        return $this->scores()
             ->filter(fn (Score $score): bool => $score->criterion->area === $area && $score->grade !== null)
             ->pluck('grade');
+    }
+
+    /**
+     * Alle Einzelnoten der Bewertung. Ohne Bewertung eine leere Liste, dann sind alle Zähler 0.
+     *
+     * @return Collection<int, Score>
+     */
+    private function scores(): Collection
+    {
+        return $this->evaluation?->scores ?? new Collection;
     }
 }

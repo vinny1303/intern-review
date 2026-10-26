@@ -17,6 +17,15 @@
                 <dt class="font-semibold">Schnitt {{ $area->label() }}</dt>
                 <dd><x-average :value="$result->average($area)" /></dd>
             @endforeach
+
+            <dt class="font-semibold">n.b. gesamt</dt>
+            <dd>{{ $result->notObservedCount() }}</dd>
+
+            <dt class="font-semibold">Noten 1</dt>
+            <dd>{{ $result->gradeOneCount() }}</dd>
+
+            <dt class="font-semibold">Noten 4 im Fachlichen</dt>
+            <dd>{{ $result->technicalGradeFourCount() }}</dd>
         </dl>
         <p class="text-gray-500">Belastbar?, Schwelle und Vorschlag folgen.</p>
     </section>
