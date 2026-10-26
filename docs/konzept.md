@@ -258,22 +258,25 @@ Wegen der späteren Integration in die Plattform gilt:
 ## 8. Offene Punkte
 
 | Nr | Frage | Antwort / Status|
-|---|---|---|
-| O1 | Wer pflegt Kriterien und Zielgruppen, wenn sie sich ändern? | offen |
+|---|---|---
+| O | von bis nur Felder wenn Praxissemester? ansonsten strikte Dauer, aber wenig flexibel | von Feld und Dauer, Beobachtungstage müssen genauso viele sein |
+| O | entsprechend viele Tageskarten 1 bis 10 dann Wochenkarte? von 3 bis 9 also 10 Tageskarten und 7 Wochenkarten | ja |
+| O | Wie funken Tageskarten ich glaube es sollte eine Bewertung pro Karte geben also quasi man kann immer auswählen und man fügt eine Tageskarte oder Wochenkarte hinzu? |  |
+| O | Schwelle ohne Zielgruppe leer -> Zielgruppe also optional? | Zielgruppe nicht nullable |
+| O | 9 WOchen Grundtakt nicht Dauer also wenn länger geht dann von bis Felder Soll das dann als Auswahl direkt da sein soll man beides eingeben? oder nur bei Praxissemester oder wie wie? | w |
+| O1 | Der Bogen soll für Praxissemester 3 mal geführt werden, mit einer Zwischenbewertung. | |
 | O2 | Wer legt Praktikanten an, der Betreuer selbst? | Der Abteilungsleiter legt Praktikanten an |
-| O3 | Darf der Abteilungsleiter Bewertungen nur ansehen oder auch bearbeiten? | offen |
-| O4 | Ist eine Bewertung nach der Endabnahme gesperrt? | offen |
-| O5 | Ist die Begründung immer Pflicht oder nur bei Abweichung? | offen |
-| O6 | Prüfblick bei Schülerpraktikum und Orientierung: leer oder von Hand? | offen |
-| O7 | Was passiert, wenn der Betreuer nach der Bewertung wechselt? Ohne `verfasser_id` ist dann nicht mehr sichtbar, wer bewertet hat. | offen (wird warhscheinlich nicht passieren) |
+| O3 | Darf der Abteilungsleiter Bewertungen nur ansehen oder auch bearbeiten? | nur wo er Betreuer ist, darf anschauen |
+| O4 | Ist eine Bewertung nach der Endabnahme gesperrt? | dann gesperrt |
+| O5 | Ist die Begründung immer Pflicht oder nur bei Abweichung von Empfehlung und Vorschlag? | Begründung ist pflicht |
+| O6 | Eichteil und daraus folgend Prüfblick bei Schülerpraktikum und Orientierung: bleibt also leer | ja |
+eichteil bleibt leer wenn?
+| O7 | Was passiert, wenn der Betreuer nach der Bewertung wechselt? Ohne `verfasser_id` ist dann nicht mehr sichtbar, wer bewertet hat. | nach der Bewertung ist Praktikant gesperrt |
 | O8 | Was bedeuten die Kürzel NF, TE, AN, KO, SF und EI? (aus der Doku übernehmen) | ergänzt |
 | O9 | Unstimmigkeit in der Excel: Die Anleitung nennt **vier** Zielgruppen, das Blatt *Listen* enthält **fünf**. | nicht relevant |
 | O10 | Unstimmigkeit in der Excel: Die Formeln prüfen auf „Festanstellung“, in der Liste steht „Festanstellung / Dual-Studium“. Die Anwendung ordnet die Regeln je Zielgruppe ausdrücklich zu. | nicht relevant |
-| O11 | Darf jeder Benutzer Betreuer sein? Wenn ja, bietet die Auswahl beim Anlegen eines Praktikanten alle Benutzer der Abteilung an. Wenn nein, braucht es ein Feld `benutzer.ist_betreuer` (ja/nein). Keine Rollen-Spalte, weil eine Person zugleich Betreuer und Abteilungsleiter sein kann. | offen (wahrscheinlich dürfen Abteilungsleiter keine Betreuer sein) |
-| O12 |Darf ein Abteilungsleiter zugleich Betreuer sein? Ändert das Datenmodell nicht, nur eine Prüfung beim Zuweisen des Betreuers. | offen
-| O13 | Wie wird die Anwendung in die Plattform integriert: eigene Anwendung, Modul mit eigenem Namespace oder Übernahme in den Plattform-Code? Davon hängen Benennung und Anbindung an Benutzer und Abteilungen der Plattform ab. | offen |
-| O14 | Dauer wird von "von bis" Feldern berechnet, soll es die festen Zeiträume weiterhin geben? aber sehr unflexibel | offen |
-
+| O11 | Darf jeder Benutzer Betreuer sein? Wenn ja, bietet die Auswahl beim Anlegen eines Praktikanten alle Benutzer der Abteilung an. Wenn nein, braucht es ein Feld `benutzer.ist_betreuer` (ja/nein). Keine Rollen-Spalte, weil eine Person zugleich Betreuer und Abteilungsleiter sein kann. | Abteilungsleiter kann Betreuer sein |
+| O12 |Darf ein Abteilungsleiter zugleich Betreuer sein? Ändert das Datenmodell nicht, nur eine Prüfung beim Zuweisen des Betreuers. | see above |
 
 ## 9. Nächste Schritte
 
