@@ -140,3 +140,17 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
   - Sichtbarkeit und Farben der Matrix
 - **Unklare Spezifikation** als O27–O29 notiert (Beispielzeile 3,14 gegen 3,17, Prüfblick beim Azubi, `"" >= 3` in der Excel).
 - **Stand:** 133 Tests grün.
+
+### 26.10.2026: Formel 2, die Zähler
+
+- Wir gehen die Formeln jetzt einzeln durch: zuerst die Excel-Formel, dann überlegen, wie sie bei uns aussieht, dann bauen.
+- **Neue Methoden in `EvaluationResult`:**
+  - `notObservedCount()` für n.b. gesamt
+  - `gradeOneCount()` für Noten 1 über alle Bereiche
+  - `technicalGradeFourCount()` für Noten 4 nur im Fachlichen
+  - die gemeinsame Hilfsmethode `countGrade($note, $bereich)`
+- **Namen:** „best/worst“ verworfen, weil bei uns die 4 die beste Note ist und im deutschen Schulsystem die 1. Die Namen sagen jetzt, welche Note gezählt wird.
+- **Ohne Bewertung** ergeben die Zähler 0, nicht null. Bei einem Zähler heißt 0 „keiner“, bei einem Schnitt wäre 0 eine falsche Note.
+- `scores()` holt alle Noten an einer Stelle. Kommt in Schritt 8 der Prüfblick dazu, zählen ihn alle Formeln automatisch mit.
+- **Gelernt:** Mein eigener Entwurf hatte einen Syntaxfehler (Methode ohne Rumpf). Danach sind Übersicht und Matrix abgestürzt. Vor dem Push `php -l` oder die Tests laufen lassen.
+- **Stand:** 137 Tests grün.

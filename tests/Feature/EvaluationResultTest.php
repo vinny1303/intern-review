@@ -53,6 +53,44 @@ it('lässt alle Schnitte leer, solange es noch keine Bewertung gibt', function (
     }
 });
 
+it('zählt n.b. über alle Bereiche', function () {
+    $result = evaluationResultWithGrades([
+        CriterionArea::Technical->value => [3, 'n.b.'],
+        CriterionArea::WorkHabits->value => ['n.b.'],
+        CriterionArea::Personal->value => [4, 'n.b.'],
+    ]);
+
+    expect($result->notObservedCount())->toBe(3);
+});
+
+it('zählt Noten 1 über alle Bereiche', function () {
+    $result = evaluationResultWithGrades([
+        CriterionArea::Technical->value => [1, 2],
+        CriterionArea::WorkHabits->value => [1, 'n.b.'],
+        CriterionArea::Personal->value => [1, 4],
+    ]);
+
+    expect($result->gradeOneCount())->toBe(3);
+});
+
+it('zählt Noten 4 nur im Fachlichen', function () {
+    $result = evaluationResultWithGrades([
+        CriterionArea::Technical->value => [4, 4, 3],
+        CriterionArea::WorkHabits->value => [4],
+        CriterionArea::Personal->value => [4],
+    ]);
+
+    expect($result->technicalGradeFourCount())->toBe(2);
+});
+
+it('zählt ohne Bewertung überall 0', function () {
+    $result = new EvaluationResult(null);
+
+    expect($result->notObservedCount())->toBe(0)
+        ->and($result->gradeOneCount())->toBe(0)
+        ->and($result->technicalGradeFourCount())->toBe(0);
+});
+
 it('rechnet die Beispielzeile aus der Excel nach', function () {
     $this->seed();
     $intern = Intern::where('last_name', 'Praktikant')->sole()->load('evaluation.scores.criterion');
@@ -63,17 +101,24 @@ it('rechnet die Beispielzeile aus der Excel nach', function () {
     // Die Excel rechnet den Prüfblick 3 trotzdem mit ein und kommt auf 3,14 (offener Punkt O27).
     expect($result->average(CriterionArea::Technical))->toBe(3.17)
         ->and($result->average(CriterionArea::WorkHabits))->toBe(3.2)
-        ->and($result->average(CriterionArea::Personal))->toBe(3.67);
+        ->and($result->average(CriterionArea::Personal))->toBe(3.67)
+        ->and($result->notObservedCount())->toBe(1)
+        ->and($result->gradeOneCount())->toBe(0)
+        ->and($result->technicalGradeFourCount())->toBe(1);
 });
 
-it('zeigt die Schnitte auf der Bogen-Übersicht', function () {
+it('zeigt Schnitte und Zähler auf der Bogen-Übersicht', function () {
     $this->seed();
     $intern = Intern::where('last_name', 'Praktikant')->sole();
 
     $this->actingAs($intern->mentor)
         ->get(route('interns.evaluation.show', $intern))
         ->assertOk()
-        ->assertSeeInOrder(['Auswertung', 'Schnitt Fachlich', '3,17', 'Schnitt Sachlich', '3,20', 'Schnitt Persönlich', '3,67']);
+        ->assertSeeInOrder([
+            'Auswertung',
+            'Schnitt Fachlich', '3,17', 'Schnitt Sachlich', '3,20', 'Schnitt Persönlich', '3,67',
+            'n.b. gesamt', '1', 'Noten 1', '0', 'Noten 4 im Fachlichen', '1',
+        ]);
 });
 
 /**
