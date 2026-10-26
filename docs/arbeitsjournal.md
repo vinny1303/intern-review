@@ -17,12 +17,12 @@ Vorgabe aus der Praxisaufgabe (Stand 20.10.2026): Ein Schritt nach dem anderen, 
 | 3 | Stammdaten Zielgruppen und Dauern | Beide erscheinen als Auswahl | ✔ Zielgruppen (3 von 5) und Dauern (1, 2, 3, 9 Wochen). Im Browser noch nachsehen. |
 | 4 | Praktikant anlegen, Liste, Detailansicht | Ein Praktikant lässt sich anlegen und wiederfinden | ✔ Das Bearbeiten der Kopfdaten fehlt noch (F2). |
 | 5 | Noten erfassen | Sechzehn Kriterien lassen sich setzen, n.b. eingeschlossen | fast: 15 lassen sich setzen. Der Prüfblick wird berechnet (Schritt 8). |
-| 6 | Die drei Schnitte | n.b. verändert den Schnitt nicht | offen |
+| 6 | Die drei Schnitte | n.b. verändert den Schnitt nicht | ✔ `EvaluationResult::average()`, sichtbar auf der Bogen-Übersicht und in der Matrix. Der Prüfblick fehlt noch (Schritt 8). |
 | 7 | Belegkarte, Tageskarte | Summen und die beiden Kennzahlen stimmen | offen: Bisher werden nur die Summen von Hand eingetragen. Künftig kommen sie aus Tages- und Wochenkarten (Konzept, Kapitel 5). |
 | 8 | Eichteil und Prüfblick | Leerer Eichteil lässt Prüfblick leer | teilweise: Der Eichteil wird gespeichert, der Prüfblick fehlt. |
 | 9 | Belastbar?, Schwelle, Vorschlag | Ein Durchlauf je Zielgruppe stimmt mit 10 überein | offen |
 | 10 | Empfehlung und Abweichung | „abweichend“ erscheint, wenn es soll | teilweise: Die Empfehlung wird gespeichert. „abweichend“ braucht den Vorschlag aus Schritt 9. |
-| 11 | Matrixansicht mit Hervorhebung | Alle Praktikanten stehen nebeneinander | offen. Die Liste auf dem Dashboard ist der Anfang. |
+| 11 | Matrixansicht mit Hervorhebung | Alle Praktikanten stehen nebeneinander | teilweise: eigene Seite `/matrix` mit Schnitten und Empfehlung in Farbe. Schwelle und Belastbar? fehlen (Schritt 9). |
 | 12 | Policy | Zweiter Testnutzer kommt nicht an fremde Bögen | im Code und in den Tests ✔. Im Browser noch nachsehen: als `betreuer2@example.com` einen fremden Bogen aufrufen. |
 | 13 | Härtefälle oben durchgehen | Keiner führt zu einer weißen Seite | offen |
 | 14 | Wochenkarte Praxissemester | W3–W9 mit Reviewbefunden lassen sich führen | offen. Das Praxissemester ist als Zielgruppe angelegt. |
@@ -122,3 +122,21 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
   - Ein zweiter Betreuer derselben Abteilung kommt an keine Seite eines fremden Bogens.
   - Der Zeitraum: Die Tests zu „bis“ sind aus den PHPUnit-Klassen hierher umgezogen, nicht verdoppelt.
 - **Stand:** 117 Tests grün.
+
+### 26.10.2026: Schritt 6, die drei Schnitte
+
+- **Rechenklasse** `App\Services\EvaluationResult` im neuen Ordner `app/Services`. Alle Rechenregeln kommen dorthin. Sie rechnet bei jedem Aufruf aus den Noten und speichert nichts.
+- **`average()`:** Mittel der gesetzten Noten je Bereich, 2 Stellen. n.b. zählt nicht mit. Ohne Note bleibt der Schnitt leer (`null`), nicht 0.
+- **Bogen-Übersicht:** neuer Kasten „Auswertung“ mit den drei Schnitten.
+- **Matrix:** eigene Seite `/matrix`, eine Zeile je Praktikant. Wer was sieht, regelt wie beim Dashboard der Scope `visibleTo`. Das Layout hat dafür eine breite Variante (`wide`).
+- **Farben wie in der Excel:**
+  - Blade-Komponenten `<x-average>` und `<x-recommendation>`
+  - Schnitte ab 3,5 grün, ab 3,0 gelb, darunter rot. Die Grenzen stehen als Konstanten in `EvaluationResult`.
+- **Pest-Tests:**
+  - vier Noten und ein n.b.
+  - Rundung
+  - leer ohne Note oder nur mit n.b.
+  - die Beispielzeile
+  - Sichtbarkeit und Farben der Matrix
+- **Unklare Spezifikation** als O27–O29 notiert (Beispielzeile 3,14 gegen 3,17, Prüfblick beim Azubi, `"" >= 3` in der Excel).
+- **Stand:** 133 Tests grün.

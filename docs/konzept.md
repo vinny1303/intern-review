@@ -267,7 +267,7 @@ Festgelegte Werte (Enums in `app/Enums`). Enums heißen nach Model und Attribut,
 Wegen der späteren Integration in die Plattform gilt:
 
 - Anmeldung und Benutzer werden von der Plattform kommen. Deshalb bleibt der Login bewusst einfach und austauschbar.
-- Die Berechnungen aus Kapitel 5 liegen gebündelt an einer Stelle (eigene Klasse) und nicht verteilt in Controllern oder Views. So lassen sie sich mitnehmen und testen.
+- Die Berechnungen aus Kapitel 5 liegen gebündelt an einer Stelle, in der Klasse `App\Services\EvaluationResult`, und nicht verteilt in Controllern oder Views. So lassen sie sich mitnehmen und testen. Die Klasse rechnet bei jedem Aufruf aus den gespeicherten Noten und speichert selbst nichts.
 
 ---
 
@@ -299,6 +299,9 @@ Wegen der späteren Integration in die Plattform gilt:
 | O24 | Wie funktionieren Tages- und Wochenkarten in der Anwendung? Idee: Auf der Belegkarte fügt man eine Tageskarte oder Wochenkarte hinzu. | offen, Entwurf mit Roadmap-Schritt 7 |
 | O25 | Die Schwelle bleibt ohne Zielgruppe leer. Ist die Zielgruppe also optional? | nein, die Zielgruppe ist Pflicht (nicht nullable) |
 | O26 | Wer macht die Endabnahme? Laut Bewertungsmaske schlägt der Betreuer vor und der Abteilungsleiter nimmt ab („Die Abteilungsleitung gibt frei“). Heute trägt der Betreuer das Datum selbst ein. | offen |
+| O27 | Die Beispielzeile der Excel ist ein Azubi-Anwärter, hat aber einen ausgefüllten Eichteil. Die Excel rechnet deshalb den Prüfblick 3 mit ein: fachlich 3,14. Nach den Regeln gibt es beim Azubi-Anwärter keinen Eichteil: fachlich 3,17. Welcher Wert gilt beim Nachrechnen? | offen. Die Anwendung rechnet nach den Regeln (3,17) |
+| O28 | Prüfblick beim Azubi-Anwärter: Die Dokumentation (10) sagt „leer“, die Bewertungsmaske (08) sagt „n.b.“. Bei n.b. zählt er in „n.b. gesamt“ und bei „Belastbar?“ mit. | offen |
+| O29 | In der Excel ist `"" >= 3` WAHR (Text gilt als größer als jede Zahl). Ohne persönliche Noten erfüllt eine Festanstellung dort „persönlich ≥ 3“. Nach dem Text der Regel nicht. Was gilt? | offen |
 
 O13 und O14 sind nicht mehr vergeben (am 26.10. gestrichen).
 
