@@ -52,6 +52,25 @@ class EvaluationResult
         return round($grades->avg(), 2);
     }
 
+    public function notObservedCount(): int
+    {
+        return $this->scores()->filter(fn (Score $score): bool =>
+        $score->not_observed)->count();    
+    }
+
+    public function gradeOneCount(): int
+    {
+        return $this->countGarde(1);
+    }
+
+    private function countGrade($grade): int
+    {
+        return $this->scores()->filter(fn (Score $score): bool =>
+        $score->grade() === $grade);
+    }
+
+    public function countBest()
+
     /**
      * Die gesetzten Noten eines Bereichs. n.b. und noch offene Kriterien haben keine Note.
      *
