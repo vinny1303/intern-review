@@ -137,15 +137,21 @@ Die Regeln sind aus den Formeln und Kommentaren des Blatts *Bewertungen* abgelei
 
 ### Belegkarte
 
-- Erfasst werden Beobachtungstage sowie die Anzahlen NF, TE, AN, KO, SF und EI.
-- **TE-Anteil** = TE ÷ Beobachtungstage. *Hinweis:* Über 50 % ist die Schwelle für Note 4 im Testverhalten.
-- **AN je Tag** = AN ÷ Beobachtungstage, auf 2 Stellen gerundet. *Hinweis für „Nachfragen“:* kein AN = 4, unter 0,3 = 3, fast täglich = 2, ständig = 1.
+Die Belegkarte hält Beobachtungen fest, während sie passieren. Am Ende wird ausgezählt, nicht erinnert. Die Auszählung ist Teil B des Bogens. Eingetragen wird nur vom Betreuer (O19).
+
+- **Tageskarte** für jeden Beobachtungstag in Woche 1 und 2: T1 bis T10, bei einer Woche T1 bis T5. Je Kürzel die Anzahl (Mehrfachnennung erlaubt), dazu ein Satz „Was ist heute aufgefallen“.
+- **Wochenkarte** ab Woche 3, gleiche Kürzel je Woche, dazu ein bis zwei Sätze. Praxissemester: W3 bis W9, zusätzlich abgeschlossene Tickets und die Reviewbefunde F, T, A, D, S, W. Bei 3 Wochen: eine Wochenkarte W3 (O18).
+- **Beobachtungstage** = Anzahl Tageskarten + 5 × Anzahl Wochenkarten (O16).
+- **Summen** je Kürzel über alle Karten. Beobachtungstage und Summen werden berechnet, nicht eingetragen.
+- **TE-Anteil** = Tage mit TE ÷ Beobachtungstage. *Vorläufig* (O15): gezählt werden Tage mit mindestens einem TE, nicht die Striche, sonst könnte der Anteil über 100 % liegen. Die Anwendung zeigt dazu einen Hinweis. *Hinweis:* Über 50 % ist die Schwelle für Note 4 im Testverhalten.
+- **AN je Tag** = AN ÷ Beobachtungstage, auf 2 Stellen gerundet. *Hinweis für „Mentoring-Aufwand“:* kein AN = 4, unter 0,3 = 3, fast täglich = 2, ständig = 1.
 - Beide Hinweise sind **Orientierungshilfen**. Die Note setzt weiterhin der Betreuer.
+- **Nicht belastbar** bei weniger als 4 Beobachtungstagen, beim Praxissemester bei weniger als 4 Wochenkarten. Die Anwendung setzt Teil B dann selbst auf n.b. (O20).
 
 | Kürzel | Bedeutung |
 |---|---|
 | NF | von selbst nachgefragt |
-| TE | von Fertigmeldung selbst getestet, Sonderfall benannt |
+| TE | vor der Fertigmeldung selbst getestet, Sonderfall benannt |
 | AN | musste angeschoben werden |
 | KO | fachlich mit Kollegen geredet |
 | SF | Fehler selbst gefunden, ohne Hinweis |
@@ -285,6 +291,12 @@ eichteil bleibt leer wenn?
 | O10 | Unstimmigkeit in der Excel: Die Formeln prüfen auf „Festanstellung“, in der Liste steht „Festanstellung / Dual-Studium“. Die Anwendung ordnet die Regeln je Zielgruppe ausdrücklich zu. | nicht relevant |
 | O11 | Darf jeder Benutzer Betreuer sein? Wenn ja, bietet die Auswahl beim Anlegen eines Praktikanten alle Benutzer der Abteilung an. Wenn nein, braucht es ein Feld `benutzer.ist_betreuer` (ja/nein). Keine Rollen-Spalte, weil eine Person zugleich Betreuer und Abteilungsleiter sein kann. | Abteilungsleiter kann Betreuer sein |
 | O12 |Darf ein Abteilungsleiter zugleich Betreuer sein? Ändert das Datenmodell nicht, nur eine Prüfung beim Zuweisen des Betreuers. | see above |
+| O15 | TE ist mehrmals am Tag erlaubt. Zählt für den TE-Anteil die Summe der Striche oder die Zahl der Tage mit TE? Mit der Summe kann der Anteil über 100 % liegen. | vorläufig: Tage mit TE, mit Hinweis in der Anwendung. Noch klären |
+| O16 | Wie gehen die Wochenkarten in die Beobachtungstage ein? | eine Wochenkarte = 5 Beobachtungstage |
+| O17 | Reviewbefunde: Was bedeuten D und S (steht in Dokument 26, das fehlt)? Warum hat die Tabelle nur W3 bis W8 statt W3 bis W9? | offen, kläre ich noch |
+| O18 | 3 Wochen sind 15 Tage, die Tageskarte hat aber nur T1 bis T10. | 10 Tageskarten und eine Wochenkarte |
+| O19 | Die Belegkarte sagt „alle im Raum tragen ein“. Wer trägt in der Anwendung ein? | nur der Betreuer |
+| O20 | Unter 4 Beobachtungstagen (Praxissemester: 4 Wochenkarten) ist die Auszählung nicht belastbar. Setzt die Anwendung n.b. selbst? | ja, die Anwendung setzt n.b. |
 
 ## 9. Nächste Schritte
 

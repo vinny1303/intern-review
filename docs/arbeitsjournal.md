@@ -18,24 +18,26 @@ Vorgabe aus der Praxisaufgabe (Stand 20.10.2026): Ein Schritt nach dem anderen, 
 | 4 | Praktikant anlegen, Liste, Detailansicht | Ein Praktikant lässt sich anlegen und wiederfinden | ✔ Das Bearbeiten der Kopfdaten fehlt noch (F2). |
 | 5 | Noten erfassen | Sechzehn Kriterien lassen sich setzen, n.b. eingeschlossen | fast: 15 lassen sich setzen. Der Prüfblick wird berechnet (Schritt 8). |
 | 6 | Die drei Schnitte | n.b. verändert den Schnitt nicht | offen |
-| 7 | Belegkarte, Tageskarte | Summen und die beiden Kennzahlen stimmen | teilweise: Die Belegkarte wird gespeichert. TE-Anteil und AN je Tag fehlen. Was die Tageskarte ist, ist unklar. |
+| 7 | Belegkarte, Tageskarte | Summen und die beiden Kennzahlen stimmen | offen: Bisher werden nur die Summen von Hand eingetragen. Künftig kommen sie aus Tages- und Wochenkarten (Konzept, Kapitel 5). |
 | 8 | Eichteil und Prüfblick | Leerer Eichteil lässt Prüfblick leer | teilweise: Der Eichteil wird gespeichert, der Prüfblick fehlt. |
 | 9 | Belastbar?, Schwelle, Vorschlag | Ein Durchlauf je Zielgruppe stimmt mit 10 überein | offen |
 | 10 | Empfehlung und Abweichung | „abweichend“ erscheint, wenn es soll | teilweise: Die Empfehlung wird gespeichert. „abweichend“ braucht den Vorschlag aus Schritt 9. |
 | 11 | Matrixansicht mit Hervorhebung | Alle Praktikanten stehen nebeneinander | offen. Die Liste auf dem Dashboard ist der Anfang. |
 | 12 | Policy | Zweiter Testnutzer kommt nicht an fremde Bögen | im Code und in den Tests ✔. Im Browser noch nachsehen: als `betreuer2@example.com` einen fremden Bogen aufrufen. |
 | 13 | Härtefälle oben durchgehen | Keiner führt zu einer weißen Seite | offen |
-| 14 | Wochenkarte Praxissemester | W3–W9 mit Reviewbefunden lassen sich führen | offen. Das Praxissemester ist noch nicht angelegt. |
+| 14 | Wochenkarte Praxissemester | W3–W9 mit Reviewbefunden lassen sich führen | offen. Das Praxissemester ist als Zielgruppe angelegt. |
 | 15 | Zwei Pest-Tests | Beide laufen grün und prüfen etwas Sinnvolles | offen. Das Projekt nutzt bisher PHPUnit. |
 | 16 | README | Ein Kollege könnte das Projekt damit aufsetzen | offen |
 
-### Unklar in der Roadmap
+### Geklärt durch die Unterlagen
 
-- **Schritt 7, Tageskarte:** Kommt in der Excel nicht vor. Vermutung: eine Strichliste pro Tag, deren Summen die Belegkarte ergeben. Das wäre eine neue Tabelle.
-- **Schritt 9, „10“:** vermutlich `10_Bewertungsmatrix_Dokumentation.md`, auf die die Anleitung der Excel verweist. Liegt uns nicht vor.
-- **Schritt 13, Härtefälle „oben“:** Die Liste steht weiter vorn in der Praxisaufgabe und liegt uns noch nicht vor.
-- **Schritt 14, Wochenkarte:** neu, ebenfalls nicht in der Excel. Das Konzept (Kapitel 3) nennt das Praxissemester noch als Nicht-Ziel des Prototyps. Das passt nicht zusammen.
-- **Schritt 15, Pest:** Pest ist ein eigenes Test-Paket. Es kann neben den bestehenden PHPUnit-Tests laufen, ist aber eine neue Abhängigkeit und muss vorher abgesprochen werden.
+Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09) und die Dokumentation (10) vor. Sie bleiben außerhalb des Repos, weil sie echte Namen enthalten.
+
+- **Schritt 7, Tageskarte:** eine Karte je Beobachtungstag (T1–T10). Daraus ergeben sich die Summen der Belegkarte. Siehe Konzept, Kapitel 5.
+- **Schritt 9, „10“:** die Dokumentation `10_Bewertungsmatrix_Dokumentation`, mit Gegenproben.
+- **Schritt 13, Härtefälle:** Die Liste steht in der Praxisaufgabe unter „Härten“.
+- **Schritt 14, Wochenkarte:** ab Woche 3, beim Praxissemester W3–W9 mit Tickets und Reviewbefunden.
+- **Schritt 15, Pest:** Die Aufgabe verlangt mindestens zwei Pest-Tests. Pest ist bisher nicht installiert, unsere Tests sind PHPUnit-Tests.
 
 ---
 
@@ -102,3 +104,11 @@ Vorgabe aus der Praxisaufgabe (Stand 20.10.2026): Ein Schritt nach dem anderen, 
 - **Praxissemester als dritte Zielgruppe:** Hier wird „bis“ eingetragen und darf nicht vor von + Dauer − 1 Tag liegen. Das Formular blendet das Feld nur dafür ein (ein paar Zeilen JavaScript). Erkannt wird das an `requires_end_date`, nicht am Namen.
 - Die Beispielzeile aus der Excel endet jetzt am 27.09. statt am 25.09., weil die neue Regel gilt.
 - **Stand:** 109 Tests grün.
+- **Unterlagen gelesen** (Aufgabe, 08, 09, 10). Die Belegkarte besteht aus Tageskarten und, ab Woche 3, aus Wochenkarten.
+- **Entscheidungen dazu (O15–O20):**
+  - TE-Anteil vorläufig über die Tage mit TE.
+  - Eine Wochenkarte zählt 5 Beobachtungstage.
+  - Bei 3 Wochen gibt es 10 Tageskarten und 1 Wochenkarte.
+  - Nur der Betreuer trägt ein.
+  - Unter 4 Tagen setzt die Anwendung n.b.
+- Korrigiert im Konzept: AN je Tag ist die Orientierung für „Mentoring-Aufwand“, nicht für „Nachfragen“. TE heißt „vor der Fertigmeldung“.
