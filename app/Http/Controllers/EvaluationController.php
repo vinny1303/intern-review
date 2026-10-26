@@ -26,23 +26,23 @@ use Illuminate\View\View;
 class EvaluationController extends Controller
 {
     /**
-     * Übersicht: Kopfdaten und Stand der einzelnen Abschnitte.
+     * Übersicht: Kopfdaten, Auswertung und Stand der einzelnen Abschnitte.
      */
     public function show(Intern $intern): View
     {
         Gate::authorize('view', $intern);
 
-        $intern->load(['mentor', 'internshipType', 'internshipDuration', 'evaluation.scores']);
+        $intern->load(['mentor', 'internshipType', 'internshipDuration', 'evaluation.scores.criterion']);
 
         $evaluation = $intern->evaluation;
 
         return view('evaluations.show', [
             'intern' => $intern,
+            'result' => $intern->evaluationResult(),
             'sections' => [
                 ['title' => 'Eichteil', 'status' => $this->calibrationStatus($evaluation), 'route' => 'interns.evaluation.calibration'],
                 ['title' => 'Belegkarte', 'status' => $this->observationsStatus($evaluation), 'route' => 'interns.evaluation.observations'],
                 ['title' => 'Einzelnoten', 'status' => $this->scoresStatus($evaluation), 'route' => 'interns.evaluation.scores'],
-                ['title' => 'Auswertung', 'status' => 'wird aus den Eingaben berechnet (folgt)', 'route' => null],
                 ['title' => 'Entscheidung', 'status' => $this->decisionStatus($evaluation), 'route' => 'interns.evaluation.decision'],
             ],
         ]);

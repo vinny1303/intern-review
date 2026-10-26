@@ -1,4 +1,4 @@
-@props(['title' => null])
+@props(['title' => null, 'wide' => false])
 
 <!DOCTYPE html>
 <html lang="de">
@@ -8,7 +8,8 @@
     <title>{{ $title ? $title.' · ' : '' }}Bewertung Praktika</title>
     @vite(['resources/css/app.css'])
 </head>
-<body class="mx-auto my-12 max-w-4xl px-4 font-sans text-gray-800">
+{{-- "wide" für breite Tabellen wie die Matrix --}}
+<body @class(['mx-auto my-12 px-4 font-sans text-gray-800', 'max-w-4xl' => ! $wide, 'max-w-7xl' => $wide])>
     {{ $slot }}
 </body>
 </html>

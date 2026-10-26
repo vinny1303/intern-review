@@ -4,6 +4,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EvaluationController;
 use App\Http\Controllers\InternController;
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\MatrixController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -15,6 +16,7 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/matrix', MatrixController::class)->name('matrix');
     Route::get('/interns/create', [InternController::class, 'create'])->name('interns.create');
     Route::post('/interns', [InternController::class, 'store'])->name('interns.store');
 

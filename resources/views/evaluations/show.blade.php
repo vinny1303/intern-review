@@ -9,6 +9,18 @@
 
     <x-intern-header :intern="$intern" />
 
+    <section class="mb-6 border border-gray-200 px-4 pb-2">
+        <h2 class="mt-4">Auswertung</h2>
+        <p class="text-gray-500">Rechnet sich aus den Einzelnoten. n.b. zählt nicht in den Schnitt.</p>
+        <dl class="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1.5">
+            @foreach (App\Enums\CriterionArea::cases() as $area)
+                <dt class="font-semibold">Schnitt {{ $area->label() }}</dt>
+                <dd><x-average :value="$result->average($area)" /></dd>
+            @endforeach
+        </dl>
+        <p class="text-gray-500">Belastbar?, Schwelle und Vorschlag folgen.</p>
+    </section>
+
     <h2>Abschnitte</h2>
 
     <table>

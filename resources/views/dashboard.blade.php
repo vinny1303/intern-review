@@ -16,6 +16,8 @@
 
     <h2>Praktikanten</h2>
 
+    <p><a href="{{ route('matrix') }}">Matrix: alle Praktikanten im Vergleich</a></p>
+
     @can('create', App\Models\Intern::class)
         <p><a href="{{ route('interns.create') }}">Praktikant anlegen</a></p>
     @endcan

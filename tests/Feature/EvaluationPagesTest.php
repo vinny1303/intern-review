@@ -53,7 +53,7 @@ class EvaluationPagesTest extends TestCase
 
         $response->assertOk()
             ->assertSee('Bewertung: Anna Beispiel')
-            ->assertSeeInOrder(['Kopfdaten', 'Eichteil', 'Belegkarte', 'Einzelnoten', 'Auswertung', 'Entscheidung']);
+            ->assertSeeInOrder(['Kopfdaten', 'Auswertung', 'Eichteil', 'Belegkarte', 'Einzelnoten', 'Entscheidung']);
 
         foreach (self::SECTION_ROUTES as $route) {
             $response->assertSee(route($route, $this->intern));

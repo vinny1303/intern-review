@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\EvaluationResult;
 use Database\Factories\InternFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -103,6 +104,16 @@ class Intern extends Model
     public function internshipDuration(): BelongsTo
     {
         return $this->belongsTo(InternshipDuration::class);
+    }
+
+    /**
+     * Die Auswertung des Bogens, berechnet aus den gespeicherten Noten.
+     *
+     * Vorher evaluation.scores.criterion laden, sonst wird je Note einzeln nachgeladen.
+     */
+    public function evaluationResult(): EvaluationResult
+    {
+        return new EvaluationResult($this->evaluation);
     }
 
     /**
