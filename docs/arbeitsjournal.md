@@ -1,0 +1,101 @@
+# Arbeitsjournal: Bewertung Praktika
+
+Das Konzept ([`konzept.md`](konzept.md)) beschreibt, was die Anwendung können soll. Dieses Journal hält fest, was wann passiert ist, welche Entscheidungen wir getroffen haben und warum.
+
+Neue Einträge kommen unten dazu.
+
+---
+
+## Roadmap
+
+Vorgabe aus der Praxisaufgabe (Stand 20.10.2026): Ein Schritt nach dem anderen, nach jedem im Browser nachsehen.
+
+| # | Schritt | Fertig, wenn | Stand |
+|---|---|---|---|
+| 1 | Projekt aufsetzen, Datenbank einrichten | Startseite ist im Browser | ✔ |
+| 2 | Anmeldung, zwei Rollen | Du kannst dich an- und abmelden | ✔ |
+| 3 | Stammdaten Zielgruppen und Dauern | Beide erscheinen als Auswahl | teilweise: Zielgruppen ja (2 von 5). Die Dauer wird aus von/bis berechnet und ist keine Auswahl (O14). |
+| 4 | Praktikant anlegen, Liste, Detailansicht | Ein Praktikant lässt sich anlegen und wiederfinden | ✔ Das Bearbeiten der Kopfdaten fehlt noch (F2). |
+| 5 | Noten erfassen | Sechzehn Kriterien lassen sich setzen, n.b. eingeschlossen | fast: 15 lassen sich setzen. Der Prüfblick wird berechnet (Schritt 8). |
+| 6 | Die drei Schnitte | n.b. verändert den Schnitt nicht | offen |
+| 7 | Belegkarte, Tageskarte | Summen und die beiden Kennzahlen stimmen | teilweise: Die Belegkarte wird gespeichert. TE-Anteil und AN je Tag fehlen. Was die Tageskarte ist, ist unklar. |
+| 8 | Eichteil und Prüfblick | Leerer Eichteil lässt Prüfblick leer | teilweise: Der Eichteil wird gespeichert, der Prüfblick fehlt. |
+| 9 | Belastbar?, Schwelle, Vorschlag | Ein Durchlauf je Zielgruppe stimmt mit 10 überein | offen |
+| 10 | Empfehlung und Abweichung | „abweichend“ erscheint, wenn es soll | teilweise: Die Empfehlung wird gespeichert. „abweichend“ braucht den Vorschlag aus Schritt 9. |
+| 11 | Matrixansicht mit Hervorhebung | Alle Praktikanten stehen nebeneinander | offen. Die Liste auf dem Dashboard ist der Anfang. |
+| 12 | Policy | Zweiter Testnutzer kommt nicht an fremde Bögen | im Code und in den Tests ✔. Im Browser noch nachsehen: als `betreuer2@example.com` einen fremden Bogen aufrufen. |
+| 13 | Härtefälle oben durchgehen | Keiner führt zu einer weißen Seite | offen |
+| 14 | Wochenkarte Praxissemester | W3–W9 mit Reviewbefunden lassen sich führen | offen. Das Praxissemester ist noch nicht angelegt. |
+| 15 | Zwei Pest-Tests | Beide laufen grün und prüfen etwas Sinnvolles | offen. Das Projekt nutzt bisher PHPUnit. |
+| 16 | README | Ein Kollege könnte das Projekt damit aufsetzen | offen |
+
+### Unklar in der Roadmap
+
+- **Schritt 3, Dauern:** Die Excel hat eine feste Liste (1, 2, 3 und 9 Wochen, „9 Wochen ist der Grundtakt des Praxissemesters“). Wir berechnen die Dauer aus von/bis, damit sich die Angaben nicht widersprechen. Siehe O14.
+- **Schritt 7, Tageskarte:** Kommt in der Excel nicht vor. Vermutung: eine Strichliste pro Tag, deren Summen die Belegkarte ergeben. Das wäre eine neue Tabelle.
+- **Schritt 9, „10“:** vermutlich `10_Bewertungsmatrix_Dokumentation.md`, auf die die Anleitung der Excel verweist. Liegt uns nicht vor.
+- **Schritt 13, Härtefälle „oben“:** Die Liste steht weiter vorn in der Praxisaufgabe und liegt uns noch nicht vor.
+- **Schritt 14, Wochenkarte:** neu, ebenfalls nicht in der Excel. Das Konzept (Kapitel 3) nennt das Praxissemester noch als Nicht-Ziel des Prototyps. Das passt nicht zusammen.
+- **Schritt 15, Pest:** Pest ist ein eigenes Test-Paket. Es kann neben den bestehenden PHPUnit-Tests laufen, ist aber eine neue Abhängigkeit und muss vorher abgesprochen werden.
+
+---
+
+## Verlauf
+
+### 21.10.2026: Konzept und Datenmodell
+
+- **Auftrag:** Die Excel `Bewertungsmatrix_Praktika.xlsx` wird durch eine Laravel-Anwendung abgelöst. Die Excel ist Pflichtenheft, nicht Vorbild.
+- **Excel ausgewertet:** Blätter Bewertungen, Matrix, Listen und Anleitung. Aus den Formeln und Kommentaren entstanden die Geschäftsregeln (Konzept, Kapitel 5).
+- **Entscheidungen zum Datenmodell:**
+  - Praktikant und Bewertung sind getrennt. Der Praktikant hat die Kopfdaten, die Bewertung hängt 1:1 an ihm.
+  - Belegkarte, Eichteil und Entscheidung sind Spalten der Bewertung, keine eigenen Tabellen. Fachlich, sachlich und persönlich sind der Bereich eines Kriteriums.
+  - Die Einzelnoten liegen in einer eigenen Tabelle (Bewertung × Kriterium). Dadurch sind Kriterien Daten und keine Spalten. Kriterien werden deaktiviert, nie gelöscht.
+  - Es gibt keine Rollen-Spalte. Betreuer ist, auf wen Praktikanten verweisen. Abteilungsleiter ist, wer eine Abteilung leitet.
+  - Sichtbarkeit: Der Betreuer sieht seine Praktikanten, der Abteilungsleiter die ganze Abteilung. HR kommt später.
+- **Ergebnis:** Datenmodell in draw.io ([`datenmodell.drawio`](datenmodell.drawio)), Konzept mit offenen Punkten. O2 ist geklärt: Der Abteilungsleiter legt Praktikanten an.
+- **Gelernt:** Entity, Attribut, Beziehung, Kardinalität, Krähenfuß-Notation. Der Fremdschlüssel sitzt auf der n-Seite, UNIQUE macht daraus 1:1, abgeleitete Werte werden mit `/` markiert.
+
+### 21.10.2026: Projekt aufsetzen
+
+- Laravel-13-Projekt angelegt. Zuerst war MySQL geplant, dann SQLite: keine Installation, kein Server. Ein Wechsel geht später über die `.env`.
+- Migrations für alle sieben Tabellen. `users.department_id` darf leer sein, weil Benutzer und Abteilung gegenseitig aufeinander verweisen (Henne und Ei).
+- Laravel Boost installiert (Regeln für die KI-Unterstützung in `CLAUDE.md`).
+- Models, Factories und Seeder. Die Beispielzeile aus der Excel ist als Testdatensatz angelegt.
+- **Klein anfangen:** zwei Zielgruppen (Azubi-Anwärter, Festanstellung / Dual-Studium), die beide Schwellenregeln abdecken.
+- Enums für den Bereich und die Empfehlung. Der Code ist komplett englisch, Deutsch steht nur in `label()` und in der Oberfläche.
+- **Login:** E-Mail und Passwort, Abmelden per POST, neue Session nach der Anmeldung, höchstens 5 Versuche pro Minute, eine allgemeine Fehlermeldung.
+- **Testdaten:** zwei Abteilungen (Entwicklung, Vertrieb) und vier Praktikanten. Das Passwort ist jeweils `password`.
+
+### 22.10.2026: Namen, Liste, Praktikant anlegen
+
+- Techstack-Tabelle ins Konzept aufgenommen (Kapitel 7).
+- `users.active` entfernt, weil die Benutzerverwaltung später von der Plattform kommt.
+- **Umbenannt:** Enums heißen nach Model und Attribut (`CriterionArea`, `EvaluationRecommendation`), und `TargetGroup` heißt jetzt `InternshipType`. Grund ist die spätere Integration: Namen sollen eindeutig sein.
+- **Dashboard:** zeigt die Praktikanten, die man sehen darf. Die Regel steckt im Scope `Intern::visibleTo($user)`. Ich habe ihn selbst geschrieben; Liste und Policy nutzen ihn beide.
+- **F2, Praktikant anlegen:** Policy (`InternPolicy`), Form Request mit Validierung und Formular. Der Betreuer muss zur eigenen Abteilung gehören und darf nicht der Leiter selbst sein (O12).
+- Helper `User::isDepartmentHead()`, ein Hinweis aus meinem Code-Review.
+- Vor- und Nachname getrennt, `full_name` setzt sie zusammen.
+- **Dauer:** von/bis und Dauer konnten sich widersprechen. Die Dauer wird jetzt aus von/bis berechnet, in angefangenen Wochen. Offen bleibt O14.
+- **Gelernt:** Scopes mit `#[Scope]`, Policies und `Gate::authorize`, Form Requests. Git: Erst pullen, dann pushen. Einen Merge-Commit in Vim mit `:wq` abschließen.
+
+### 22.10.2026: Bewertung erfassen (F3)
+
+- **Übersichtsseite einer Bewertung:** oben die Kopfdaten, darunter die Abschnitte mit Status und „Bearbeiten“.
+- **Je Abschnitt eine Seite zum Bearbeiten:** Eichteil, Belegkarte, Einzelnoten, Entscheidung. Bearbeiten darf nur der Betreuer (`evaluate`).
+- Die Bewertung entsteht beim ersten Speichern (`firstOrCreate`).
+- **Einzelnoten:** offen, 1–4 oder n.b. „offen“ löscht eine gesetzte Note wieder.
+- **Entscheidung:** Der leere Zustand heißt „noch nicht entschieden“, damit er nicht mit der Empfehlung „offen“ verwechselt wird.
+- **Belegkarte**, Regeln aus meinen Tests im Browser:
+  - TE ist höchstens so groß wie die Beobachtungstage.
+  - 0 heißt „nichts gezählt“. Ein leeres Feld wird zu 0.
+  - Sobald etwas gezählt ist, braucht es mindestens einen Beobachtungstag.
+  - Die Spalten sind NOT NULL mit Standardwert 0.
+- **Faustregel:** NULL nur dort, wo „leer“ etwas anderes bedeutet als 0.
+- **Stand:** 97 Tests grün.
+- **Gelernt:** Eager Loading (`load`, `with`), Collections (`groupBy`, `keyBy`, `reject`), der Spread-Operator `...`, `prepareForValidation()` und `after()` in Form Requests.
+
+### 26.10.2026: Roadmap und offene Punkte
+
+- Die Roadmap aus der Praxisaufgabe übernommen und mit dem Stand abgeglichen (siehe oben).
+- Offene Punkte für das Gespräch mit dem Betreuer ausgearbeitet, insbesondere O1.
+- Dieses Journal angelegt.
