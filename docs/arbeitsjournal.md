@@ -26,7 +26,7 @@ Vorgabe aus der Praxisaufgabe (Stand 20.10.2026): Ein Schritt nach dem anderen, 
 | 12 | Policy | Zweiter Testnutzer kommt nicht an fremde Bögen | im Code und in den Tests ✔. Im Browser noch nachsehen: als `betreuer2@example.com` einen fremden Bogen aufrufen. |
 | 13 | Härtefälle oben durchgehen | Keiner führt zu einer weißen Seite | offen |
 | 14 | Wochenkarte Praxissemester | W3–W9 mit Reviewbefunden lassen sich führen | offen. Das Praxissemester ist als Zielgruppe angelegt. |
-| 15 | Zwei Pest-Tests | Beide laufen grün und prüfen etwas Sinnvolles | offen. Das Projekt nutzt bisher PHPUnit. |
+| 15 | Zwei Pest-Tests | Beide laufen grün und prüfen etwas Sinnvolles | ✔ `ForeignEvaluationAccessTest` (fremder Bogen) und `InternPeriodTest` (Zeitraum). Weitere folgen mit den Berechnungen. |
 | 16 | README | Ein Kollege könnte das Projekt damit aufsetzen | offen |
 
 ### Geklärt durch die Unterlagen
@@ -37,7 +37,7 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
 - **Schritt 9, „10“:** die Dokumentation `10_Bewertungsmatrix_Dokumentation`, mit Gegenproben.
 - **Schritt 13, Härtefälle:** Die Liste steht in der Praxisaufgabe unter „Härten“.
 - **Schritt 14, Wochenkarte:** ab Woche 3, beim Praxissemester W3–W9 mit Tickets und Reviewbefunden.
-- **Schritt 15, Pest:** Die Aufgabe verlangt mindestens zwei Pest-Tests. Pest ist bisher nicht installiert, unsere Tests sind PHPUnit-Tests.
+- **Schritt 15, Pest:** Die Aufgabe verlangt mindestens zwei Pest-Tests. Pest ist seit dem 26.10. installiert.
 
 ---
 
@@ -112,3 +112,13 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
   - Nur der Betreuer trägt ein.
   - Unter 4 Tagen setzt die Anwendung n.b.
 - Korrigiert im Konzept: AN je Tag ist die Orientierung für „Mentoring-Aufwand“, nicht für „Nachfragen“. TE heißt „vor der Fertigmeldung“.
+- **Tailwind:**
+  - Der `<style>`-Block im Layout ist weg, das Layout lädt jetzt `resources/css/app.css` über `@vite`.
+  - Der Grundstil für Überschriften, Links, Formularfelder und Tabellen steht einmal in `app.css` (`@layer base`).
+  - Alles Seitenspezifische steht als Tailwind-Klasse im Template.
+  - Beim Entwickeln muss `npm run dev` laufen.
+- **Pest installiert** (Pest 4.7). `tests/Pest.php` verbindet die Pest-Tests mit unserer TestCase-Klasse. `php artisan test` führt jetzt Pest und die alten PHPUnit-Klassen zusammen aus.
+- **Zwei Pest-Tests:**
+  - Ein zweiter Betreuer derselben Abteilung kommt an keine Seite eines fremden Bogens.
+  - Der Zeitraum: Die Tests zu „bis“ sind aus den PHPUnit-Klassen hierher umgezogen, nicht verdoppelt.
+- **Stand:** 117 Tests grün.

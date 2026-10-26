@@ -245,8 +245,9 @@ Festgelegte Werte (Enums in `app/Enums`). Enums heißen nach Model und Attribut,
 | PHP | 8.5 | Programmiersprache der Anwendung. |
 | Laravel | 13.38 | PHP-Framework. Enthält Datenbankzugriff (Eloquent), Migrations, Seeder, Routing, Anmeldung und Validierung. |
 | SQLite | in PHP enthalten | Datenbank als einzelne Datei (`database/database.sqlite`), ohne Server und ohne Admin-Rechte nutzbar. Ein späterer Wechsel zu MySQL erfolgt über die `.env`. |
-| Frontend | Blade (Laravel 13) | Seiten werden mit Blade-Templates auf dem Server erzeugt, mit wenig eigenem CSS und ohne JavaScript. |
-| PHPUnit | 12.5 | Automatisierte Tests (`php artisan test`). Die Tests laufen in einer eigenen In-Memory-Datenbank. |
+| Frontend | Blade (Laravel 13), Tailwind CSS 4 | Seiten werden mit Blade-Templates auf dem Server erzeugt. Gestaltet wird mit Tailwind-Klassen, der Grundstil für Formulare und Tabellen steht einmal in `resources/css/app.css`. JavaScript nur für Kleinigkeiten, z. B. das Ein- und Ausblenden von „bis“. |
+| Vite / npm | Vite 8 | Baut das CSS. Beim Entwickeln läuft `npm run dev` neben `php artisan serve` (oder beides mit `composer run dev`), sonst einmal `npm run build`. |
+| Pest | 4.7 | Testframework auf Basis von PHPUnit 12.5 (`php artisan test`). Neue Tests in Pest, die bestehenden PHPUnit-Testklassen laufen weiter. Die Tests laufen in einer eigenen In-Memory-Datenbank. |
 | Laravel Pint | 1.32 | Formatiert den PHP-Code automatisch nach dem Laravel-Stil. |
 | Composer | 2.x | Paketverwaltung für PHP. Installiert Laravel und alle Abhängigkeiten (`composer.json`, `composer.lock`). |
 | Artisan | Laravel 13 | Kommandozeile von Laravel, z. B. für Migrations (`migrate`), Code-Gerüste (`make:model`) und den lokalen Server (`serve`). |
@@ -304,6 +305,7 @@ eichteil bleibt leer wenn?
 | O18 | 3 Wochen sind 15 Tage, die Tageskarte hat aber nur T1 bis T10. | 10 Tageskarten und eine Wochenkarte |
 | O19 | Die Belegkarte sagt „alle im Raum tragen ein“. Wer trägt in der Anwendung ein? | nur der Betreuer |
 | O20 | Unter 4 Beobachtungstagen (Praxissemester: 4 Wochenkarten) ist die Auszählung nicht belastbar. Setzt die Anwendung n.b. selbst? | ja, die Anwendung setzt n.b. |
+| O21 | Ist die Auszählung nicht belastbar, werden dann auch die Noten n.b., die aus der Belegkarte kommen (Nachfragen, Testverhalten, Mentoring-Aufwand, Selbstständigkeit, Interaktion im Team, Eigeninitiative)? Oder setzt sie weiter der Betreuer? | offen, finde ich heraus |
 
 ## 9. Nächste Schritte
 
