@@ -32,7 +32,7 @@ class EvaluationController extends Controller
     {
         Gate::authorize('view', $intern);
 
-        $intern->load(['mentor', 'internshipType', 'evaluation.scores']);
+        $intern->load(['mentor', 'internshipType', 'internshipDuration', 'evaluation.scores']);
 
         $evaluation = $intern->evaluation;
 

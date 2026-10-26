@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Department;
+use App\Models\InternshipDuration;
 use App\Models\InternshipType;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -22,12 +23,18 @@ class StoreInternValidationTest extends TestCase
 
     private User $mentor;
 
+    private InternshipDuration $twoWeeks;
+
+    private InternshipDuration $nineWeeks;
+
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->department = Department::factory()->create();
         $this->mentor = User::factory()->for($this->department)->create();
+        $this->twoWeeks = InternshipDuration::factory()->create(['weeks' => 2]);
+        $this->nineWeeks = InternshipDuration::factory()->create(['weeks' => 9]);
     }
 
     public function test_valid_input_is_accepted(): void
@@ -43,8 +50,13 @@ class StoreInternValidationTest extends TestCase
     public function test_required_fields_must_be_filled_in(): void
     {
         $this->submit([])->assertSessionHasErrors([
-            'first_name', 'last_name', 'start_date', 'end_date', 'internship_type_id', 'mentor_id',
+            'first_name', 'last_name', 'internship_type_id', 'start_date', 'internship_duration_id', 'mentor_id',
         ]);
+    }
+
+    public function test_the_end_date_is_not_needed_for_most_internship_types(): void
+    {
+        $this->submit($this->validInput())->assertSessionDoesntHaveErrors('end_date');
     }
 
     public function test_first_and_last_name_may_have_at_most_255_characters(): void
@@ -53,21 +65,44 @@ class StoreInternValidationTest extends TestCase
         $this->submit($this->validInput(['last_name' => str_repeat('a', 256)]))->assertSessionHasErrors('last_name');
     }
 
-    public function test_the_end_date_must_not_be_before_the_start_date(): void
+    public function test_an_end_date_for_other_internship_types_is_ignored(): void
     {
-        $this->submit($this->validInput(['start_date' => '2026-11-10', 'end_date' => '2026-11-09']))
-            ->assertSessionHasErrors('end_date');
-    }
-
-    public function test_the_end_date_may_be_the_start_date(): void
-    {
-        $this->submit($this->validInput(['start_date' => '2026-11-10', 'end_date' => '2026-11-10']))
-            ->assertSessionHasNoErrors();
+        $this->submit($this->validInput(['end_date' => 'kein Datum']))->assertSessionHasNoErrors();
     }
 
     public function test_the_internship_type_must_exist(): void
     {
         $this->submit($this->validInput(['internship_type_id' => 999]))->assertSessionHasErrors('internship_type_id');
+    }
+
+    public function test_the_duration_must_exist(): void
+    {
+        $this->submit($this->validInput(['internship_duration_id' => 999]))->assertSessionHasErrors('internship_duration_id');
+    }
+
+    public function test_internship_types_with_own_end_date_require_it(): void
+    {
+        $this->submit($this->validInternshipSemesterInput(['end_date' => '']))
+            ->assertSessionHasErrors(['end_date' => 'Bitte das Enddatum eingeben.']);
+    }
+
+    public function test_the_own_end_date_must_not_be_before_the_end_of_the_duration(): void
+    {
+        // 02.11. + 9 Wochen − 1 Tag = 03.01.
+        $this->submit($this->validInternshipSemesterInput(['end_date' => '2027-01-02']))
+            ->assertSessionHasErrors(['end_date' => 'Das Enddatum darf nicht vor dem Ende der Dauer liegen (frühestens 03.01.2027).']);
+    }
+
+    public function test_the_own_end_date_may_be_the_end_of_the_duration_or_later(): void
+    {
+        $this->submit($this->validInternshipSemesterInput(['end_date' => '2027-01-03']))->assertSessionHasNoErrors();
+        $this->submit($this->validInternshipSemesterInput(['end_date' => '2027-02-15']))->assertSessionHasNoErrors();
+    }
+
+    public function test_the_own_end_date_must_not_be_before_the_start_date(): void
+    {
+        $this->submit($this->validInternshipSemesterInput(['end_date' => '2026-11-01']))
+            ->assertSessionHasErrors(['end_date' => 'Das Enddatum darf nicht vor dem Startdatum liegen.']);
     }
 
     public function test_the_mentor_must_belong_to_the_department_of_the_head(): void
@@ -105,13 +140,29 @@ class StoreInternValidationTest extends TestCase
         return [
             'first_name' => 'Anna',
             'last_name' => 'Beispiel',
-            'start_date' => '2026-11-02',
-            'end_date' => '2026-11-13',
             'internship_type_id' => InternshipType::factory()->create()->id,
+            'start_date' => '2026-11-02',
+            'internship_duration_id' => $this->twoWeeks->id,
             'tasks' => 'Projekt-Tool',
             'tool' => 'Laravel',
             'mentor_id' => $this->mentor->id,
             ...$overrides,
         ];
+    }
+
+    /**
+     * Gültige Eingaben für ein Praxissemester (9 Wochen, "bis" wird eingetragen).
+     *
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    private function validInternshipSemesterInput(array $overrides = []): array
+    {
+        return $this->validInput([
+            'internship_type_id' => InternshipType::factory()->requiringEndDate()->create()->id,
+            'internship_duration_id' => $this->nineWeeks->id,
+            'end_date' => '2027-01-15',
+            ...$overrides,
+        ]);
     }
 }

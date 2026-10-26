@@ -21,6 +21,7 @@ class InternshipTypeFactory extends Factory
             'name' => fake()->unique()->words(2, true),
             'threshold_applies' => true,
             'max_not_observed_per_area' => 2,
+            'requires_end_date' => false,
         ];
     }
 
@@ -31,6 +32,16 @@ class InternshipTypeFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'threshold_applies' => false,
+        ]);
+    }
+
+    /**
+     * Zielgruppe, bei der "bis" eingetragen wird, z. B. Praxissemester.
+     */
+    public function requiringEndDate(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'requires_end_date' => true,
         ]);
     }
 }

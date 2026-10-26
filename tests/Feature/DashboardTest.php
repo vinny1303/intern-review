@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Department;
 use App\Models\Evaluation;
 use App\Models\Intern;
+use App\Models\InternshipDuration;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -70,12 +71,15 @@ class DashboardTest extends TestCase
     public function test_the_dashboard_shows_the_period_with_its_duration(): void
     {
         $mentor = User::factory()->for(Department::factory())->create();
-        Intern::factory()->for($mentor, 'mentor')->create(['start_date' => '2026-09-14', 'end_date' => '2026-09-25']);
+        Intern::factory()
+            ->for($mentor, 'mentor')
+            ->for(InternshipDuration::factory()->state(['weeks' => 2]))
+            ->create(['start_date' => '2026-09-14']);
 
         $this->actingAs($mentor)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('14.09.2026 – 25.09.2026')
+            ->assertSee('14.09.2026 – 27.09.2026')
             ->assertSee('(2 Wochen)');
     }
 

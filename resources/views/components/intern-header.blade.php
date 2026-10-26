@@ -13,7 +13,7 @@
             <dd>{{ $intern->internshipType->name }}</dd>
 
             <dt>Zeitraum</dt>
-            <dd>{{ $intern->start_date->format('d.m.Y') }} – {{ $intern->end_date->format('d.m.Y') }} ({{ $intern->duration_label }})</dd>
+            <dd>{{ $intern->start_date->format('d.m.Y') }} – {{ $intern->end_date->format('d.m.Y') }} ({{ $intern->internshipDuration->label }})</dd>
 
             <dt>Betreuer</dt>
             <dd>{{ $intern->mentor->name }}</dd>

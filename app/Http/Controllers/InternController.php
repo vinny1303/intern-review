@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreInternRequest;
 use App\Models\Intern;
+use App\Models\InternshipDuration;
 use App\Models\InternshipType;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,17 +27,21 @@ class InternController extends Controller
         return view('interns.create', [
             'mentors' => $head->ledDepartment->members()->whereKeyNot($head->id)->orderBy('name')->get(),
             'internshipTypes' => InternshipType::orderBy('name')->get(),
+            'internshipDurations' => InternshipDuration::orderBy('weeks')->get(),
         ]);
     }
 
     /**
      * Speichert den neuen Praktikanten.
      *
-     * Berechtigung und Eingaben hat StoreInternRequest schon geprüft.
+     * Berechtigung und Eingaben hat StoreInternRequest schon geprüft. Ohne eingetragenes
+     * "bis" (alle Zielgruppen außer dem Praxissemester) wird es aus von + Dauer berechnet.
      */
     public function store(StoreInternRequest $request): RedirectResponse
     {
-        Intern::create($request->validated());
+        $intern = new Intern($request->validated());
+        $intern->end_date ??= $intern->internshipDuration->lastDayFrom($intern->start_date);
+        $intern->save();
 
         return redirect()->route('dashboard')->with('status', 'Praktikant angelegt.');
     }

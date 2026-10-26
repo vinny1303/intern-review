@@ -16,7 +16,9 @@ return new class extends Migration
             $table->string('first_name');
             $table->string('last_name');
             $table->date('start_date');
+            // immer gespeichert: eingetragen (Praxissemester) oder aus von + Dauer berechnet
             $table->date('end_date');
+            $table->foreignId('internship_duration_id')->constrained()->restrictOnDelete();
             $table->text('tasks')->nullable();
             $table->string('tool')->nullable();
             $table->foreignId('internship_type_id')->constrained()->restrictOnDelete();

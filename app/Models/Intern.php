@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'last_name',
     'start_date',
     'end_date',
+    'internship_duration_id',
     'tasks',
     'tool',
     'internship_type_id',
@@ -48,32 +49,6 @@ class Intern extends Model
     protected function fullName(): Attribute
     {
         return Attribute::get(fn (): string => "{$this->first_name} {$this->last_name}");
-    }
-
-    /**
-     * Dauer des Praktikums in angefangenen Wochen, berechnet aus von und bis: $intern->duration_in_weeks
-     *
-     * Beide Tage zählen mit. Montag bis Freitag ergibt 1 Woche, 14.09. bis 25.09. ergibt 2 Wochen.
-     *
-     * @return Attribute<int, never>
-     */
-    protected function durationInWeeks(): Attribute
-    {
-        return Attribute::get(
-            fn (): int => (int) ceil(($this->start_date->diffInDays($this->end_date) + 1) / 7),
-        );
-    }
-
-    /**
-     * Die Dauer als Text für die Anzeige, z. B. "1 Woche" oder "2 Wochen": $intern->duration_label
-     *
-     * @return Attribute<string, never>
-     */
-    protected function durationLabel(): Attribute
-    {
-        return Attribute::get(
-            fn (): string => $this->duration_in_weeks.' '.($this->duration_in_weeks === 1 ? 'Woche' : 'Wochen'),
-        );
     }
 
     /**
@@ -118,6 +93,16 @@ class Intern extends Model
     public function internshipType(): BelongsTo
     {
         return $this->belongsTo(InternshipType::class);
+    }
+
+    /**
+     * Die gewählte Dauer, z. B. 2 Wochen. Daraus ergibt sich "bis", außer beim Praxissemester.
+     *
+     * @return BelongsTo<InternshipDuration, $this>
+     */
+    public function internshipDuration(): BelongsTo
+    {
+        return $this->belongsTo(InternshipDuration::class);
     }
 
     /**

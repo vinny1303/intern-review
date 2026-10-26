@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Intern;
+use App\Models\InternshipDuration;
 use App\Models\InternshipType;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -26,7 +27,10 @@ class InternFactory extends Factory
             'first_name' => fake()->firstName(),
             'last_name' => fake()->lastName(),
             'start_date' => $startDate,
-            'end_date' => $startDate->copy()->addWeeks(2),
+            'internship_duration_id' => InternshipDuration::factory(),
+            // passend zur Dauer: von + Dauer − 1 Tag
+            'end_date' => fn (array $attributes) => InternshipDuration::findOrFail($attributes['internship_duration_id'])
+                ->lastDayFrom(Carbon::parse($attributes['start_date'])),
             'tasks' => fake()->sentence(),
             'tool' => fake()->word(),
             'internship_type_id' => InternshipType::factory(),

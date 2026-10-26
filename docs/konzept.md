@@ -45,13 +45,13 @@ Das Blatt *Bewertungen* besteht aus den Blöcken: Kopfdaten, Belegkarte, Eichtei
 | Nr | Anforderung |
 |---|---|
 | F1 | **Anmeldung** mit E-Mail und Passwort, ohne Registrierung und ohne E-Mail-Bestätigung |
-| F2 | **Praktikanten anlegen (Abteilungsleiter) und bearbeiten**: Name, Zeitraum, Zielgruppe, Aufgabe(n), Werkzeug, Betreuer. Die Dauer wird aus dem Zeitraum berechnet. |
+| F2 | **Praktikanten anlegen (Abteilungsleiter) und bearbeiten**: Name, Zielgruppe, von, Dauer, Aufgabe(n), Werkzeug, Betreuer. „bis“ wird berechnet, nur beim Praxissemester eingetragen (siehe Kapitel 5, Zeitraum). |
 | F3 | **Bewertung erfassen**: Belegkarte, Eichteil, Einzelnoten (1–4 oder n.b.), Empfehlung, Begründung, Endabnahme. Die Bewertung kann schrittweise gefüllt werden, passend zum Ablauf über das Praktikum. |
 | F4 | **Automatische Berechnung** aller abgeleiteten Werte (siehe Kapitel 5). Berechnete Werte können nicht von Hand überschrieben werden. |
 | F5 | **Abweichung kennzeichnen**, wenn die Empfehlung vom Vorschlag abweicht |
 | F6 | **Übersicht** als Ersatz für das Blatt *Matrix*: Nr, Name, von, bis, Zielgruppe, Dauer, Aufgabe(n), Schnitt fachlich, sachlich und persönlich, Schwelle, Empfehlung, Belastbar?, Betreuer |
 | F7 | **Sichtbarkeit nach Zuständigkeit** (siehe Kapitel 4) |
-| F8 | **Kriterien und Zielgruppen sind Daten, kein Code.** Sie lassen sich ändern, ohne die Anwendung anzupassen. Im Prototyp werden sie per Seeder angelegt. |
+| F8 | **Kriterien, Zielgruppen und Dauern sind Daten, kein Code.** Sie lassen sich ändern, ohne die Anwendung anzupassen. Im Prototyp werden sie per Seeder angelegt. |
 
 ## 3. Nicht-Ziele
 
@@ -63,7 +63,7 @@ Diese Punkte gehören bewusst nicht zum Prototyp:
 - **Import der bestehenden Excel-Daten**, weil bisher kaum Daten vorhanden sind
 - **PDF-Export, Benachrichtigungen, Zeugniserstellung, Zeiterfassung**
 - **Produktivbetrieb und Hosting.** Der Prototyp läuft lokal.
-- **Alle fünf Zielgruppen.** Der Prototyp startet mit *Azubi-Anwärter* und *Festanstellung / Dual-Studium*, die beide Schwellenregeln abdecken. *Praxissemester*, *Schülerpraktikum* und *Orientierung* kommen später als weitere Einträge hinzu. Ihre Regeln stehen bereits in Kapitel 5.
+- **Alle fünf Zielgruppen.** Der Prototyp startet mit *Azubi-Anwärter* und *Festanstellung / Dual-Studium*, die beide Schwellenregeln abdecken, und dem *Praxissemester*. Dessen Besonderheiten (Prüfblick aus PS2, Wochenkarte) folgen später. *Schülerpraktikum* und *Orientierung* kommen später als weitere Einträge hinzu. Ihre Regeln stehen bereits in Kapitel 5.
 
 ### Mögliche Erweiterungen
 
@@ -110,6 +110,12 @@ Beim Anlegen wählt der Abteilungsleiter den Betreuer aus den Mitgliedern seiner
 ## 5. Geschäftsregeln
 
 Die Regeln sind aus den Formeln und Kommentaren des Blatts *Bewertungen* abgeleitet.
+
+### Zeitraum
+
+- Die **Dauer** wird aus einer festen Liste gewählt: 1, 2, 3 oder 9 Wochen (Blatt *Listen*). 9 Wochen ist der Grundtakt des Praxissemesters.
+- **bis** = von + Dauer − 1 Tag. Beispiel: Montag, 14.09. + 2 Wochen ergibt Sonntag, 27.09.
+- Beim **Praxissemester** wird „bis“ eingetragen. Es darf nicht vor von + Dauer − 1 Tag liegen.
 
 ### Noten
 
@@ -185,8 +191,9 @@ Das vollständige Diagramm (Krähenfuß-Notation) liegt in [`datenmodell.drawio`
 |---|---|---|
 | **BENUTZER** | Name, E-Mail | gehört zu genau 1 Abteilung, betreut 0..n Praktikanten, leitet 0..1 Abteilung |
 | **ABTEILUNG** | Name, Leiter (eindeutig) | hat 1..n Mitglieder |
-| **ZIELGRUPPE** | Name, Schwelle gilt?, n.b.-Grenze je Bereich | ordnet 0..n Praktikanten ein |
-| **PRAKTIKANT** | Kopfdaten | hat 1 Betreuer und 1 Zielgruppe, erhält 0..1 Bewertung |
+| **ZIELGRUPPE** | Name, Schwelle gilt?, n.b.-Grenze je Bereich, bis eingetragen? | ordnet 0..n Praktikanten ein |
+| **DAUER** | Wochen (eindeutig) | legt die Dauer von 0..n Praktikanten fest |
+| **PRAKTIKANT** | Kopfdaten | hat 1 Betreuer, 1 Zielgruppe und 1 Dauer, erhält 0..1 Bewertung |
 | **BEWERTUNG** | Belegkarte, Eichteil, Entscheidung, abgeleitete Werte | gehört zu genau 1 Praktikanten, enthält 0..n Einzelnoten |
 | **KRITERIUM** | Bereich, Bezeichnung, Reihenfolge, berechnet?, aktiv | wird in 0..n Einzelnoten bewertet |
 | **EINZELNOTE** | Note 1–4 oder n.b. | je Bewertung und Kriterium höchstens einmal |
@@ -201,8 +208,9 @@ Der Code ist durchgehend englisch benannt (Laravel-Konvention): Tabellen, Spalte
 |---|---|---|
 | BENUTZER | `users` | `department_id` |
 | ABTEILUNG | `departments` | `head_id` (Leiter) |
-| ZIELGRUPPE | `internship_types` | `threshold_applies`, `max_not_observed_per_area` |
-| PRAKTIKANT | `interns` | `first_name`, `last_name`, `start_date` (von), `end_date` (bis), `tasks`, `tool`, `mentor_id` (Betreuer) |
+| ZIELGRUPPE | `internship_types` | `threshold_applies`, `max_not_observed_per_area`, `requires_end_date` (bis eingetragen) |
+| DAUER | `internship_durations` | `weeks` |
+| PRAKTIKANT | `interns` | `first_name`, `last_name`, `start_date` (von), `end_date` (bis), `internship_duration_id` (Dauer), `tasks`, `tool`, `mentor_id` (Betreuer) |
 | BEWERTUNG | `evaluations` | Belegkarte: `observation_days`, `asked_unprompted_count` (NF), `self_tested_count` (TE), `needed_push_count` (AN), `talked_to_colleagues_count` (KO), `found_own_errors_count` (SF), `extra_initiative_count` (EI) · Eichteil: `found_error_obvious`, `found_error_edge_case`, `found_error_illogical` · Entscheidung: `recommendation`, `justification`, `final_review_date` |
 | KRITERIUM | `criteria` | `area`, `name`, `sort_order`, `is_calculated`, `active` |
 | EINZELNOTE | `scores` | `grade`, `not_observed` |

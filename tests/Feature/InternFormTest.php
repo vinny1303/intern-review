@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Department;
+use App\Models\InternshipDuration;
 use App\Models\InternshipType;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -21,7 +22,7 @@ class InternFormTest extends TestCase
     {
         $response = $this->actingAs(Department::factory()->create()->head)->get(route('interns.create'));
 
-        foreach (['first_name', 'last_name', 'start_date', 'end_date', 'internship_type_id', 'mentor_id', 'tasks', 'tool'] as $field) {
+        foreach (['first_name', 'last_name', 'internship_type_id', 'start_date', 'internship_duration_id', 'end_date', 'mentor_id', 'tasks', 'tool'] as $field) {
             $response->assertSee('name="'.$field.'"', false);
         }
 
@@ -51,6 +52,28 @@ class InternFormTest extends TestCase
             ->assertSee('Azubi-Anwärter');
     }
 
+    public function test_the_form_lists_the_durations_in_order(): void
+    {
+        foreach ([9, 1, 2] as $weeks) {
+            InternshipDuration::factory()->create(['weeks' => $weeks]);
+        }
+
+        $this->actingAs(Department::factory()->create()->head)
+            ->get(route('interns.create'))
+            ->assertSeeInOrder(['1 Woche', '2 Wochen', '9 Wochen']);
+    }
+
+    public function test_the_form_marks_internship_types_with_own_end_date(): void
+    {
+        $internshipSemester = InternshipType::factory()->requiringEndDate()->create();
+        $azubi = InternshipType::factory()->create();
+
+        $this->actingAs(Department::factory()->create()->head)
+            ->get(route('interns.create'))
+            ->assertSee('value="'.$internshipSemester->id.'" data-requires-end-date="1"', false)
+            ->assertSee('value="'.$azubi->id.'" data-requires-end-date="0"', false);
+    }
+
     public function test_the_dashboard_links_to_the_form_for_department_heads_only(): void
     {
         $department = Department::factory()->create();
@@ -69,9 +92,9 @@ class InternFormTest extends TestCase
             ->post(route('interns.store'), [
                 'first_name' => 'Anna',
                 'last_name' => 'Beispiel',
-                'start_date' => '2026-11-02',
-                'end_date' => '2026-11-13',
                 'internship_type_id' => InternshipType::factory()->create()->id,
+                'start_date' => '2026-11-02',
+                'internship_duration_id' => InternshipDuration::factory()->create()->id,
                 'mentor_id' => User::factory()->for($department)->create()->id,
             ])
             ->assertOk()

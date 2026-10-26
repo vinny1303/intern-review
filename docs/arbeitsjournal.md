@@ -14,7 +14,7 @@ Vorgabe aus der Praxisaufgabe (Stand 20.10.2026): Ein Schritt nach dem anderen, 
 |---|---|---|---|
 | 1 | Projekt aufsetzen, Datenbank einrichten | Startseite ist im Browser | ✔ |
 | 2 | Anmeldung, zwei Rollen | Du kannst dich an- und abmelden | ✔ |
-| 3 | Stammdaten Zielgruppen und Dauern | Beide erscheinen als Auswahl | teilweise: Zielgruppen ja (2 von 5). Die Dauer wird aus von/bis berechnet und ist keine Auswahl (O14). |
+| 3 | Stammdaten Zielgruppen und Dauern | Beide erscheinen als Auswahl | ✔ Zielgruppen (3 von 5) und Dauern (1, 2, 3, 9 Wochen). Im Browser noch nachsehen. |
 | 4 | Praktikant anlegen, Liste, Detailansicht | Ein Praktikant lässt sich anlegen und wiederfinden | ✔ Das Bearbeiten der Kopfdaten fehlt noch (F2). |
 | 5 | Noten erfassen | Sechzehn Kriterien lassen sich setzen, n.b. eingeschlossen | fast: 15 lassen sich setzen. Der Prüfblick wird berechnet (Schritt 8). |
 | 6 | Die drei Schnitte | n.b. verändert den Schnitt nicht | offen |
@@ -31,7 +31,6 @@ Vorgabe aus der Praxisaufgabe (Stand 20.10.2026): Ein Schritt nach dem anderen, 
 
 ### Unklar in der Roadmap
 
-- **Schritt 3, Dauern:** Die Excel hat eine feste Liste (1, 2, 3 und 9 Wochen, „9 Wochen ist der Grundtakt des Praxissemesters“). Wir berechnen die Dauer aus von/bis, damit sich die Angaben nicht widersprechen. Siehe O14.
 - **Schritt 7, Tageskarte:** Kommt in der Excel nicht vor. Vermutung: eine Strichliste pro Tag, deren Summen die Belegkarte ergeben. Das wäre eine neue Tabelle.
 - **Schritt 9, „10“:** vermutlich `10_Bewertungsmatrix_Dokumentation.md`, auf die die Anleitung der Excel verweist. Liegt uns nicht vor.
 - **Schritt 13, Härtefälle „oben“:** Die Liste steht weiter vorn in der Praxisaufgabe und liegt uns noch nicht vor.
@@ -99,3 +98,7 @@ Vorgabe aus der Praxisaufgabe (Stand 20.10.2026): Ein Schritt nach dem anderen, 
 - Die Roadmap aus der Praxisaufgabe übernommen und mit dem Stand abgeglichen (siehe oben).
 - Offene Punkte für das Gespräch mit dem Betreuer ausgearbeitet, insbesondere O1.
 - Dieses Journal angelegt.
+- **Dauern als Stammdaten (Roadmap-Schritt 3):** Die Dauer wird gewählt (1, 2, 3 oder 9 Wochen), „bis“ wird daraus berechnet: von + Dauer − 1 Tag.
+- **Praxissemester als dritte Zielgruppe:** Hier wird „bis“ eingetragen und darf nicht vor von + Dauer − 1 Tag liegen. Das Formular blendet das Feld nur dafür ein (ein paar Zeilen JavaScript). Erkannt wird das an `requires_end_date`, nicht am Namen.
+- Die Beispielzeile aus der Excel endet jetzt am 27.09. statt am 25.09., weil die neue Regel gilt.
+- **Stand:** 109 Tests grün.

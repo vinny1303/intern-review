@@ -16,23 +16,11 @@
             <p class="error">{{ $message }}</p>
         @enderror
 
-        <label for="start_date">von</label>
-        <input id="start_date" type="date" name="start_date" value="{{ old('start_date') }}" required>
-        @error('start_date')
-            <p class="error">{{ $message }}</p>
-        @enderror
-
-        <label for="end_date">bis</label>
-        <input id="end_date" type="date" name="end_date" value="{{ old('end_date') }}" required>
-        @error('end_date')
-            <p class="error">{{ $message }}</p>
-        @enderror
-
         <label for="internship_type_id">Praktikumsart</label>
         <select id="internship_type_id" name="internship_type_id" required>
             <option value="">Bitte wählen</option>
             @foreach ($internshipTypes as $internshipType)
-                <option value="{{ $internshipType->id }}" @selected(old('internship_type_id') == $internshipType->id)>
+                <option value="{{ $internshipType->id }}" data-requires-end-date="{{ $internshipType->requires_end_date ? '1' : '0' }}" @selected(old('internship_type_id') == $internshipType->id)>
                     {{ $internshipType->name }}
                 </option>
             @endforeach
@@ -40,6 +28,34 @@
         @error('internship_type_id')
             <p class="error">{{ $message }}</p>
         @enderror
+
+        <label for="start_date">von</label>
+        <input id="start_date" type="date" name="start_date" value="{{ old('start_date') }}" required>
+        @error('start_date')
+            <p class="error">{{ $message }}</p>
+        @enderror
+
+        <label for="internship_duration_id">Dauer</label>
+        <select id="internship_duration_id" name="internship_duration_id" required>
+            <option value="">Bitte wählen</option>
+            @foreach ($internshipDurations as $internshipDuration)
+                <option value="{{ $internshipDuration->id }}" @selected(old('internship_duration_id') == $internshipDuration->id)>
+                    {{ $internshipDuration->label }}
+                </option>
+            @endforeach
+        </select>
+        @error('internship_duration_id')
+            <p class="error">{{ $message }}</p>
+        @enderror
+
+        <div id="end_date_field">
+            <label for="end_date">bis</label>
+            <input id="end_date" type="date" name="end_date" value="{{ old('end_date') }}">
+            <p class="muted">Nur beim Praxissemester. Frühestens am letzten Tag der Dauer. Sonst wird „bis“ aus von + Dauer berechnet.</p>
+            @error('end_date')
+                <p class="error">{{ $message }}</p>
+            @enderror
+        </div>
 
         <label for="mentor_id">Betreuer</label>
         @if ($mentors->isEmpty())
@@ -73,4 +89,23 @@
     </form>
 
     <p><a href="{{ route('dashboard') }}">Zurück zur Übersicht</a></p>
+
+    <script>
+        // Zeigt "bis" nur bei Zielgruppen, bei denen es eingetragen wird (Praxissemester).
+        // Ein ausgeblendetes Feld wird deaktiviert und deshalb nicht mitgeschickt.
+        const internshipType = document.getElementById('internship_type_id');
+        const endDateField = document.getElementById('end_date_field');
+        const endDate = document.getElementById('end_date');
+
+        function toggleEndDate() {
+            const requiresEndDate = internshipType.selectedOptions[0]?.dataset.requiresEndDate === '1';
+
+            endDateField.hidden = ! requiresEndDate;
+            endDate.disabled = ! requiresEndDate;
+            endDate.required = requiresEndDate;
+        }
+
+        internshipType.addEventListener('change', toggleEndDate);
+        toggleEndDate();
+    </script>
 </x-layout>

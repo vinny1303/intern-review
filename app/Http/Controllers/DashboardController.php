@@ -17,7 +17,7 @@ class DashboardController extends Controller
 
         return view('dashboard', [
             'interns' => Intern::visibleTo($user)
-                ->with(['mentor', 'internshipType', 'evaluation'])
+                ->with(['mentor', 'internshipType', 'internshipDuration', 'evaluation'])
                 ->orderByDesc('start_date')
                 ->get(),
             'showMentorColumn' => $user->isDepartmentHead(),
