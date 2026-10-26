@@ -23,7 +23,7 @@
             <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
         @enderror
 
-        <label for="justification">Begründung (zwei Sätze)</label>
+        <label for="justification">Begründung</label>
         <textarea id="justification" name="justification" rows="3">{{ old('justification', $evaluation?->justification) }}</textarea>
         @error('justification')
             <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
