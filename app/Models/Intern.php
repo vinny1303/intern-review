@@ -109,11 +109,11 @@ class Intern extends Model
     /**
      * Die Auswertung des Bogens, berechnet aus den gespeicherten Noten.
      *
-     * Vorher evaluation.scores.criterion laden, sonst wird je Note einzeln nachgeladen.
+     * Vorher internshipType und evaluation.scores.criterion laden, sonst wird je Note einzeln nachgeladen.
      */
     public function evaluationResult(): EvaluationResult
     {
-        return new EvaluationResult($this->evaluation);
+        return new EvaluationResult($this->evaluation, $this->internshipType);
     }
 
     /**

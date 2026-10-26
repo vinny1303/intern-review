@@ -21,7 +21,11 @@
             <h2>{{ $area->label() }}</h2>
 
             @if ($area === App\Enums\CriterionArea::Technical)
-                <p class="text-gray-500">Der Prüfblick wird aus dem Eichteil berechnet und hier nicht vergeben.</p>
+                @if ($calibrationCriterion)
+                    <p class="text-gray-500">Der Prüfblick rechnet sich aus dem Eichteil (Treffer + 1). „offen“ heißt hier: berechnet. Wähle eine Note, um ihn zu überschreiben.</p>
+                @else
+                    <p class="text-gray-500">Für diese Zielgruppe gibt es keinen Eichteil, der Prüfblick bleibt leer.</p>
+                @endif
             @endif
 
             <table class="table-fixed">
@@ -37,6 +41,20 @@
                     </tr>
                 </thead>
                 <tbody>
+                    @if ($area === App\Enums\CriterionArea::Technical && $calibrationCriterion)
+                        @php($override = $scoresByCriterion->get($calibrationCriterion->id))
+                        <tr>
+                            <td>
+                                {{ $calibrationCriterion->name }}
+                                <span class="text-sm text-gray-500">(berechnet: {{ $calculatedCalibrationGrade ?? '–' }})</span>
+                            </td>
+                            <td><input type="radio" name="scores[{{ $calibrationCriterion->id }}]" value="" aria-label="{{ $calibrationCriterion->name }}: berechnet" @checked($override === null)></td>
+                            @foreach ([1, 2, 3, 4] as $grade)
+                                <td><input type="radio" name="scores[{{ $calibrationCriterion->id }}]" value="{{ $grade }}" aria-label="{{ $calibrationCriterion->name }}: {{ $grade }}" @checked($override?->grade === $grade)></td>
+                            @endforeach
+                            <td><input type="radio" name="scores[{{ $calibrationCriterion->id }}]" value="nb" aria-label="{{ $calibrationCriterion->name }}: n.b." @checked($override?->not_observed === true)></td>
+                        </tr>
+                    @endif
                     @foreach ($criteriaByArea->get($area->value, []) as $criterion)
                         @php($score = $scoresByCriterion->get($criterion->id))
                         <tr>

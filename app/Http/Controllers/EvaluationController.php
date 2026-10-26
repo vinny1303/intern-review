@@ -11,6 +11,7 @@ use App\Http\Requests\UpdateScoresRequest;
 use App\Models\Criterion;
 use App\Models\Evaluation;
 use App\Models\Intern;
+use App\Services\EvaluationResult;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -35,12 +36,17 @@ class EvaluationController extends Controller
         $intern->load(['mentor', 'internshipType', 'internshipDuration', 'evaluation.scores.criterion']);
 
         $evaluation = $intern->evaluation;
+        $result = $intern->evaluationResult();
 
         return view('evaluations.show', [
             'intern' => $intern,
-            'result' => $intern->evaluationResult(),
+            'result' => $result,
             'sections' => [
-                ['title' => 'Eichteil', 'status' => $this->calibrationStatus($evaluation), 'route' => 'interns.evaluation.calibration'],
+                [
+                    'title' => 'Eichteil',
+                    'status' => $this->calibrationStatus($intern, $result),
+                    'route' => $intern->internshipType->has_calibration ? 'interns.evaluation.calibration' : null,
+                ],
                 ['title' => 'Belegkarte', 'status' => $this->observationsStatus($evaluation), 'route' => 'interns.evaluation.observations'],
                 ['title' => 'Einzelnoten', 'status' => $this->scoresStatus($evaluation), 'route' => 'interns.evaluation.scores'],
                 ['title' => 'Entscheidung', 'status' => $this->decisionStatus($evaluation), 'route' => 'interns.evaluation.decision'],
@@ -53,6 +59,9 @@ class EvaluationController extends Controller
      */
     public function editCalibration(Intern $intern): View
     {
+        Gate::authorize('evaluate', $intern);
+        $this->ensureCalibrationApplies($intern);
+
         return $this->sectionView('evaluations.calibration', $intern);
     }
 
@@ -61,6 +70,8 @@ class EvaluationController extends Controller
      */
     public function updateCalibration(UpdateCalibrationRequest $request, Intern $intern): RedirectResponse
     {
+        $this->ensureCalibrationApplies($intern);
+
         $this->evaluationFor($intern)->update($request->validated());
 
         return $this->backToOverview($intern, 'Eichteil gespeichert.');
@@ -93,6 +104,8 @@ class EvaluationController extends Controller
             'criteriaByArea' => $this->gradableCriteria()->groupBy(fn (Criterion $criterion) => $criterion->area->value),
             'areas' => CriterionArea::cases(),
             'scoresByCriterion' => $intern->evaluation?->scores->keyBy('criterion_id') ?? collect(),
+            'calibrationCriterion' => $intern->internshipType->has_calibration ? Criterion::calculated()->first() : null,
+            'calculatedCalibrationGrade' => $intern->evaluationResult()->calibrationGrade(),
         ]);
     }
 
@@ -164,6 +177,15 @@ class EvaluationController extends Controller
     }
 
     /**
+     * Den Eichteil gibt es nur bei Zielgruppen mit Eichteil (Festanstellung, Praxissemester).
+     * Für alle anderen gibt es die Seite nicht.
+     */
+    private function ensureCalibrationApplies(Intern $intern): void
+    {
+        abort_unless($intern->internshipType->has_calibration, 404);
+    }
+
+    /**
      * Die Bewertung des Praktikanten. Gibt es noch keine, wird sie angelegt.
      */
     private function evaluationFor(Intern $intern): Evaluation
@@ -180,10 +202,15 @@ class EvaluationController extends Controller
     }
 
     /**
-     * Stand des Eichteils, z. B. "2 von 3 Fehlern gefunden".
+     * Stand des Eichteils mit Prüfblick, z. B. "2 von 3 Fehlern gefunden · Prüfblick 3".
      */
-    private function calibrationStatus(?Evaluation $evaluation): string
+    private function calibrationStatus(Intern $intern, EvaluationResult $result): string
     {
+        if (! $intern->internshipType->has_calibration) {
+            return 'entfällt für diese Zielgruppe';
+        }
+
+        $evaluation = $intern->evaluation;
         $answers = collect([
             $evaluation?->found_error_obvious,
             $evaluation?->found_error_edge_case,
@@ -191,12 +218,24 @@ class EvaluationController extends Controller
         ])->reject(fn (?bool $answer) => $answer === null);
 
         if ($answers->isEmpty()) {
-            return 'noch nicht ausgefüllt';
+            $status = 'noch nicht ausgefüllt';
+        } else {
+            $status = $answers->filter()->count().' von 3 Fehlern gefunden';
+
+            if ($answers->count() < 3) {
+                $status .= ' ('.$answers->count().' von 3 beantwortet)';
+            }
         }
 
-        $status = $answers->filter()->count().' von 3 Fehlern gefunden';
+        if ($result->calibrationGradeIsOverridden()) {
+            return $status.' · Prüfblick von Hand überschrieben';
+        }
 
-        return $answers->count() < 3 ? $status.' ('.$answers->count().' von 3 beantwortet)' : $status;
+        if ($result->calibrationGrade() !== null) {
+            return $status.' · Prüfblick '.$result->calibrationGrade();
+        }
+
+        return $status;
     }
 
     /**

@@ -4,6 +4,7 @@ use App\Enums\CriterionArea;
 use App\Models\Criterion;
 use App\Models\Evaluation;
 use App\Models\Intern;
+use App\Models\InternshipType;
 use App\Models\Score;
 use App\Services\EvaluationResult;
 
@@ -46,7 +47,7 @@ it('rechnet jeden Bereich nur mit seinen eigenen Noten', function () {
 });
 
 it('lässt alle Schnitte leer, solange es noch keine Bewertung gibt', function () {
-    $result = new EvaluationResult(null);
+    $result = new EvaluationResult(null, InternshipType::factory()->make());
 
     foreach (CriterionArea::cases() as $area) {
         expect($result->average($area))->toBeNull();
@@ -84,11 +85,78 @@ it('zählt Noten 4 nur im Fachlichen', function () {
 });
 
 it('zählt ohne Bewertung überall 0', function () {
-    $result = new EvaluationResult(null);
+    $result = new EvaluationResult(null, InternshipType::factory()->make());
 
     expect($result->notObservedCount())->toBe(0)
         ->and($result->gradeOneCount())->toBe(0)
         ->and($result->technicalGradeFourCount())->toBe(0);
+});
+
+it('lässt Treffer und Prüfblick leer, solange der Eichteil nicht ausgefüllt ist', function () {
+    // "Fertig, wenn" von Roadmap-Schritt 8: Ein leerer Eichteil ist keine Aussage, also nicht Note 1
+    $result = evaluationResultWithGrades([CriterionArea::Technical->value => [3, 3]]);
+
+    expect($result->calibrationHits())->toBeNull()
+        ->and($result->calibrationGrade())->toBeNull()
+        ->and($result->average(CriterionArea::Technical))->toBe(3.0);
+});
+
+it('rechnet den Prüfblick als Treffer + 1', function (array $answers, int $hits, int $grade) {
+    $result = evaluationResultWithGrades([], calibrationAnswers(...$answers));
+
+    expect($result->calibrationHits())->toBe($hits)
+        ->and($result->calibrationGrade())->toBe($grade);
+})->with([
+    'keiner gefunden' => [[false, false, false], 0, 1],
+    'zwei gefunden' => [[true, true, false], 2, 3],
+    'alle drei gefunden' => [[true, true, true], 3, 4],
+    'erst einer beantwortet' => [[true, null, null], 1, 2],
+]);
+
+it('hat ohne Eichteil in der Zielgruppe keinen Prüfblick, auch wenn Felder ausgefüllt sind', function () {
+    $result = evaluationResultWithGrades(
+        [CriterionArea::Technical->value => [3, 4]],
+        calibrationAnswers(true, true, true),
+        InternshipType::factory()->withoutCalibration()->create(),
+    );
+
+    expect($result->calibrationGrade())->toBeNull()
+        ->and($result->average(CriterionArea::Technical))->toBe(3.5);
+});
+
+it('zählt den berechneten Prüfblick im Schnitt fachlich und in den Zählern mit', function () {
+    $result = evaluationResultWithGrades(
+        [CriterionArea::Technical->value => [3, 4, 3, 3, 3, 3]],
+        calibrationAnswers(true, true, true),
+    );
+
+    // sechs Noten und der Prüfblick 4: 23 ÷ 7
+    expect($result->average(CriterionArea::Technical))->toBe(3.29)
+        ->and($result->technicalGradeFourCount())->toBe(2);
+});
+
+it('rechnet mit dem überschriebenen Prüfblick statt mit dem berechneten', function () {
+    $result = evaluationResultWithGrades(
+        [CriterionArea::Technical->value => [3, 3]],
+        calibrationAnswers(true, true, false),
+        calibrationOverride: 1,
+    );
+
+    expect($result->calibrationGrade())->toBe(3)
+        ->and($result->calibrationGradeIsOverridden())->toBeTrue()
+        ->and($result->average(CriterionArea::Technical))->toBe(2.33)
+        ->and($result->gradeOneCount())->toBe(1);
+});
+
+it('zählt einen auf n.b. überschriebenen Prüfblick bei n.b. gesamt, nicht im Schnitt', function () {
+    $result = evaluationResultWithGrades(
+        [CriterionArea::Technical->value => [3, 3]],
+        calibrationAnswers(true, true, false),
+        calibrationOverride: 'n.b.',
+    );
+
+    expect($result->average(CriterionArea::Technical))->toBe(3.0)
+        ->and($result->notObservedCount())->toBe(1);
 });
 
 it('rechnet die Beispielzeile aus der Excel nach', function () {
@@ -124,11 +192,32 @@ it('zeigt Schnitte und Zähler auf der Bogen-Übersicht', function () {
 /**
  * Die Auswertung einer Bewertung mit den angegebenen Noten je Bereich. "n.b." heißt nicht beobachtet.
  *
+ * Optional mit Eichteil, einer Zielgruppe (Standard: mit Eichteil) und einem von Hand gesetzten Prüfblick.
+ *
  * @param  array<string, list<int|string>>  $gradesByArea  Bereich (gespeicherter Wert) => Noten
+ * @param  array<string, bool|null>  $calibration  Felder des Eichteils, siehe calibrationAnswers()
  */
-function evaluationResultWithGrades(array $gradesByArea): EvaluationResult
-{
-    $evaluation = Evaluation::factory()->create();
+function evaluationResultWithGrades(
+    array $gradesByArea,
+    array $calibration = [],
+    ?InternshipType $internshipType = null,
+    int|string|null $calibrationOverride = null,
+): EvaluationResult {
+    $internshipType ??= InternshipType::factory()->create();
+    $evaluation = Evaluation::factory()->for(Intern::factory()->for($internshipType))->create($calibration);
+
+    if ($calibrationOverride !== null) {
+        $override = Score::factory()->for($evaluation)->for(Criterion::factory()->state([
+            'area' => CriterionArea::Technical,
+            'is_calculated' => true,
+        ]));
+
+        if ($calibrationOverride === 'n.b.') {
+            $override->notObserved()->create();
+        } else {
+            $override->create(['grade' => $calibrationOverride]);
+        }
+    }
 
     foreach ($gradesByArea as $area => $grades) {
         foreach ($grades as $grade) {
@@ -142,5 +231,5 @@ function evaluationResultWithGrades(array $gradesByArea): EvaluationResult
         }
     }
 
-    return new EvaluationResult($evaluation->load('scores.criterion'));
+    return new EvaluationResult($evaluation->load('scores.criterion'), $internshipType);
 }

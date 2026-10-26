@@ -20,6 +20,8 @@ return new class extends Migration
             $table->unsignedTinyInteger('max_not_observed_per_area')->default(2);
             // wahr für Praxissemester: "bis" wird eingetragen, sonst aus von + Dauer berechnet
             $table->boolean('requires_end_date')->default(false);
+            // wahr für Festanstellung und Praxissemester: es gibt einen Eichteil, daraus der Prüfblick
+            $table->boolean('has_calibration')->default(false);
             $table->timestamps();
         });
     }

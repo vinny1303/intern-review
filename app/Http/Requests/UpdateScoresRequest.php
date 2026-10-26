@@ -45,6 +45,7 @@ class UpdateScoresRequest extends FormRequest
 
     /**
      * Zusätzliche Prüfung: Nur Kriterien, die von Hand bewertet werden, dürfen eine Note bekommen.
+     * Dazu der Prüfblick, wenn die Zielgruppe einen Eichteil hat: Dann wird er damit überschrieben.
      *
      * @return array<int, callable(Validator): void>
      */
@@ -52,10 +53,15 @@ class UpdateScoresRequest extends FormRequest
     {
         return [
             function (Validator $validator): void {
-                $gradableIds = Criterion::gradable()->pluck('id')->all();
+                $allowedIds = Criterion::gradable()->pluck('id');
+
+                if ($this->route('intern')->internshipType->has_calibration) {
+                    $allowedIds = $allowedIds->merge(Criterion::calculated()->pluck('id'));
+                }
+
                 $submittedIds = array_keys((array) $this->input('scores', []));
 
-                if (array_diff($submittedIds, $gradableIds) !== []) {
+                if (array_diff($submittedIds, $allowedIds->all()) !== []) {
                     $validator->errors()->add('scores', 'Für dieses Kriterium kann keine Note vergeben werden.');
                 }
             },

@@ -44,6 +44,17 @@ class Criterion extends Model
     }
 
     /**
+     * Das berechnete Kriterium, also der Prüfblick. Er füllt sich aus dem Eichteil und lässt sich überschreiben.
+     *
+     * @param  Builder<Criterion>  $query
+     */
+    #[Scope]
+    protected function calculated(Builder $query): void
+    {
+        $query->where('active', true)->where('is_calculated', true);
+    }
+
+    /**
      * Die Einzelnoten, die zu diesem Kriterium vergeben wurden.
      *
      * @return HasMany<Score, $this>

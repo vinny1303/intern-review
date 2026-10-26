@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name', 'threshold_applies', 'max_not_observed_per_area', 'requires_end_date'])]
+#[Fillable(['name', 'threshold_applies', 'max_not_observed_per_area', 'requires_end_date', 'has_calibration'])]
 class InternshipType extends Model
 {
     /** @use HasFactory<InternshipTypeFactory> */
@@ -25,6 +25,7 @@ class InternshipType extends Model
             'threshold_applies' => 'boolean',
             'max_not_observed_per_area' => 'integer',
             'requires_end_date' => 'boolean',
+            'has_calibration' => 'boolean',
         ];
     }
 

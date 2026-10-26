@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\CriterionArea;
 use App\Models\Criterion;
 use App\Models\Evaluation;
+use App\Models\InternshipType;
 use App\Models\Score;
 use Illuminate\Support\Collection;
 
@@ -16,6 +17,7 @@ use Illuminate\Support\Collection;
  * Ändert sich eine Note, stimmt der Schnitt sofort.
  *
  * Erwartet die Noten samt Kriterium, also vorher evaluation.scores.criterion laden.
+ * Die Zielgruppe entscheidet mit, welche Regeln gelten (z. B. ob es einen Eichteil gibt).
  */
 class EvaluationResult
 {
@@ -28,8 +30,9 @@ class EvaluationResult
 
     /**
      * @param  Evaluation|null  $evaluation  null, solange für den Praktikanten noch nichts erfasst ist
+     * @param  InternshipType  $internshipType  die Zielgruppe des Praktikanten
      */
-    public function __construct(private ?Evaluation $evaluation) {}
+    public function __construct(private ?Evaluation $evaluation, private InternshipType $internshipType) {}
 
     /**
      * Schnitt eines Bereichs: Mittel der gesetzten Noten, auf 2 Stellen gerundet.
@@ -51,6 +54,63 @@ class EvaluationResult
         }
 
         return round($grades->avg(), 2);
+    }
+
+    /**
+     * Treffer im Eichteil: Anzahl der gefundenen Fehler, 0 bis 3.
+     *
+     * Leer, solange keines der drei Felder ausgefüllt ist. Ein nicht durchgeführter Eichteil ist
+     * keine Aussage, also nicht 0 Treffer. Ist erst ein Teil ausgefüllt, zählt das Ausgefüllte.
+     * Leer auch, wenn die Zielgruppe keinen Eichteil hat (z. B. Azubi-Anwärter).
+     *
+     * In der Excel: =IF(COUNTA($S4:$U4)=0,"",COUNTIF($S4:$U4,"ja"))
+     * - COUNTA(…)=0     → kein Feld ausgefüllt: null
+     * - COUNTIF(…,"ja") → Anzahl der Felder mit true
+     */
+    public function calibrationHits(): ?int
+    {
+        if (! $this->internshipType->has_calibration) {
+            return null;
+        }
+
+        $answers = collect([
+            $this->evaluation?->found_error_obvious,
+            $this->evaluation?->found_error_edge_case,
+            $this->evaluation?->found_error_illogical,
+        ])->reject(fn (?bool $answer): bool => $answer === null);
+
+        if ($answers->isEmpty()) {
+            return null;
+        }
+
+        return $answers->filter()->count();
+    }
+
+    /**
+     * Prüfblick aus dem Eichteil: Treffer + 1, also 0 Treffer = Note 1, 3 Treffer = Note 4.
+     *
+     * Das ist der berechnete Wert. Hat der Betreuer den Prüfblick überschrieben, zählt in Schnitt
+     * und Zählern seine Note (siehe scores()).
+     *
+     * In der Excel: =IF($V4="","",$V4+1)
+     */
+    public function calibrationGrade(): ?int
+    {
+        $hits = $this->calibrationHits();
+
+        if ($hits === null) {
+            return null;
+        }
+
+        return $hits + 1;
+    }
+
+    /**
+     * Hat der Betreuer den Prüfblick von Hand gesetzt? Dann gibt es für ihn eine gespeicherte Einzelnote.
+     */
+    public function calibrationGradeIsOverridden(): bool
+    {
+        return $this->storedScores()->contains(fn (Score $score): bool => $score->criterion->is_calculated);
     }
 
     /**
@@ -110,12 +170,45 @@ class EvaluationResult
     }
 
     /**
-     * Alle Einzelnoten der Bewertung. Ohne Bewertung eine leere Liste, dann sind alle Zähler 0.
+     * Alle Noten, mit denen gerechnet wird: die gespeicherten Einzelnoten und dazu der berechnete
+     * Prüfblick, solange er nicht von Hand überschrieben ist. So zählen Schnitt fachlich und die
+     * Zähler den Prüfblick mit, wie in der Excel, ohne dass sie ihn kennen müssen.
      *
      * @return Collection<int, Score>
      */
     private function scores(): Collection
     {
+        $calibrationGrade = $this->calibrationGrade();
+
+        if ($calibrationGrade === null || $this->calibrationGradeIsOverridden()) {
+            return $this->storedScores();
+        }
+
+        return $this->storedScores()->concat([$this->calculatedCalibrationScore($calibrationGrade)]);
+    }
+
+    /**
+     * Die gespeicherten Einzelnoten der Bewertung. Ohne Bewertung eine leere Liste, dann sind alle Zähler 0.
+     *
+     * @return Collection<int, Score>
+     */
+    private function storedScores(): Collection
+    {
         return $this->evaluation?->scores ?? new Collection;
+    }
+
+    /**
+     * Der berechnete Prüfblick als Einzelnote, nur für die Rechnung, nicht gespeichert.
+     * Sein Kriterium braucht nur den Bereich fachlich, damit die Filter ihn richtig einordnen.
+     */
+    private function calculatedCalibrationScore(int $grade): Score
+    {
+        $score = new Score(['grade' => $grade, 'not_observed' => false]);
+
+        return $score->setRelation('criterion', new Criterion([
+            'area' => CriterionArea::Technical,
+            'name' => 'Prüfblick',
+            'is_calculated' => true,
+        ]));
     }
 }

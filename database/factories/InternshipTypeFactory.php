@@ -22,6 +22,8 @@ class InternshipTypeFactory extends Factory
             'threshold_applies' => true,
             'max_not_observed_per_area' => 2,
             'requires_end_date' => false,
+            // wie Festanstellung: mit Eichteil
+            'has_calibration' => true,
         ];
     }
 
@@ -32,6 +34,16 @@ class InternshipTypeFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'threshold_applies' => false,
+        ]);
+    }
+
+    /**
+     * Zielgruppe ohne Eichteil, z. B. Azubi-Anwärter. Der Prüfblick bleibt dann leer.
+     */
+    public function withoutCalibration(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'has_calibration' => false,
         ]);
     }
 
