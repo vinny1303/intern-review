@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\CriterionArea;
+use App\Models\Criterion;
 use App\Models\Evaluation;
 use App\Models\Score;
 use Illuminate\Support\Collection;
@@ -52,24 +53,54 @@ class EvaluationResult
         return round($grades->avg(), 2);
     }
 
+    /**
+     * n.b. gesamt: Anzahl der nicht beobachteten Kriterien über alle Bereiche.
+     *
+     * In der Excel: =COUNTIF($W4:$AL4,"n.b.")
+     */
     public function notObservedCount(): int
     {
-        return $this->scores()->filter(fn (Score $score): bool =>
-        $score->not_observed)->count();    
+        return $this->scores()->filter(fn (Score $score): bool => $score->not_observed)->count();
     }
 
+    /**
+     * Anzahl Noten 1 über alle Bereiche. Bei Festanstellung schließt schon eine einzige 1 die Schwelle aus.
+     *
+     * In der Excel: =COUNTIF($W4:$AL4,1)
+     */
     public function gradeOneCount(): int
     {
-        return $this->countGarde(1);
+        return $this->countGrade(1);
     }
 
-    private function countGrade($grade): int
+    /**
+     * Anzahl Noten 4, nur im Fachlichen. Bei Festanstellung ist mindestens eine verlangt.
+     *
+     * In der Excel: =COUNTIF($W4:$AC4,4)
+     */
+    public function technicalGradeFourCount(): int
     {
-        return $this->scores()->filter(fn (Score $score): bool =>
-        $score->grade() === $grade);
+        return $this->countGrade(4, CriterionArea::Technical);
     }
 
-    public function countBest()
+    /**
+     * Wie oft eine Note vorkommt: ohne Bereich über alle, sonst nur in diesem Bereich.
+     */
+    private function countGrade(int $grade, ?CriterionArea $area = null): int
+    {
+        return $this->scores()
+            ->filter(fn (Score $score): bool => $score->grade === $grade
+                && ($area === null || $score->criterion->area === $area))
+            ->count();
+    }
+
+    /**
+     * Alle Einzelnoten der Bewertung. Ohne Bewertung eine leere Liste, dann sind alle Zähler 0.
+     */
+    private function scores(): Collection
+    {
+        return $this->evaluation?->scores ?? new Collection;
+    }
 
     /**
      * Die gesetzten Noten eines Bereichs. n.b. und noch offene Kriterien haben keine Note.
