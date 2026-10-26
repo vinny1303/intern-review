@@ -161,12 +161,11 @@ Die Belegkarte hält Beobachtungen fest, während sie passieren. Am Ende wird au
 ### Eichteil und Prüfblick
 
 - Es gibt drei eingebaute Fehler: offensichtlich, Sonderfall, unsinnige Logik. Für jeden wird erfasst, ob er gefunden wurde (ja/nein).
-- **Treffer** = Anzahl „ja“
+- **Treffer** = Anzahl „ja“. Ist keines der drei Felder ausgefüllt, bleiben Treffer und Prüfblick **leer**, nicht 0 und nicht Note 1. Ist erst ein Teil ausgefüllt, zählt das Ausgefüllte.
 - **Prüfblick** = Treffer + 1, also 0 Treffer = Note 1 und 3 Treffer = Note 4
-- Wie der Prüfblick entsteht, hängt von der Zielgruppe ab:
-  - Festanstellung: wird berechnet
-  - Azubi-Anwärter: bleibt leer
-  - Praxissemester: wird von Hand aus PS2 gesetzt (Bestandsprojekt aufsetzen, schriftlicher Befund), nicht aus einem gestellten Eichteil
+- Einen Eichteil gibt es nur bei **Festanstellung / Dual-Studium** und **Praxissemester** (beim Praxissemester an Tag 8, PS2 bestätigt ihn). Bei allen anderen Zielgruppen entfällt er, der Prüfblick bleibt leer und der fachliche Schnitt bildet sich aus sechs Kriterien. Erkannt wird das an `internship_types.has_calibration`.
+- Der Betreuer kann den Prüfblick **überschreiben** (1–4 oder n.b.). Dann gilt seine Note. Gespeichert wird sie wie jede andere Einzelnote, „offen“ stellt zurück auf berechnet.
+- Der Prüfblick zählt im Schnitt fachlich, bei n.b. gesamt, Noten 1 und Noten 4 im Fachlichen mit.
 
 ### Auswertung
 
@@ -198,7 +197,7 @@ Das vollständige Diagramm (Krähenfuß-Notation) liegt in [`datenmodell.drawio`
 |---|---|---|
 | **BENUTZER** | Name, E-Mail | gehört zu genau 1 Abteilung, betreut 0..n Praktikanten, leitet 0..1 Abteilung |
 | **ABTEILUNG** | Name, Leiter (eindeutig) | hat 1..n Mitglieder |
-| **ZIELGRUPPE** | Name, Schwelle gilt?, n.b.-Grenze je Bereich, bis eingetragen? | ordnet 0..n Praktikanten ein |
+| **ZIELGRUPPE** | Name, Schwelle gilt?, n.b.-Grenze je Bereich, bis eingetragen?, Eichteil? | ordnet 0..n Praktikanten ein |
 | **DAUER** | Wochen (eindeutig) | legt die Dauer von 0..n Praktikanten fest |
 | **PRAKTIKANT** | Kopfdaten | hat 1 Betreuer, 1 Zielgruppe und 1 Dauer, erhält 0..1 Bewertung |
 | **BEWERTUNG** | Belegkarte, Eichteil, Entscheidung, abgeleitete Werte | gehört zu genau 1 Praktikanten, enthält 0..n Einzelnoten |
@@ -215,7 +214,7 @@ Der Code ist durchgehend englisch benannt (Laravel-Konvention): Tabellen, Spalte
 |---|---|---|
 | BENUTZER | `users` | `department_id` |
 | ABTEILUNG | `departments` | `head_id` (Leiter) |
-| ZIELGRUPPE | `internship_types` | `threshold_applies`, `max_not_observed_per_area`, `requires_end_date` (bis eingetragen) |
+| ZIELGRUPPE | `internship_types` | `threshold_applies`, `max_not_observed_per_area`, `requires_end_date` (bis eingetragen), `has_calibration` (Eichteil) |
 | DAUER | `internship_durations` | `weeks` |
 | PRAKTIKANT | `interns` | `first_name`, `last_name`, `start_date` (von), `end_date` (bis), `internship_duration_id` (Dauer), `tasks`, `tool`, `mentor_id` (Betreuer) |
 | BEWERTUNG | `evaluations` | Belegkarte: `observation_days`, `asked_unprompted_count` (NF), `self_tested_count` (TE), `needed_push_count` (AN), `talked_to_colleagues_count` (KO), `found_own_errors_count` (SF), `extra_initiative_count` (EI) · Eichteil: `found_error_obvious`, `found_error_edge_case`, `found_error_illogical` · Entscheidung: `recommendation`, `justification`, `final_review_date` |

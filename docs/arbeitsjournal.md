@@ -16,10 +16,10 @@ Vorgabe aus der Praxisaufgabe (Stand 20.10.2026): Ein Schritt nach dem anderen, 
 | 2 | Anmeldung, zwei Rollen | Du kannst dich an- und abmelden | ✔ |
 | 3 | Stammdaten Zielgruppen und Dauern | Beide erscheinen als Auswahl | ✔ Zielgruppen (3 von 5) und Dauern (1, 2, 3, 9 Wochen). Im Browser noch nachsehen. |
 | 4 | Praktikant anlegen, Liste, Detailansicht | Ein Praktikant lässt sich anlegen und wiederfinden | ✔ Das Bearbeiten der Kopfdaten fehlt noch (F2). |
-| 5 | Noten erfassen | Sechzehn Kriterien lassen sich setzen, n.b. eingeschlossen | fast: 15 lassen sich setzen. Der Prüfblick wird berechnet (Schritt 8). |
+| 5 | Noten erfassen | Sechzehn Kriterien lassen sich setzen, n.b. eingeschlossen | ✔ 15 von Hand, der Prüfblick rechnet sich und lässt sich überschreiben. |
 | 6 | Die drei Schnitte | n.b. verändert den Schnitt nicht | ✔ `EvaluationResult::average()`, sichtbar auf der Bogen-Übersicht und in der Matrix. Der Prüfblick fehlt noch (Schritt 8). |
 | 7 | Belegkarte, Tageskarte | Summen und die beiden Kennzahlen stimmen | offen: Bisher werden nur die Summen von Hand eingetragen. Künftig kommen sie aus Tages- und Wochenkarten (Konzept, Kapitel 5). |
-| 8 | Eichteil und Prüfblick | Leerer Eichteil lässt Prüfblick leer | teilweise: Der Eichteil wird gespeichert, der Prüfblick fehlt. |
+| 8 | Eichteil und Prüfblick | Leerer Eichteil lässt Prüfblick leer | ✔ Treffer und Prüfblick in `EvaluationResult`, Eichteil nur bei Zielgruppen mit Eichteil. |
 | 9 | Belastbar?, Schwelle, Vorschlag | Ein Durchlauf je Zielgruppe stimmt mit 10 überein | offen |
 | 10 | Empfehlung und Abweichung | „abweichend“ erscheint, wenn es soll | teilweise: Die Empfehlung wird gespeichert. „abweichend“ braucht den Vorschlag aus Schritt 9. |
 | 11 | Matrixansicht mit Hervorhebung | Alle Praktikanten stehen nebeneinander | teilweise: eigene Seite `/matrix` mit Schnitten und Empfehlung in Farbe. Schwelle und Belastbar? fehlen (Schritt 9). |
@@ -154,3 +154,16 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
 - `scores()` holt alle Noten an einer Stelle. Kommt in Schritt 8 der Prüfblick dazu, zählen ihn alle Formeln automatisch mit.
 - **Gelernt:** Mein eigener Entwurf hatte einen Syntaxfehler (Methode ohne Rumpf). Danach sind Übersicht und Matrix abgestürzt. Vor dem Push `php -l` oder die Tests laufen lassen.
 - **Stand:** 137 Tests grün.
+
+### 26.10.2026: Formel 3, Treffer und Prüfblick (Schritt 8)
+
+- **Neue Spalte** `internship_types.has_calibration`: Nur Festanstellung und Praxissemester haben einen Eichteil. Es ist eine Spalte und keine Prüfung auf den Namen, wegen F8 und der Lehre aus O10.
+- **`calibrationHits()`:** Anzahl der gefundenen Fehler. Leer, solange keines der drei Felder ausgefüllt ist. Ist erst ein Teil ausgefüllt, zählt das Ausgefüllte (wie in der Excel). Trägt man später mehr ein, aktualisiert es sich von selbst.
+- **`calibrationGrade()`:** Treffer + 1
+- **Überschreiben:** Der Betreuer setzt den Prüfblick auf der Seite Einzelnoten. Gespeichert wird das als normale Einzelnote für das Kriterium Prüfblick, „offen“ stellt zurück auf berechnet.
+- **`scores()`** legt den berechneten Prüfblick zu den Noten dazu, solange er nicht überschrieben ist. Schnitt und Zähler mussten dafür nicht geändert werden.
+- **Ohne Eichteil** in der Zielgruppe zeigt die Bogen-Übersicht „entfällt für diese Zielgruppe“. Die Eichteil-Seite gibt es dann nicht (404).
+- **Tests:**
+  - Zwei bestehende Tests („Prüfblick kann nicht vergeben werden“) gelten jetzt nur noch ohne Eichteil und sind darauf eingeschränkt.
+  - `calibrationAnswers()` steht in `tests/Pest.php`, weil zwei Pest-Dateien sie brauchen.
+- **Stand:** 150 Tests grün.
