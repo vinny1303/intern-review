@@ -192,20 +192,20 @@ it('zeigt Schnitte und Zähler auf der Bogen-Übersicht', function () {
 
 /*
  * Auszählung der Belegkarte (Konzept, Kapitel 5, Belegkarte; Roadmap-Schritt 7, Teil 3).
- * Noch als todo markiert: Ist eine Methode fertig, ->todo() entfernen, dann läuft ihr Test.
+ * Beobachtungstage, Summen je Kürzel, TE-Anteil und AN je Tag aus den Tageskarten.
  */
 
 it('zählt die Tageskarten als Beobachtungstage', function () {
     $result = evaluationResultWithDailyCards([[], [], []]);
 
     expect($result->observationDays())->toBe(3);
-})->todo();
+});
 
 it('hat ohne Bewertung 0 Beobachtungstage', function () {
     $result = new EvaluationResult(null, InternshipType::factory()->make());
 
     expect($result->observationDays())->toBe(0);
-})->todo();
+});
 
 it('summiert ein Kürzel über alle Tageskarten', function () {
     $result = evaluationResultWithDailyCards([
@@ -217,7 +217,7 @@ it('summiert ein Kürzel über alle Tageskarten', function () {
     expect($result->observationSum('needed_push_count'))->toBe(3)
         ->and($result->observationSum('asked_unprompted_count'))->toBe(1)
         ->and($result->observationSum('extra_initiative_count'))->toBe(0);
-})->todo();
+});
 
 it('hat ohne Tageskarten bei jedem Kürzel die Summe 0', function () {
     $result = evaluationResultWithDailyCards([]);
@@ -225,7 +225,7 @@ it('hat ohne Tageskarten bei jedem Kürzel die Summe 0', function () {
     foreach (array_keys(DailyCard::COUNT_FIELDS) as $countField) {
         expect($result->observationSum($countField))->toBe(0);
     }
-})->todo();
+});
 
 it('zählt beim TE-Anteil die Tage mit TE, nicht die Striche', function () {
     // 2 von 4 Tagen mit TE. Mit den Strichen wären es 3 ÷ 4.
@@ -237,33 +237,33 @@ it('zählt beim TE-Anteil die Tage mit TE, nicht die Striche', function () {
     ]);
 
     expect($result->selfTestedShare())->toBe(0.5);
-})->todo();
+});
 
 it('rundet den TE-Anteil nicht', function () {
     $result = evaluationResultWithDailyCards([['self_tested_count' => 1], [], []]);
 
     expect($result->selfTestedShare())->toBe(1 / 3);
-})->todo();
+});
 
 it('lässt den TE-Anteil ohne Beobachtungstage leer', function () {
     expect(evaluationResultWithDailyCards([])->selfTestedShare())->toBeNull();
-})->todo();
+});
 
 it('teilt bei AN je Tag die Striche durch die Beobachtungstage', function () {
     $result = evaluationResultWithDailyCards([['needed_push_count' => 2], ['needed_push_count' => 1], [], []]);
 
     expect($result->neededPushPerDay())->toBe(0.75);
-})->todo();
+});
 
 it('rundet AN je Tag auf zwei Stellen', function () {
     $result = evaluationResultWithDailyCards([['needed_push_count' => 1], [], []]);
 
     expect($result->neededPushPerDay())->toBe(0.33);
-})->todo();
+});
 
 it('lässt AN je Tag ohne Beobachtungstage leer', function () {
     expect(evaluationResultWithDailyCards([])->neededPushPerDay())->toBeNull();
-})->todo();
+});
 
 it('rechnet die Belegkarte der Beispielzeile aus der Excel nach', function () {
     $this->seed();
@@ -281,7 +281,7 @@ it('rechnet die Belegkarte der Beispielzeile aus der Excel nach', function () {
         ->and($result->observationSum('extra_initiative_count'))->toBe(2)
         ->and($result->selfTestedShare())->toBe(0.6)
         ->and($result->neededPushPerDay())->toBe(0.1);
-})->todo();
+});
 
 /**
  * Die Auswertung einer Bewertung mit den angegebenen Noten je Bereich. "n.b." heißt nicht beobachtet.

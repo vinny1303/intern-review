@@ -9,7 +9,6 @@ use App\Models\Evaluation;
 use App\Models\InternshipType;
 use App\Models\Score;
 use Illuminate\Support\Collection;
-use LogicException;
 
 /**
  * Die Auswertung eines Bogens (Konzept, Kapitel 5, Auswertung).
@@ -208,8 +207,8 @@ class EvaluationResult
         $daysWithSelfTest = $this->dailyCards()
             ->filter(fn (DailyCard $card): bool => $card->self_tested_count > 0)
             ->count();
-    
-            return $daysWithSelfTest / $observationDays;
+
+        return $daysWithSelfTest / $observationDays;
     }
 
     /**
@@ -226,12 +225,13 @@ class EvaluationResult
      */
     public function neededPushPerDay(): ?float
     {
-        $observationDays = $this->dailyCards()->count();
+        $observationDays = $this->observationDays();
+
         if ($observationDays === 0) {
             return null;
         }
 
-        return round($this->observationSum("needed_push_count") / $observationDays, 2);   
+        return round($this->observationSum('needed_push_count') / $observationDays, 2);
     }
 
     /**
