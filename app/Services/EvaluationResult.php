@@ -231,11 +231,8 @@ class EvaluationResult
             return null;
         }
 
-        $daysWithNeededPush = $this->dailyCards()
-            ->filter(fn (DailyCard $card): bool => $card->needed_push_count > 0)
-            ->count();
-
-            return $daysWithNeededPush / $observationDays;
+        return round($this->dailyCards()->observationSum("needed_push_count"), 2);
+        
     }
 
     /**
