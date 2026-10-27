@@ -189,3 +189,16 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
 - **Buttons statt eines Datumsfelds.** Ein Vertipper beim Datum soll den Bogen nicht sperren.
 - **Noch beim Betreuer nachfragen:** Zurückgeben durch den Leiter? Leiter als eigener Betreuer?
 - Gebaut wird das erst mit Roadmap-Schritt 10.
+
+### 27.10.2026: Belegkarte mit Tageskarten, Teil 1 (Datenmodell)
+
+- **Entschieden:**
+  - Die Karten hängen am **Bogen** (`evaluation_id`), wie die Einzelnoten.
+  - Eine Wochenkarte zählt 5 Beobachtungstage, TE heißt dort „an wie vielen Tagen“.
+  - Das Datum der Tageskarte ist Pflicht.
+  - Das alte Formular mit den 7 Summen und seine Tests fallen in Teil 2 weg.
+  - Erst die Tageskarten, die Wochenkarten mit Schritt 14.
+- **Neue Tabelle** `daily_cards`: Tag (1–10), Datum, 6 Zählspalten (gleiche Namen wie bisher an der Bewertung), ein Satz. Je Bogen gibt es jeden Tag nur einmal.
+- **Testdaten:** Der Beispiel-Praktikant hat 10 Tageskarten, deren Summen genau die Belegkarte der Excel ergeben. Ben hat 6.
+- **Übergang:** Bis Teil 2 gibt es die alten 7 Spalten noch, also kurz zwei Wahrheiten. Teil 2 entfernt sie.
+- **Stand:** 155 Tests grün.

@@ -205,6 +205,7 @@ Das vollständige Diagramm (Krähenfuß-Notation) liegt in [`datenmodell.drawio`
 | **BEWERTUNG** | Belegkarte, Eichteil, Entscheidung, abgeleitete Werte | gehört zu genau 1 Praktikanten, enthält 0..n Einzelnoten |
 | **KRITERIUM** | Bereich, Bezeichnung, Reihenfolge, berechnet?, aktiv | wird in 0..n Einzelnoten bewertet |
 | **EINZELNOTE** | Note 1–4 oder n.b. | je Bewertung und Kriterium höchstens einmal |
+| **TAGESKARTE** | Tag (T1–T10), Datum, Anzahl NF, TE, AN, KO, SF, EI, ein Satz | gehört zu genau 1 Bewertung, je Tag höchstens einmal |
 
 Abgeleitete Werte (im Diagramm `/name`) werden berechnet und nicht eingegeben. Kriterien werden deaktiviert, nie gelöscht, damit alte Bewertungen vollständig bleiben.
 
@@ -222,6 +223,7 @@ Der Code ist durchgehend englisch benannt (Laravel-Konvention): Tabellen, Spalte
 | BEWERTUNG | `evaluations` | Belegkarte: `observation_days`, `asked_unprompted_count` (NF), `self_tested_count` (TE), `needed_push_count` (AN), `talked_to_colleagues_count` (KO), `found_own_errors_count` (SF), `extra_initiative_count` (EI) · Eichteil: `found_error_obvious`, `found_error_edge_case`, `found_error_illogical` · Entscheidung: `recommendation`, `justification`, `final_review_date` |
 | KRITERIUM | `criteria` | `area`, `name`, `sort_order`, `is_calculated`, `active` |
 | EINZELNOTE | `scores` | `grade`, `not_observed` |
+| TAGESKARTE | `daily_cards` | `day_number` (Tag), `observed_on` (Datum), dieselben 6 Zählspalten wie die Belegkarte, `note` (was aufgefallen ist) |
 
 Festgelegte Werte (Enums in `app/Enums`). Enums heißen nach Model und Attribut, z. B. `CriterionArea` für `criteria.area`:
 
