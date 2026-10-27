@@ -170,8 +170,7 @@ class EvaluationResult
      */
     public function observationDays(): int
     {
-        // Hinweis: dailyCards() weiter unten liefert die Karten, ohne Bewertung eine leere Liste.
-        throw new LogicException('Beobachtungstage: noch nicht umgesetzt.');
+        return $this->dailyCards()->count();
     }
 
     /**
@@ -183,8 +182,7 @@ class EvaluationResult
      */
     public function observationSum(string $countField): int
     {
-        // Hinweis: Eine Collection kann sum('spaltenname').
-        throw new LogicException('Summe je Kürzel: noch nicht umgesetzt.');
+        return $this->dailyCards()->sum($countField);
     }
 
     /**
@@ -201,8 +199,17 @@ class EvaluationResult
      */
     public function selfTestedShare(): ?float
     {
-        // Hinweis: erst die 0 abfangen, dann die Karten mit self_tested_count > 0 zählen, dann teilen.
-        throw new LogicException('TE-Anteil: noch nicht umgesetzt.');
+        $observationDays = $this->observationDays();
+
+        if ($observationDays === 0) {
+            return null;
+        }
+
+        $daysWithSelfTest = $this->dailyCards()
+            ->filter(fn (DailyCard $card): bool => $card->self_tested_count > 0)
+            ->count();
+    
+            return $daysWithSelfTest / $observationDays;
     }
 
     /**
@@ -219,7 +226,16 @@ class EvaluationResult
      */
     public function neededPushPerDay(): ?float
     {
-        throw new LogicException('AN je Tag: noch nicht umgesetzt.');
+        $observationDays = $this->dailyCards()->count();
+        if ($observationDays === 0) {
+            return null;
+        }
+
+        $daysWithNeededPush = $this->dailyCards()
+            ->filter(fn (DailyCard $card): bool => $card->needed_push_count > 0)
+            ->count();
+
+            return $daysWithNeededPush / $observationDays;
     }
 
     /**
