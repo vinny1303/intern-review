@@ -47,7 +47,7 @@ class UpdateCalibrationRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'calibration_grade.in' => 'Bitte für den Prüfblick 1 bis 4, n.b. oder „nicht überschreiben“ wählen.',
+            'calibration_grade.in' => 'Bitte für den Prüfblick „berechnet“, 1 bis 4 oder n.b. wählen.',
         ];
     }
 }

@@ -174,7 +174,8 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
 - **Lösung:**
   - Überschrieben wird jetzt auf der Seite **Eichteil**, über ein eigenes Auswahlfeld „Prüfblick überschreiben“ (nicht überschreiben / 1–4 / n.b.).
   - Ein Auswahlfeld statt eines Textfelds, weil nur diese Werte erlaubt sind.
-  - Auf der Seite Einzelnoten steht der Prüfblick nur noch zum Lesen, mit Link zum Eichteil.
+  - Auf der Seite Einzelnoten erscheint der Prüfblick gar nicht mehr. Die Seite Eichteil heißt jetzt „Eichteil und Prüfblick“.
+  - Im Feld steht die berechnete Note, zum Beispiel „3 (berechnet)“. Ein einfach vorausgefülltes Feld ginge nicht: Beim Speichern wäre die 3 sonst „von Hand“ und würde dem Eichteil nicht mehr folgen.
 - **Anzeige:** Übersicht und Auswertung zeigen beim Überschreiben beides, zum Beispiel „von Hand: 4 (berechnet: 3)“.
 - **Behoben:** Ein überschriebener Prüfblick zählte bei „x von 15 Kriterien bewertet“ mit.
 - **Entschieden:** Keine Sperre der Antworten im Eichteil (etwa „gefunden“ nicht mehr zurück). Fehleingaben müssen korrigierbar sein, gesperrt wird mit der Endabnahme (O4). Offen bleibt O30: Zählt ein später gefundener Fehler überhaupt noch?

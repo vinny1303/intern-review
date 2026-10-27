@@ -164,7 +164,7 @@ Die Belegkarte hält Beobachtungen fest, während sie passieren. Am Ende wird au
 - **Treffer** = Anzahl „ja“. Ist keines der drei Felder ausgefüllt, bleiben Treffer und Prüfblick **leer**, nicht 0 und nicht Note 1. Ist erst ein Teil ausgefüllt, zählt das Ausgefüllte.
 - **Prüfblick** = Treffer + 1, also 0 Treffer = Note 1 und 3 Treffer = Note 4
 - Einen Eichteil gibt es nur bei **Festanstellung / Dual-Studium** und **Praxissemester** (beim Praxissemester an Tag 8, PS2 bestätigt ihn). Bei allen anderen Zielgruppen entfällt er, der Prüfblick bleibt leer und der fachliche Schnitt bildet sich aus sechs Kriterien. Erkannt wird das an `internship_types.has_calibration`.
-- Der Betreuer kann den Prüfblick auf der Seite Eichteil **überschreiben** (1–4 oder n.b.). Dann gilt seine Note. Gespeichert wird sie wie eine Einzelnote, „nicht überschreiben“ stellt zurück auf berechnet. Auf der Seite Einzelnoten steht der Prüfblick nur zum Lesen.
+- Der Betreuer kann den Prüfblick auf der Seite Eichteil und Prüfblick **überschreiben** (1–4 oder n.b.). Dann gilt seine Note. Gespeichert wird sie wie eine Einzelnote, „berechnet“ stellt zurück auf den berechneten Wert. Die Seite heißt deshalb „Eichteil und Prüfblick“. Auf der Seite Einzelnoten erscheint der Prüfblick nicht.
 - Die Antworten im Eichteil bleiben bis zur Endabnahme änderbar, auch zurück auf „noch offen“. So lassen sich Fehleingaben korrigieren. Gesperrt wird erst mit der Endabnahme (O4).
 - Der Prüfblick zählt im Schnitt fachlich, bei n.b. gesamt, Noten 1 und Noten 4 im Fachlichen mit.
 

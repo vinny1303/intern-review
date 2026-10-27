@@ -47,18 +47,17 @@ it('bietet den Eichteil ohne Eichteil in der Zielgruppe nicht an', function () {
         ->assertNotFound();
 });
 
-it('bietet auf der Seite Eichteil das Überschreiben an, vorausgewählt ist der berechnete Prüfblick', function () {
+it('zeigt den berechneten Prüfblick auf der Seite Eichteil und nicht auf der Seite Einzelnoten', function () {
     $intern = Intern::factory()->for($this->mentor, 'mentor')->create();
     Evaluation::factory()->for($intern)->create(calibrationAnswers(true, true, false));
 
     $this->actingAs($this->mentor)
         ->get(route('interns.evaluation.calibration', $intern))
-        ->assertSee('<option value="" selected>nicht überschreiben (berechnet: 3)</option>', false);
+        ->assertSee('<option value="" selected>3 (berechnet)</option>', false);
 
     $this->actingAs($this->mentor)
         ->get(route('interns.evaluation.scores', $intern))
-        ->assertSee('3 (berechnet aus dem Eichteil)')
-        ->assertDontSee('name="scores['.$this->calibrationCriterion->id.']"', false);
+        ->assertDontSee('Prüfblick');
 });
 
 it('lässt den Prüfblick überschreiben und wieder auf berechnet zurückstellen', function () {
@@ -85,5 +84,5 @@ it('lehnt einen Prüfblick außerhalb von 1 bis 4 und n.b. ab', function () {
 
     $this->actingAs($this->mentor)
         ->put(route('interns.evaluation.calibration.update', $intern), ['calibration_grade' => '5'])
-        ->assertSessionHasErrors(['calibration_grade' => 'Bitte für den Prüfblick 1 bis 4, n.b. oder „nicht überschreiben“ wählen.']);
+        ->assertSessionHasErrors(['calibration_grade' => 'Bitte für den Prüfblick „berechnet“, 1 bis 4 oder n.b. wählen.']);
 });

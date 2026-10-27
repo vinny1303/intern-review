@@ -20,22 +20,6 @@
         @foreach ($areas as $area)
             <h2>{{ $area->label() }}</h2>
 
-            @if ($area === App\Enums\CriterionArea::Technical)
-                @if ($intern->internshipType->has_calibration)
-                    <p class="text-gray-500">
-                        Prüfblick:
-                        @if ($result->calibrationGradeIsOverridden())
-                            {{ $result->calibrationOverrideLabel() }} (von Hand, berechnet wäre {{ $result->calibrationGrade() ?? '–' }}).
-                        @else
-                            {{ $result->calibrationGrade() ?? '–' }} (berechnet aus dem Eichteil).
-                        @endif
-                        Überschreiben kannst du ihn auf der Seite <a href="{{ route('interns.evaluation.calibration', $intern) }}">Eichteil</a>.
-                    </p>
-                @else
-                    <p class="text-gray-500">Für diese Zielgruppe gibt es keinen Eichteil, der Prüfblick bleibt leer.</p>
-                @endif
-            @endif
-
             <table class="table-fixed">
                 <thead>
                     <tr>

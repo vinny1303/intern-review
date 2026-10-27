@@ -44,7 +44,7 @@ class EvaluationController extends Controller
             'result' => $result,
             'sections' => [
                 [
-                    'title' => 'Eichteil',
+                    'title' => 'Eichteil und Prüfblick',
                     'status' => $this->calibrationStatus($intern, $result),
                     'route' => $intern->internshipType->has_calibration ? 'interns.evaluation.calibration' : null,
                 ],
@@ -56,7 +56,8 @@ class EvaluationController extends Controller
     }
 
     /**
-     * Abschnitt Eichteil: Wurden die drei eingebauten Fehler gefunden?
+     * Abschnitt Eichteil und Prüfblick: Wurden die drei eingebauten Fehler gefunden?
+     * Dazu der Prüfblick, berechnet oder von Hand gesetzt.
      */
     public function editCalibration(Intern $intern): View
     {
@@ -126,7 +127,6 @@ class EvaluationController extends Controller
             'criteriaByArea' => $this->gradableCriteria()->groupBy(fn (Criterion $criterion) => $criterion->area->value),
             'areas' => CriterionArea::cases(),
             'scoresByCriterion' => $intern->evaluation?->scores->keyBy('criterion_id') ?? collect(),
-            'result' => $intern->evaluationResult(),
         ]);
     }
 
