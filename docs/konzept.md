@@ -164,7 +164,8 @@ Die Belegkarte hält Beobachtungen fest, während sie passieren. Am Ende wird au
 - **Treffer** = Anzahl „ja“. Ist keines der drei Felder ausgefüllt, bleiben Treffer und Prüfblick **leer**, nicht 0 und nicht Note 1. Ist erst ein Teil ausgefüllt, zählt das Ausgefüllte.
 - **Prüfblick** = Treffer + 1, also 0 Treffer = Note 1 und 3 Treffer = Note 4
 - Einen Eichteil gibt es nur bei **Festanstellung / Dual-Studium** und **Praxissemester** (beim Praxissemester an Tag 8, PS2 bestätigt ihn). Bei allen anderen Zielgruppen entfällt er, der Prüfblick bleibt leer und der fachliche Schnitt bildet sich aus sechs Kriterien. Erkannt wird das an `internship_types.has_calibration`.
-- Der Betreuer kann den Prüfblick **überschreiben** (1–4 oder n.b.). Dann gilt seine Note. Gespeichert wird sie wie jede andere Einzelnote, „offen“ stellt zurück auf berechnet.
+- Der Betreuer kann den Prüfblick auf der Seite Eichteil **überschreiben** (1–4 oder n.b.). Dann gilt seine Note. Gespeichert wird sie wie eine Einzelnote, „nicht überschreiben“ stellt zurück auf berechnet. Auf der Seite Einzelnoten steht der Prüfblick nur zum Lesen.
+- Die Antworten im Eichteil bleiben bis zur Endabnahme änderbar, auch zurück auf „noch offen“. So lassen sich Fehleingaben korrigieren. Gesperrt wird erst mit der Endabnahme (O4).
 - Der Prüfblick zählt im Schnitt fachlich, bei n.b. gesamt, Noten 1 und Noten 4 im Fachlichen mit.
 
 ### Auswertung
@@ -301,6 +302,7 @@ Wegen der späteren Integration in die Plattform gilt:
 | O27 | Die Beispielzeile der Excel ist ein Azubi-Anwärter, hat aber einen ausgefüllten Eichteil. Die Excel rechnet deshalb den Prüfblick 3 mit ein: fachlich 3,14. Nach den Regeln gibt es beim Azubi-Anwärter keinen Eichteil: fachlich 3,17. Welcher Wert gilt beim Nachrechnen? | offen. Die Anwendung rechnet nach den Regeln (3,17) |
 | O28 | Prüfblick beim Azubi-Anwärter: Die Dokumentation (10) sagt „leer“, die Bewertungsmaske (08) sagt „n.b.“. Bei n.b. zählt er in „n.b. gesamt“ und bei „Belastbar?“ mit. | offen |
 | O29 | In der Excel ist `"" >= 3` WAHR (Text gilt als größer als jede Zahl). Ohne persönliche Noten erfüllt eine Festanstellung dort „persönlich ≥ 3“. Nach dem Text der Regel nicht. Was gilt? | offen |
+| O30 | Zählt ein Fehler, den der Praktikant erst nach der Abgabe des Eichteils findet, noch für den Prüfblick? Oder ist das ein SF („Fehler selbst gefunden“) auf der Belegkarte? Laut Maske wird der Eichteil mit Datum und „Dauer bis Abgabe“ erfasst. | offen |
 
 O13 und O14 sind nicht mehr vergeben (am 26.10. gestrichen).
 

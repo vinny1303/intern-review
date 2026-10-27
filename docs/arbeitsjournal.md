@@ -167,3 +167,17 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
   - Zwei bestehende Tests („Prüfblick kann nicht vergeben werden“) gelten jetzt nur noch ohne Eichteil und sind darauf eingeschränkt.
   - `calibrationAnswers()` steht in `tests/Pest.php`, weil zwei Pest-Dateien sie brauchen.
 - **Stand:** 150 Tests grün.
+
+### 27.10.2026: Prüfblick überschreiben, auf der Seite Eichteil
+
+- **Problem aus dem Browser-Test:** Die Prüfblick-Zeile auf der Seite Einzelnoten sah aus wie jede andere Note. Beim Durchklicken aller Noten wurde er so aus Versehen überschrieben. Danach zeigte die Übersicht nur „von Hand überschrieben“ ohne Zahlen.
+- **Lösung:**
+  - Überschrieben wird jetzt auf der Seite **Eichteil**, über ein eigenes Auswahlfeld „Prüfblick überschreiben“ (nicht überschreiben / 1–4 / n.b.).
+  - Ein Auswahlfeld statt eines Textfelds, weil nur diese Werte erlaubt sind.
+  - Auf der Seite Einzelnoten steht der Prüfblick nur noch zum Lesen, mit Link zum Eichteil.
+- **Anzeige:** Übersicht und Auswertung zeigen beim Überschreiben beides, zum Beispiel „von Hand: 4 (berechnet: 3)“.
+- **Behoben:** Ein überschriebener Prüfblick zählte bei „x von 15 Kriterien bewertet“ mit.
+- **Entschieden:** Keine Sperre der Antworten im Eichteil (etwa „gefunden“ nicht mehr zurück). Fehleingaben müssen korrigierbar sein, gesperrt wird mit der Endabnahme (O4). Offen bleibt O30: Zählt ein später gefundener Fehler überhaupt noch?
+- **Code:** `saveScore()` im Controller speichert eine Einzelnote für beide Seiten.
+- **Tests:** Die zwei Tests, die beim letzten Schritt auf „ohne Eichteil“ eingeschränkt wurden, sind wieder wie vorher. Auf der Seite Einzelnoten lässt sich der Prüfblick nie vergeben.
+- **Stand:** 151 Tests grün.
