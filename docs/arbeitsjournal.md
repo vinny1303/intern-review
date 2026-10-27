@@ -215,3 +215,6 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
 - **Fremde Karten:** Eine Karte aus der Adresse muss zum Praktikanten gehören, sonst 404 (`scopeBindings()` in den Routen).
 - **Entfernt:** das alte Formular mit den 7 Summen, `UpdateObservationsRequest`, die 7 Spalten an `evaluations` und `SaveObservationsTest`.
 - **Stand:** 162 Tests grün. Nach dem Pull einmal `php artisan migrate:fresh --seed`.
+- **Nachgefragt:**
+  - Je Datum eine Tageskarte: bestätigt.
+  - Die Nummer folgt der Reihenfolge des Anlegens, nicht dem Datum. Bleibt vorläufig so, neuer offener Punkt O31.

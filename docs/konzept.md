@@ -143,7 +143,7 @@ Die Belegkarte hält Beobachtungen fest, während sie passieren. Am Ende wird au
 
 - **Tageskarte** für jeden Beobachtungstag in Woche 1 und 2: T1 bis T10, bei einer Woche T1 bis T5. Je Kürzel die Anzahl (Mehrfachnennung erlaubt), dazu ein Satz „Was ist heute aufgefallen“.
 - **Wochenkarte** ab Woche 3, gleiche Kürzel je Woche, dazu ein bis zwei Sätze. Praxissemester: W3 bis W9, zusätzlich abgeschlossene Tickets und die Reviewbefunde F, T, A, D, S, W. Bei 3 Wochen: eine Wochenkarte W3 (O18).
-- **In der Anwendung** (O24): Die Seite Belegkarte listet die Tageskarten. Über „+ Tageskarte“ legt der Betreuer eine neue an, jede lässt sich bearbeiten und löschen. Die Nummer T1, T2, … vergibt die Anwendung (die kleinste freie). Das Datum ist Pflicht, mit heute vorbelegt und liegt im Praktikum. Je Datum gibt es höchstens eine Tageskarte, sonst zählte ein Tag doppelt.
+- **In der Anwendung** (O24): Die Seite Belegkarte listet die Tageskarten. Über „+ Tageskarte“ legt der Betreuer eine neue an, jede lässt sich bearbeiten und löschen. Die Nummer T1, T2, … vergibt die Anwendung (die kleinste freie, vorläufig, O31). Das Datum ist Pflicht, mit heute vorbelegt und liegt im Praktikum. Je Datum gibt es höchstens eine Tageskarte, sonst zählte ein Tag doppelt.
 - **Beobachtungstage** = Anzahl Tageskarten + 5 × Anzahl Wochenkarten (O16).
 - **Summen** je Kürzel über alle Karten. Beobachtungstage und Summen werden berechnet, nicht eingetragen.
 - **TE-Anteil** = Tage mit TE ÷ Beobachtungstage. *Vorläufig* (O15): gezählt werden Tage mit mindestens einem TE, nicht die Striche, sonst könnte der Anteil über 100 % liegen. Die Anwendung zeigt dazu einen Hinweis. *Hinweis:* Über 50 % ist die Schwelle für Note 4 im Testverhalten.
@@ -307,6 +307,7 @@ Wegen der späteren Integration in die Plattform gilt:
 | O28 | Prüfblick beim Azubi-Anwärter: Die Dokumentation (10) sagt „leer“, die Bewertungsmaske (08) sagt „n.b.“. Bei n.b. zählt er in „n.b. gesamt“ und bei „Belastbar?“ mit. | offen |
 | O29 | In der Excel ist `"" >= 3` WAHR (Text gilt als größer als jede Zahl). Ohne persönliche Noten erfüllt eine Festanstellung dort „persönlich ≥ 3“. Nach dem Text der Regel nicht. Was gilt? | offen |
 | O30 | Zählt ein Fehler, den der Praktikant erst nach der Abgabe des Eichteils findet, noch für den Prüfblick? Oder ist das ein SF („Fehler selbst gefunden“) auf der Belegkarte? Laut Maske wird der Eichteil mit Datum und „Dauer bis Abgabe“ erfasst. | offen |
+| O31 | Folgt die Nummer der Tageskarte (T1, T2, …) dem Datum oder der Reihenfolge des Anlegens? Heute die Reihenfolge: Wird erst die Karte für heute und dann die für gestern angelegt, ist gestern T2. Nach dem Löschen wird die frei gewordene Nummer wieder vergeben. | vorläufig: Reihenfolge des Anlegens (kleinste freie Nummer). Noch klären |
 
 O13 und O14 sind nicht mehr vergeben (am 26.10. gestrichen).
 
