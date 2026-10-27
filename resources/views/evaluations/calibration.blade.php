@@ -23,6 +23,23 @@
             </fieldset>
         @endforeach
 
+        <fieldset>
+            <legend>Prüfblick</legend>
+            <p class="mt-1 text-gray-500">
+                Rechnet sich beim Speichern aus den drei Fehlern: Treffer + 1. Nur wenn du einen anderen Wert vergeben willst, hier von Hand wählen.
+            </p>
+            <label for="calibration_grade">Prüfblick überschreiben</label>
+            <select id="calibration_grade" name="calibration_grade">
+                <option value="" @selected(old('calibration_grade', $calibrationOverride) === '')>nicht überschreiben (berechnet: {{ $calculatedCalibrationGrade ?? '–' }})</option>
+                @foreach (['1' => '1', '2' => '2', '3' => '3', '4' => '4', 'nb' => 'n.b.'] as $value => $label)
+                    <option value="{{ $value }}" @selected((string) old('calibration_grade', $calibrationOverride) === (string) $value)>{{ $label }} (von Hand)</option>
+                @endforeach
+            </select>
+            @error('calibration_grade')
+                <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
+            @enderror
+        </fieldset>
+
         <button type="submit">Speichern</button>
     </form>
 </x-layout>

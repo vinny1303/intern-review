@@ -131,8 +131,6 @@ class EvaluationPagesTest extends TestCase
 
     public function test_the_scores_page_lists_the_gradable_criteria_by_area(): void
     {
-        // ohne Eichteil in der Zielgruppe gibt es auch keine Prüfblick-Zeile
-        $this->intern->internshipType->update(['has_calibration' => false]);
         $this->seed(CriterionSeeder::class);
         Criterion::where('name', 'Sorgfalt')->update(['active' => false]);
         $calculated = Criterion::where('is_calculated', true)->sole();

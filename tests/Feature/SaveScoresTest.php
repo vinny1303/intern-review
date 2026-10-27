@@ -78,9 +78,8 @@ class SaveScoresTest extends TestCase
         $this->assertDatabaseCount('scores', 0);
     }
 
-    public function test_calculated_criteria_without_calibration_and_inactive_criteria_cannot_be_graded(): void
+    public function test_calculated_and_inactive_criteria_cannot_be_graded(): void
     {
-        $this->intern->internshipType->update(['has_calibration' => false]);
         $calculated = Criterion::where('is_calculated', true)->sole();
         $inactive = Criterion::factory()->inactive()->create();
 

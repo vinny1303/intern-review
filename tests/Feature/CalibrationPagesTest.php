@@ -47,21 +47,25 @@ it('bietet den Eichteil ohne Eichteil in der Zielgruppe nicht an', function () {
         ->assertNotFound();
 });
 
-it('zeigt auf der Seite Einzelnoten den berechneten Prüfblick als Vorauswahl', function () {
+it('bietet auf der Seite Eichteil das Überschreiben an, vorausgewählt ist der berechnete Prüfblick', function () {
     $intern = Intern::factory()->for($this->mentor, 'mentor')->create();
     Evaluation::factory()->for($intern)->create(calibrationAnswers(true, true, false));
 
     $this->actingAs($this->mentor)
+        ->get(route('interns.evaluation.calibration', $intern))
+        ->assertSee('<option value="" selected>nicht überschreiben (berechnet: 3)</option>', false);
+
+    $this->actingAs($this->mentor)
         ->get(route('interns.evaluation.scores', $intern))
-        ->assertSee('name="scores['.$this->calibrationCriterion->id.']" value="" aria-label="Prüfblick: berechnet" checked', false)
-        ->assertSee('berechnet: 3');
+        ->assertSee('3 (berechnet aus dem Eichteil)')
+        ->assertDontSee('name="scores['.$this->calibrationCriterion->id.']"', false);
 });
 
 it('lässt den Prüfblick überschreiben und wieder auf berechnet zurückstellen', function () {
     $intern = Intern::factory()->for($this->mentor, 'mentor')->create();
     Evaluation::factory()->for($intern)->create(calibrationAnswers(true, true, false));
     $saveCalibrationGrade = fn (string $value) => $this->actingAs($this->mentor)
-        ->put(route('interns.evaluation.scores.update', $intern), ['scores' => [$this->calibrationCriterion->id => $value]]);
+        ->put(route('interns.evaluation.calibration.update', $intern), [...calibrationAnswers(true, true, false), 'calibration_grade' => $value]);
 
     $saveCalibrationGrade('2')->assertSessionHasNoErrors();
     expect($intern->evaluation->scores()->where('criterion_id', $this->calibrationCriterion->id)->sole()->grade)->toBe(2);
@@ -74,4 +78,12 @@ it('lässt den Prüfblick überschreiben und wieder auf berechnet zurückstellen
 
     $saveCalibrationGrade('')->assertSessionHasNoErrors();
     expect($intern->evaluation->scores()->count())->toBe(0);
+});
+
+it('lehnt einen Prüfblick außerhalb von 1 bis 4 und n.b. ab', function () {
+    $intern = Intern::factory()->for($this->mentor, 'mentor')->create();
+
+    $this->actingAs($this->mentor)
+        ->put(route('interns.evaluation.calibration.update', $intern), ['calibration_grade' => '5'])
+        ->assertSessionHasErrors(['calibration_grade' => 'Bitte für den Prüfblick 1 bis 4, n.b. oder „nicht überschreiben“ wählen.']);
 });

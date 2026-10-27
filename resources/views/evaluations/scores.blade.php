@@ -21,10 +21,15 @@
             <h2>{{ $area->label() }}</h2>
 
             @if ($area === App\Enums\CriterionArea::Technical)
-                @if ($calibrationCriterion)
+                @if ($intern->internshipType->has_calibration)
                     <p class="text-gray-500">
-                        Der Prüfblick (grau hinterlegt) rechnet sich aus dem Eichteil: Treffer + 1. Lass ihn auf „offen“, dann gilt der berechnete Wert.
-                        Eine Note in dieser Zeile überschreibt ihn von Hand.
+                        Prüfblick:
+                        @if ($result->calibrationGradeIsOverridden())
+                            {{ $result->calibrationOverrideLabel() }} (von Hand, berechnet wäre {{ $result->calibrationGrade() ?? '–' }}).
+                        @else
+                            {{ $result->calibrationGrade() ?? '–' }} (berechnet aus dem Eichteil).
+                        @endif
+                        Überschreiben kannst du ihn auf der Seite <a href="{{ route('interns.evaluation.calibration', $intern) }}">Eichteil</a>.
                     </p>
                 @else
                     <p class="text-gray-500">Für diese Zielgruppe gibt es keinen Eichteil, der Prüfblick bleibt leer.</p>
@@ -44,20 +49,6 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @if ($area === App\Enums\CriterionArea::Technical && $calibrationCriterion)
-                        @php($override = $scoresByCriterion->get($calibrationCriterion->id))
-                        <tr class="bg-gray-50">
-                            <td>
-                                {{ $calibrationCriterion->name }}
-                                <span class="text-sm text-gray-500">(berechnet: {{ $calculatedCalibrationGrade ?? '–' }})</span>
-                            </td>
-                            <td><input type="radio" name="scores[{{ $calibrationCriterion->id }}]" value="" aria-label="{{ $calibrationCriterion->name }}: berechnet" @checked($override === null)></td>
-                            @foreach ([1, 2, 3, 4] as $grade)
-                                <td><input type="radio" name="scores[{{ $calibrationCriterion->id }}]" value="{{ $grade }}" aria-label="{{ $calibrationCriterion->name }}: {{ $grade }}" @checked($override?->grade === $grade)></td>
-                            @endforeach
-                            <td><input type="radio" name="scores[{{ $calibrationCriterion->id }}]" value="nb" aria-label="{{ $calibrationCriterion->name }}: n.b." @checked($override?->not_observed === true)></td>
-                        </tr>
-                    @endif
                     @foreach ($criteriaByArea->get($area->value, []) as $criterion)
                         @php($score = $scoresByCriterion->get($criterion->id))
                         <tr>

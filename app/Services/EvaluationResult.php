@@ -204,7 +204,7 @@ class EvaluationResult
     /**
      * Die gespeicherte Einzelnote für den Prüfblick, also das Überschreiben. Null, wenn es keine gibt.
      */
-    private function calibrationOverride(): ?Score
+    public function calibrationOverride(): ?Score
     {
         return $this->storedScores()->first(fn (Score $score): bool => $score->criterion->is_calculated);
     }

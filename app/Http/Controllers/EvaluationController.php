@@ -63,17 +63,38 @@ class EvaluationController extends Controller
         Gate::authorize('evaluate', $intern);
         $this->ensureCalibrationApplies($intern);
 
-        return $this->sectionView('evaluations.calibration', $intern);
+        $result = $intern->evaluationResult();
+        $override = $result->calibrationOverride();
+
+        return $this->sectionView('evaluations.calibration', $intern, [
+            'calculatedCalibrationGrade' => $result->calibrationGrade(),
+            'calibrationOverride' => match (true) {
+                $override === null => '',
+                $override->not_observed => UpdateScoresRequest::NOT_OBSERVED,
+                default => (string) $override->grade,
+            },
+        ]);
     }
 
     /**
-     * Speichert den Abschnitt Eichteil.
+     * Speichert den Abschnitt Eichteil und, wenn angegeben, den von Hand gesetzten Prüfblick.
+     *
+     * Fehlt das Feld Prüfblick ganz, bleibt er, wie er ist.
      */
     public function updateCalibration(UpdateCalibrationRequest $request, Intern $intern): RedirectResponse
     {
         $this->ensureCalibrationApplies($intern);
 
-        $this->evaluationFor($intern)->update($request->validated());
+        DB::transaction(function () use ($request, $intern): void {
+            $evaluation = $this->evaluationFor($intern);
+            $evaluation->update($request->safe()->except('calibration_grade'));
+
+            $calibrationCriterion = Criterion::calculated()->first();
+
+            if ($calibrationCriterion !== null && $request->exists('calibration_grade')) {
+                $this->saveScore($evaluation, $calibrationCriterion->id, $request->validated('calibration_grade'));
+            }
+        });
 
         return $this->backToOverview($intern, 'Eichteil gespeichert.');
     }
@@ -105,8 +126,7 @@ class EvaluationController extends Controller
             'criteriaByArea' => $this->gradableCriteria()->groupBy(fn (Criterion $criterion) => $criterion->area->value),
             'areas' => CriterionArea::cases(),
             'scoresByCriterion' => $intern->evaluation?->scores->keyBy('criterion_id') ?? collect(),
-            'calibrationCriterion' => $intern->internshipType->has_calibration ? Criterion::calculated()->first() : null,
-            'calculatedCalibrationGrade' => $intern->evaluationResult()->calibrationGrade(),
+            'result' => $intern->evaluationResult(),
         ]);
     }
 
@@ -121,18 +141,7 @@ class EvaluationController extends Controller
 
         DB::transaction(function () use ($request, $evaluation): void {
             foreach ($request->validated('scores', []) as $criterionId => $value) {
-                if ($value === null) {
-                    $evaluation->scores()->where('criterion_id', $criterionId)->delete();
-
-                    continue;
-                }
-
-                $notObserved = $value === UpdateScoresRequest::NOT_OBSERVED;
-
-                $evaluation->scores()->updateOrCreate(
-                    ['criterion_id' => $criterionId],
-                    ['grade' => $notObserved ? null : (int) $value, 'not_observed' => $notObserved],
-                );
+                $this->saveScore($evaluation, $criterionId, $value);
             }
         });
 
@@ -168,13 +177,33 @@ class EvaluationController extends Controller
     {
         Gate::authorize('evaluate', $intern);
 
-        $intern->load(['mentor', 'internshipType', 'evaluation.scores']);
+        $intern->load(['mentor', 'internshipType', 'evaluation.scores.criterion']);
 
         return view($view, [
             'intern' => $intern,
             'evaluation' => $intern->evaluation,
             ...$data,
         ]);
+    }
+
+    /**
+     * Speichert eine Einzelnote: 1 bis 4 oder n.b. Null löscht sie wieder, das heißt "offen"
+     * bei den Kriterien und "berechnet" beim Prüfblick.
+     */
+    private function saveScore(Evaluation $evaluation, int $criterionId, ?string $value): void
+    {
+        if ($value === null) {
+            $evaluation->scores()->where('criterion_id', $criterionId)->delete();
+
+            return;
+        }
+
+        $notObserved = $value === UpdateScoresRequest::NOT_OBSERVED;
+
+        $evaluation->scores()->updateOrCreate(
+            ['criterion_id' => $criterionId],
+            ['grade' => $notObserved ? null : (int) $value, 'not_observed' => $notObserved],
+        );
     }
 
     /**
