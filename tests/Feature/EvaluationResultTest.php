@@ -2,6 +2,7 @@
 
 use App\Enums\CriterionArea;
 use App\Models\Criterion;
+use App\Models\DailyCard;
 use App\Models\Evaluation;
 use App\Models\Intern;
 use App\Models\InternshipType;
@@ -189,6 +190,99 @@ it('zeigt Schnitte und Zähler auf der Bogen-Übersicht', function () {
         ]);
 });
 
+/*
+ * Auszählung der Belegkarte (Konzept, Kapitel 5, Belegkarte; Roadmap-Schritt 7, Teil 3).
+ * Noch als todo markiert: Ist eine Methode fertig, ->todo() entfernen, dann läuft ihr Test.
+ */
+
+it('zählt die Tageskarten als Beobachtungstage', function () {
+    $result = evaluationResultWithDailyCards([[], [], []]);
+
+    expect($result->observationDays())->toBe(3);
+})->todo();
+
+it('hat ohne Bewertung 0 Beobachtungstage', function () {
+    $result = new EvaluationResult(null, InternshipType::factory()->make());
+
+    expect($result->observationDays())->toBe(0);
+})->todo();
+
+it('summiert ein Kürzel über alle Tageskarten', function () {
+    $result = evaluationResultWithDailyCards([
+        ['needed_push_count' => 2, 'asked_unprompted_count' => 1],
+        ['needed_push_count' => 1],
+        [],
+    ]);
+
+    expect($result->observationSum('needed_push_count'))->toBe(3)
+        ->and($result->observationSum('asked_unprompted_count'))->toBe(1)
+        ->and($result->observationSum('extra_initiative_count'))->toBe(0);
+})->todo();
+
+it('hat ohne Tageskarten bei jedem Kürzel die Summe 0', function () {
+    $result = evaluationResultWithDailyCards([]);
+
+    foreach (array_keys(DailyCard::COUNT_FIELDS) as $countField) {
+        expect($result->observationSum($countField))->toBe(0);
+    }
+})->todo();
+
+it('zählt beim TE-Anteil die Tage mit TE, nicht die Striche', function () {
+    // 2 von 4 Tagen mit TE. Mit den Strichen wären es 3 ÷ 4.
+    $result = evaluationResultWithDailyCards([
+        ['self_tested_count' => 2],
+        [],
+        ['self_tested_count' => 1],
+        [],
+    ]);
+
+    expect($result->selfTestedShare())->toBe(0.5);
+})->todo();
+
+it('rundet den TE-Anteil nicht', function () {
+    $result = evaluationResultWithDailyCards([['self_tested_count' => 1], [], []]);
+
+    expect($result->selfTestedShare())->toBe(1 / 3);
+})->todo();
+
+it('lässt den TE-Anteil ohne Beobachtungstage leer', function () {
+    expect(evaluationResultWithDailyCards([])->selfTestedShare())->toBeNull();
+})->todo();
+
+it('teilt bei AN je Tag die Striche durch die Beobachtungstage', function () {
+    $result = evaluationResultWithDailyCards([['needed_push_count' => 2], ['needed_push_count' => 1], [], []]);
+
+    expect($result->neededPushPerDay())->toBe(0.75);
+})->todo();
+
+it('rundet AN je Tag auf zwei Stellen', function () {
+    $result = evaluationResultWithDailyCards([['needed_push_count' => 1], [], []]);
+
+    expect($result->neededPushPerDay())->toBe(0.33);
+})->todo();
+
+it('lässt AN je Tag ohne Beobachtungstage leer', function () {
+    expect(evaluationResultWithDailyCards([])->neededPushPerDay())->toBeNull();
+})->todo();
+
+it('rechnet die Belegkarte der Beispielzeile aus der Excel nach', function () {
+    $this->seed();
+    $intern = Intern::where('last_name', 'Praktikant')->sole()->load('evaluation.dailyCards');
+
+    $result = $intern->evaluationResult();
+
+    // In der Excel: 10 Beobachtungstage, NF 4, TE 6, AN 1, KO 3, SF 2, EI 2, TE-Anteil 60 %, AN je Tag 0,10
+    expect($result->observationDays())->toBe(10)
+        ->and($result->observationSum('asked_unprompted_count'))->toBe(4)
+        ->and($result->observationSum('self_tested_count'))->toBe(6)
+        ->and($result->observationSum('needed_push_count'))->toBe(1)
+        ->and($result->observationSum('talked_to_colleagues_count'))->toBe(3)
+        ->and($result->observationSum('found_own_errors_count'))->toBe(2)
+        ->and($result->observationSum('extra_initiative_count'))->toBe(2)
+        ->and($result->selfTestedShare())->toBe(0.6)
+        ->and($result->neededPushPerDay())->toBe(0.1);
+})->todo();
+
 /**
  * Die Auswertung einer Bewertung mit den angegebenen Noten je Bereich. "n.b." heißt nicht beobachtet.
  *
@@ -232,4 +326,23 @@ function evaluationResultWithGrades(
     }
 
     return new EvaluationResult($evaluation->load('scores.criterion'), $internshipType);
+}
+
+/**
+ * Die Auswertung einer Bewertung mit den angegebenen Tageskarten T1, T2, …
+ *
+ * Je Karte nur die Zählfelder, die nicht 0 sind, z. B. ['self_tested_count' => 2]. Alle anderen sind 0.
+ *
+ * @param  list<array<string, int>>  $dailyCards
+ */
+function evaluationResultWithDailyCards(array $dailyCards): EvaluationResult
+{
+    $internshipType = InternshipType::factory()->create();
+    $evaluation = Evaluation::factory()->for(Intern::factory()->for($internshipType))->create();
+
+    foreach ($dailyCards as $index => $counts) {
+        DailyCard::factory()->for($evaluation)->withoutObservations()->create(['day_number' => $index + 1, ...$counts]);
+    }
+
+    return new EvaluationResult($evaluation->load('dailyCards'), $internshipType);
 }

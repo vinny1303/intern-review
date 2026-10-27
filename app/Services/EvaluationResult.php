@@ -4,10 +4,12 @@ namespace App\Services;
 
 use App\Enums\CriterionArea;
 use App\Models\Criterion;
+use App\Models\DailyCard;
 use App\Models\Evaluation;
 use App\Models\InternshipType;
 use App\Models\Score;
 use Illuminate\Support\Collection;
+use LogicException;
 
 /**
  * Die Auswertung eines Bogens (Konzept, Kapitel 5, Auswertung).
@@ -17,6 +19,7 @@ use Illuminate\Support\Collection;
  * Ändert sich eine Note, stimmt der Schnitt sofort.
  *
  * Erwartet die Noten samt Kriterium, also vorher evaluation.scores.criterion laden.
+ * Für die Auszählung der Belegkarte zusätzlich evaluation.dailyCards.
  * Die Zielgruppe entscheidet mit, welche Regeln gelten (z. B. ob es einen Eichteil gibt).
  */
 class EvaluationResult
@@ -158,6 +161,68 @@ class EvaluationResult
     }
 
     /**
+     * Beobachtungstage: Anzahl der Tageskarten.
+     *
+     * Später kommen 5 je Wochenkarte dazu (O16, Roadmap-Schritt 14). Ohne Bewertung oder ohne Karten 0.
+     * Geteilt wird erst in den Anteilen, die fangen die 0 selbst ab.
+     *
+     * In der Excel von Hand eingetragen (Spalte J), keine Formel.
+     */
+    public function observationDays(): int
+    {
+        // Hinweis: dailyCards() weiter unten liefert die Karten, ohne Bewertung eine leere Liste.
+        throw new LogicException('Beobachtungstage: noch nicht umgesetzt.');
+    }
+
+    /**
+     * Summe eines Kürzels über alle Tageskarten, z. B. observationSum('needed_push_count') für AN.
+     *
+     * Erlaubt sind die Spalten aus DailyCard::COUNT_FIELDS. Ohne Karten 0.
+     *
+     * In der Excel von Hand eingetragen (Spalten K bis P, also NF bis EI), keine Formel.
+     */
+    public function observationSum(string $countField): int
+    {
+        // Hinweis: Eine Collection kann sum('spaltenname').
+        throw new LogicException('Summe je Kürzel: noch nicht umgesetzt.');
+    }
+
+    /**
+     * TE-Anteil: Tage mit TE ÷ Beobachtungstage, als Anteil von 0 bis 1 (0,6 heißt 60 %).
+     *
+     * Vorläufig (O15) zählen die Tage mit mindestens einem TE, nicht die Striche. Sonst könnte der
+     * Anteil über 100 % liegen. Bei 0 Beobachtungstagen null (leer), damit nicht durch 0 geteilt wird.
+     * Nicht gerundet, wie in der Excel. Gerundet wird erst in der Anzeige.
+     *
+     * In der Excel: =IF(OR($J4="",$L4=""),"",$L4/$J4)
+     * - $J4 sind die Beobachtungstage   → observationDays()
+     * - $L4 ist dort die Summe der TE-Striche, bei uns die Zahl der Tage mit TE (O15)
+     * - steht in $J4 eine 0, zeigt die Excel #DIV/0!, bei uns ist es null
+     */
+    public function selfTestedShare(): ?float
+    {
+        // Hinweis: erst die 0 abfangen, dann die Karten mit self_tested_count > 0 zählen, dann teilen.
+        throw new LogicException('TE-Anteil: noch nicht umgesetzt.');
+    }
+
+    /**
+     * AN je Tag: Summe AN ÷ Beobachtungstage, auf 2 Stellen gerundet.
+     *
+     * Hier zählen die Striche, nicht die Tage. Bei 0 Beobachtungstagen null (leer), damit nicht
+     * durch 0 geteilt wird.
+     *
+     * In der Excel: =IF(OR($J4="",$M4=""),"",ROUND($M4/$J4,2))
+     * - $J4 sind die Beobachtungstage   → observationDays()
+     * - $M4 ist die Summe AN            → observationSum('needed_push_count')
+     * - ROUND(…, 2)                     → round(…, 2)
+     * - steht in $J4 eine 0, zeigt die Excel #DIV/0!, bei uns ist es null
+     */
+    public function neededPushPerDay(): ?float
+    {
+        throw new LogicException('AN je Tag: noch nicht umgesetzt.');
+    }
+
+    /**
      * Wie oft eine Note vorkommt: ohne Bereich über alle, sonst nur in diesem Bereich.
      */
     private function countGrade(int $grade, ?CriterionArea $area = null): int
@@ -217,6 +282,16 @@ class EvaluationResult
     private function storedScores(): Collection
     {
         return $this->evaluation?->scores ?? new Collection;
+    }
+
+    /**
+     * Die Tageskarten der Bewertung, nach Tag sortiert. Ohne Bewertung eine leere Liste, dann ist alles 0.
+     *
+     * @return Collection<int, DailyCard>
+     */
+    private function dailyCards(): Collection
+    {
+        return $this->evaluation?->dailyCards ?? new Collection;
     }
 
     /**
