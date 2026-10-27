@@ -182,3 +182,10 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
 - **Code:** `saveScore()` im Controller speichert eine Einzelnote für beide Seiten.
 - **Tests:** Die zwei Tests, die beim letzten Schritt auf „ohne Eichteil“ eingeschränkt wurden, sind wieder wie vorher. Auf der Seite Einzelnoten lässt sich der Prüfblick nie vergeben.
 - **Stand:** 151 Tests grün.
+
+### 27.10.2026: Ablauf der Endabnahme (O26), als Vorschlag
+
+- **Ablauf:** in Arbeit → „Bewertung abschließen“ (Betreuer, Bewertungsvorschlag) → zur Prüfung, für den Betreuer gesperrt → „Freigeben“ (Leiter, Endabnahme) → freigegeben, für alle gesperrt.
+- **Buttons statt eines Datumsfelds.** Ein Vertipper beim Datum soll den Bogen nicht sperren.
+- **Noch beim Betreuer nachfragen:** Zurückgeben durch den Leiter? Leiter als eigener Betreuer?
+- Gebaut wird das erst mit Roadmap-Schritt 10.

@@ -101,7 +101,8 @@ Es gibt keine Rollen-Spalte. Die Rolle ergibt sich aus den Daten:
 | Praktikant ansehen | eigene | alle der Abteilung |
 | Kopfdaten bearbeiten | eigene | offen |
 | Bewertung erfassen und bearbeiten | eigene | nur ansehen (O3), außer er ist selbst Betreuer |
-| Endabnahme (Freigabe) | offen (O26) | offen (O26) |
+| Bewertung abschließen (Bewertungsvorschlag) | eigene (Vorschlag, O26) | – |
+| Freigeben (Endabnahme) | – | alle der Abteilung (Vorschlag, O26) |
 | Übersicht (Matrix) | eigene | alle der Abteilung |
 
 Beim Anlegen wählt der Abteilungsleiter den Betreuer aus den Mitgliedern seiner Abteilung (siehe O11).
@@ -298,7 +299,7 @@ Wegen der späteren Integration in die Plattform gilt:
 | O23 | Praxissemester: 10 Tageskarten (T1 bis T10), danach 7 Wochenkarten (W3 bis W9)? | ja |
 | O24 | Wie funktionieren Tages- und Wochenkarten in der Anwendung? Idee: Auf der Belegkarte fügt man eine Tageskarte oder Wochenkarte hinzu. | offen, Entwurf mit Roadmap-Schritt 7 |
 | O25 | Die Schwelle bleibt ohne Zielgruppe leer. Ist die Zielgruppe also optional? | nein, die Zielgruppe ist Pflicht (nicht nullable) |
-| O26 | Wer macht die Endabnahme? Laut Bewertungsmaske schlägt der Betreuer vor und der Abteilungsleiter nimmt ab („Die Abteilungsleitung gibt frei“). Heute trägt der Betreuer das Datum selbst ein. | offen |
+| O26 | Wer macht die Endabnahme? Laut Bewertungsmaske schlägt der Betreuer vor (Bewertungsvorschlag) und der Abteilungsleiter nimmt ab (Endabnahme, „Die Abteilungsleitung gibt frei“). Heute trägt der Betreuer das Datum selbst ein. | Vorschlag, noch beim Betreuer bestätigen: **in Arbeit** → Betreuer klickt „Bewertung abschließen“ (Datum setzt die Anwendung) → **zur Prüfung**, für den Betreuer gesperrt → Leiter klickt „Freigeben“ (Endabnahme mit Datum) → **freigegeben**, für alle gesperrt (O4). Noch zu klären: Kann der Leiter einen Bogen zurückgeben? Was gilt, wenn der Leiter selbst Betreuer ist (O11)? |
 | O27 | Die Beispielzeile der Excel ist ein Azubi-Anwärter, hat aber einen ausgefüllten Eichteil. Die Excel rechnet deshalb den Prüfblick 3 mit ein: fachlich 3,14. Nach den Regeln gibt es beim Azubi-Anwärter keinen Eichteil: fachlich 3,17. Welcher Wert gilt beim Nachrechnen? | offen. Die Anwendung rechnet nach den Regeln (3,17) |
 | O28 | Prüfblick beim Azubi-Anwärter: Die Dokumentation (10) sagt „leer“, die Bewertungsmaske (08) sagt „n.b.“. Bei n.b. zählt er in „n.b. gesamt“ und bei „Belastbar?“ mit. | offen |
 | O29 | In der Excel ist `"" >= 3` WAHR (Text gilt als größer als jede Zahl). Ohne persönliche Noten erfüllt eine Festanstellung dort „persönlich ≥ 3“. Nach dem Text der Regel nicht. Was gilt? | offen |
