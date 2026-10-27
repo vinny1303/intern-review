@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\EvaluationRecommendation;
 use App\Models\Department;
 use App\Models\Evaluation;
 use App\Models\Intern;
@@ -47,14 +48,14 @@ class SaveCalibrationTest extends TestCase
 
     public function test_saving_again_updates_the_existing_evaluation(): void
     {
-        Evaluation::factory()->for($this->intern)->create(['found_error_obvious' => false, 'observation_days' => 10]);
+        Evaluation::factory()->for($this->intern)->create(['found_error_obvious' => false, 'recommendation' => EvaluationRecommendation::Pursue]);
 
         $this->actingAs($this->mentor)
             ->put(route('interns.evaluation.calibration.update', $this->intern), ['found_error_obvious' => '1']);
 
         $this->assertDatabaseCount('evaluations', 1);
         $this->assertTrue($this->intern->evaluation->found_error_obvious);
-        $this->assertSame(10, $this->intern->evaluation->observation_days);
+        $this->assertSame(EvaluationRecommendation::Pursue, $this->intern->evaluation->recommendation);
     }
 
     public function test_only_yes_no_or_empty_is_accepted(): void

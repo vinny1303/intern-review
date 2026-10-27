@@ -27,6 +27,7 @@ it('lässt einen zweiten Betreuer keine Seite eines fremden Bogens öffnen', fun
     'Belegkarte' => 'interns.evaluation.observations',
     'Einzelnoten' => 'interns.evaluation.scores',
     'Entscheidung' => 'interns.evaluation.decision',
+    'Neue Tageskarte' => 'interns.evaluation.daily-cards.create',
 ]);
 
 it('lässt einen zweiten Betreuer in einem fremden Bogen nichts speichern', function () {

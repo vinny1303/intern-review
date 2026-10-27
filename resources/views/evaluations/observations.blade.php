@@ -4,30 +4,63 @@
     <h1>Belegkarte</h1>
     <x-intern-header :intern="$intern" compact />
 
-    <p>Am letzten Tag auszählen: An wie vielen Tagen wurde beobachtet, und wie oft kam es vor? 0 heißt „nichts“.</p>
+    @if (session('status'))
+        <p class="bg-green-50 px-3 py-2 text-green-800">{{ session('status') }}</p>
+    @endif
 
-    <form method="POST" action="{{ route('interns.evaluation.observations.update', $intern) }}">
-        @csrf
-        @method('PUT')
+    <p>
+        Je Beobachtungstag eine Tageskarte, T1 bis T{{ $maxDailyCards }}. Je Kürzel die Anzahl Striche, Mehrfachnennung erlaubt.
+        Beobachtungstage und Summen rechnet die Anwendung aus (folgt mit der Auszählung).
+    </p>
 
-        @foreach ([
-            'observation_days' => 'Beobachtungstage',
-            'asked_unprompted_count' => 'NF – von selbst nachgefragt',
-            'self_tested_count' => 'TE – vor Fertigmeldung selbst getestet, Sonderfall benannt',
-            'needed_push_count' => 'AN – musste angeschoben werden',
-            'talked_to_colleagues_count' => 'KO – fachlich mit Kollegen geredet',
-            'found_own_errors_count' => 'SF – Fehler selbst gefunden, ohne Hinweis',
-            'extra_initiative_count' => 'EI – ergänzt oder verbessert, ohne dass es dran stand',
-        ] as $field => $label)
-            <label for="{{ $field }}">{{ $label }}</label>
-            <input id="{{ $field }}" type="number" name="{{ $field }}" min="0" max="255" value="{{ old($field, $evaluation?->$field ?? 0) }}">
-            @error($field)
-                <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
-            @enderror
-        @endforeach
+    <p class="text-gray-500">
+        {{ collect($countFields)->map(fn (array $countField): string => $countField['code'].' '.$countField['meaning'])->implode(' · ') }}
+    </p>
 
-        <p class="text-gray-500">TE-Anteil und AN je Tag werden daraus berechnet (folgt mit der Auswertung).</p>
+    <h2>Tageskarten</h2>
 
-        <button type="submit">Speichern</button>
-    </form>
+    @if ($dailyCards->isEmpty())
+        <p>Noch keine Tageskarte.</p>
+    @else
+        <table>
+            <thead>
+                <tr>
+                    <th>Tag</th>
+                    <th>Datum</th>
+                    @foreach ($countFields as ['code' => $code, 'meaning' => $meaning])
+                        <th title="{{ $meaning }}">{{ $code }}</th>
+                    @endforeach
+                    <th>Was ist aufgefallen?</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($dailyCards as $dailyCard)
+                    <tr>
+                        <td>T{{ $dailyCard->day_number }}</td>
+                        <td>{{ $dailyCard->observed_on->format('d.m.Y') }}</td>
+                        @foreach (array_keys($countFields) as $field)
+                            <td>{{ $dailyCard->$field }}</td>
+                        @endforeach
+                        <td>{{ $dailyCard->note }}</td>
+                        <td class="whitespace-nowrap">
+                            <a href="{{ route('interns.evaluation.daily-cards.edit', [$intern, $dailyCard]) }}">Bearbeiten</a>
+                            <form method="POST" action="{{ route('interns.evaluation.daily-cards.destroy', [$intern, $dailyCard]) }}" class="ml-3 inline"
+                                  onsubmit="return confirm('Tageskarte T{{ $dailyCard->day_number }} wirklich löschen?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="mt-0 bg-transparent p-0 text-red-700 underline hover:bg-transparent hover:text-red-900">Löschen</button>
+                            </form>
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    @endif
+
+    @if ($dailyCards->count() < $maxDailyCards)
+        <p><a href="{{ route('interns.evaluation.daily-cards.create', $intern) }}">+ Tageskarte</a></p>
+    @else
+        <p class="text-gray-500">Alle {{ $maxDailyCards }} Tageskarten sind angelegt.</p>
+    @endif
 </x-layout>

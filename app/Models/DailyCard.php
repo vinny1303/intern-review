@@ -26,6 +26,20 @@ class DailyCard extends Model
     use HasFactory;
 
     /**
+     * Die sechs Zählspalten mit Kürzel und Bedeutung, in der Reihenfolge der Belegkarte.
+     *
+     * @var array<string, array{code: string, meaning: string}>
+     */
+    public const COUNT_FIELDS = [
+        'asked_unprompted_count' => ['code' => 'NF', 'meaning' => 'von selbst nachgefragt'],
+        'self_tested_count' => ['code' => 'TE', 'meaning' => 'vor der Fertigmeldung selbst getestet, Sonderfall benannt'],
+        'needed_push_count' => ['code' => 'AN', 'meaning' => 'musste angeschoben werden'],
+        'talked_to_colleagues_count' => ['code' => 'KO', 'meaning' => 'fachlich mit Kollegen geredet'],
+        'found_own_errors_count' => ['code' => 'SF', 'meaning' => 'Fehler selbst gefunden, ohne Hinweis'],
+        'extra_initiative_count' => ['code' => 'EI', 'meaning' => 'ergänzt oder verbessert, ohne dass es dran stand'],
+    ];
+
+    /**
      * Startwerte, passend zur Datenbank: Eine neue Tageskarte hat noch keine Striche.
      *
      * @var array<string, int>

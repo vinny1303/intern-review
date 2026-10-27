@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DailyCardController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EvaluationController;
 use App\Http\Controllers\InternController;
@@ -24,12 +25,21 @@ Route::middleware('auth')->group(function () {
         Route::get('/', 'show')->name('show');
         Route::get('/calibration', 'editCalibration')->name('calibration');
         Route::put('/calibration', 'updateCalibration')->name('calibration.update');
-        Route::get('/observations', 'editObservations')->name('observations');
-        Route::put('/observations', 'updateObservations')->name('observations.update');
+        Route::get('/observations', 'showObservations')->name('observations');
         Route::get('/scores', 'editScores')->name('scores');
         Route::put('/scores', 'updateScores')->name('scores.update');
         Route::get('/decision', 'editDecision')->name('decision');
         Route::put('/decision', 'updateDecision')->name('decision.update');
     });
+
+    // Tageskarten der Belegkarte. scopeBindings: Die Karte muss zu diesem Praktikanten gehören, sonst 404.
+    Route::prefix('/interns/{intern}/evaluation/daily-cards')->name('interns.evaluation.daily-cards.')->controller(DailyCardController::class)->scopeBindings()->group(function () {
+        Route::get('/create', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{dailyCard}/edit', 'edit')->name('edit');
+        Route::put('/{dailyCard}', 'update')->name('update');
+        Route::delete('/{dailyCard}', 'destroy')->name('destroy');
+    });
+
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 });

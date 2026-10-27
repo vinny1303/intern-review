@@ -49,6 +49,16 @@ class InternshipDuration extends Model
     }
 
     /**
+     * Wie viele Tageskarten es höchstens gibt: je Arbeitstag in Woche 1 und 2 eine.
+     *
+     * Bei einer Woche T1 bis T5, ab zwei Wochen T1 bis T10. Ab Woche 3 folgen Wochenkarten.
+     */
+    public function maxDailyCards(): int
+    {
+        return min($this->weeks, 2) * 5;
+    }
+
+    /**
      * Die Praktikanten mit dieser Dauer.
      *
      * @return HasMany<Intern, $this>

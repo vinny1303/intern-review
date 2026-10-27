@@ -6,9 +6,9 @@ use App\Enums\CriterionArea;
 use App\Enums\EvaluationRecommendation;
 use App\Http\Requests\UpdateCalibrationRequest;
 use App\Http\Requests\UpdateDecisionRequest;
-use App\Http\Requests\UpdateObservationsRequest;
 use App\Http\Requests\UpdateScoresRequest;
 use App\Models\Criterion;
+use App\Models\DailyCard;
 use App\Models\Evaluation;
 use App\Models\Intern;
 use App\Models\Score;
@@ -23,6 +23,7 @@ use Illuminate\View\View;
  * Die Bewertung eines Praktikanten: eine Übersicht und je Abschnitt eine Seite zum Ausfüllen.
  *
  * Jeder Abschnitt hat eine edit-Methode (Formular anzeigen) und eine update-Methode (speichern).
+ * Ausnahme ist die Belegkarte: Sie listet die Tageskarten, die der DailyCardController einzeln speichert.
  * Die Bewertung wird beim ersten Speichern automatisch angelegt.
  */
 class EvaluationController extends Controller
@@ -34,7 +35,7 @@ class EvaluationController extends Controller
     {
         Gate::authorize('view', $intern);
 
-        $intern->load(['mentor', 'internshipType', 'internshipDuration', 'evaluation.scores.criterion']);
+        $intern->load(['mentor', 'internshipType', 'internshipDuration', 'evaluation.scores.criterion', 'evaluation.dailyCards']);
 
         $evaluation = $intern->evaluation;
         $result = $intern->evaluationResult();
@@ -48,7 +49,7 @@ class EvaluationController extends Controller
                     'status' => $this->calibrationStatus($intern, $result),
                     'route' => $intern->internshipType->has_calibration ? 'interns.evaluation.calibration' : null,
                 ],
-                ['title' => 'Belegkarte', 'status' => $this->observationsStatus($evaluation), 'route' => 'interns.evaluation.observations'],
+                ['title' => 'Belegkarte', 'status' => $this->observationsStatus($intern), 'route' => 'interns.evaluation.observations'],
                 ['title' => 'Einzelnoten', 'status' => $this->scoresStatus($evaluation), 'route' => 'interns.evaluation.scores'],
                 ['title' => 'Entscheidung', 'status' => $this->decisionStatus($evaluation), 'route' => 'interns.evaluation.decision'],
             ],
@@ -101,21 +102,17 @@ class EvaluationController extends Controller
     }
 
     /**
-     * Abschnitt Belegkarte: Beobachtungstage und ausgezählte Beobachtungen.
+     * Abschnitt Belegkarte: die Tageskarten T1, T2, … mit Links zum Anlegen, Ändern und Löschen.
      */
-    public function editObservations(Intern $intern): View
+    public function showObservations(Intern $intern): View
     {
-        return $this->sectionView('evaluations.observations', $intern);
-    }
+        $intern->load('internshipDuration');
 
-    /**
-     * Speichert den Abschnitt Belegkarte.
-     */
-    public function updateObservations(UpdateObservationsRequest $request, Intern $intern): RedirectResponse
-    {
-        $this->evaluationFor($intern)->update($request->validated());
-
-        return $this->backToOverview($intern, 'Belegkarte gespeichert.');
+        return $this->sectionView('evaluations.observations', $intern, [
+            'dailyCards' => $intern->evaluation?->dailyCards ?? collect(),
+            'maxDailyCards' => $intern->internshipDuration->maxDailyCards(),
+            'countFields' => DailyCard::COUNT_FIELDS,
+        ]);
     }
 
     /**
@@ -269,15 +266,17 @@ class EvaluationController extends Controller
     }
 
     /**
-     * Stand der Belegkarte, z. B. "10 Beobachtungstage erfasst".
+     * Stand der Belegkarte, z. B. "6 von 10 Tageskarten".
      */
-    private function observationsStatus(?Evaluation $evaluation): string
+    private function observationsStatus(Intern $intern): string
     {
-        if (($evaluation?->observation_days ?? 0) === 0) {
+        $dailyCardCount = $intern->evaluation?->dailyCards->count() ?? 0;
+
+        if ($dailyCardCount === 0) {
             return 'noch nicht ausgefüllt';
         }
 
-        return $evaluation->observation_days.' Beobachtungstage erfasst';
+        return $dailyCardCount.' von '.$intern->internshipDuration->maxDailyCards().' Tageskarten';
     }
 
     /**

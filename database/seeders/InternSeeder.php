@@ -41,7 +41,6 @@ class InternSeeder extends Seeder
             ->for($azubi)
             ->for($twoWeeks)
             ->has(Evaluation::factory()->state([
-                'observation_days' => 6,
                 'found_error_obvious' => true,
                 'found_error_edge_case' => false,
                 'found_error_illogical' => false,
@@ -88,13 +87,6 @@ class InternSeeder extends Seeder
         ]);
 
         $evaluation = $intern->evaluation()->create([
-            'observation_days' => 10,
-            'asked_unprompted_count' => 4,
-            'self_tested_count' => 6,
-            'needed_push_count' => 1,
-            'talked_to_colleagues_count' => 3,
-            'found_own_errors_count' => 2,
-            'extra_initiative_count' => 2,
             'found_error_obvious' => true,
             'found_error_edge_case' => true,
             'found_error_illogical' => false,

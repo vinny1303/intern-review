@@ -10,7 +10,7 @@ return new class extends Migration
      * Run the migrations.
      *
      * abgeleitete Werte (Durchschnitt, Schwelle, Empfehlung) werden berechnet, nicht hinterlegt
-     * Belegkarte startet bei 0, 0 heißt "nichts gezählt"
+     * die Belegkarte steht in den Tageskarten (daily_cards), ihre Summen werden ebenfalls berechnet
      * Eichteil und Entscheidung sind nullable, weil leer dort "noch offen" bedeutet
      * und die Evaluation Stück für Stück ausgefüllt wird
      */
@@ -20,15 +20,6 @@ return new class extends Migration
             $table->id();
             // Unique: ein Praktikant hat maximal eine Evaluation (1:1)
             $table->foreignId('intern_id')->unique()->constrained()->cascadeOnDelete();
-
-            // Belegkarte (am letzten Tag gezählt)
-            $table->unsignedTinyInteger('observation_days')->default(0);
-            $table->unsignedTinyInteger('asked_unprompted_count')->default(0);          // NF
-            $table->unsignedTinyInteger('self_tested_count')->default(0);               // TE
-            $table->unsignedTinyInteger('needed_push_count')->default(0);               // AN
-            $table->unsignedTinyInteger('talked_to_colleagues_count')->default(0);      // KO
-            $table->unsignedTinyInteger('found_own_errors_count')->default(0);          // SF
-            $table->unsignedTinyInteger('extra_initiative_count')->default(0);          // EI
 
             // Eichteil: wurde der eingebaute Fehler gefunden?
             $table->boolean('found_error_obvious')->nullable();

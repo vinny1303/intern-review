@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable([
@@ -124,5 +125,17 @@ class Intern extends Model
     public function evaluation(): HasOne
     {
         return $this->hasOne(Evaluation::class);
+    }
+
+    /**
+     * Die Tageskarten aus der Bewertung des Praktikanten, über die Bewertung hinweg.
+     *
+     * Damit findet Laravel in den Routen eine Tageskarte nur unter den Karten dieses Praktikanten.
+     *
+     * @return HasManyThrough<DailyCard, Evaluation, $this>
+     */
+    public function dailyCards(): HasManyThrough
+    {
+        return $this->hasManyThrough(DailyCard::class, Evaluation::class);
     }
 }

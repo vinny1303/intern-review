@@ -18,7 +18,7 @@ Vorgabe aus der Praxisaufgabe (Stand 20.10.2026): Ein Schritt nach dem anderen, 
 | 4 | Praktikant anlegen, Liste, Detailansicht | Ein Praktikant lässt sich anlegen und wiederfinden | ✔ Das Bearbeiten der Kopfdaten fehlt noch (F2). |
 | 5 | Noten erfassen | Sechzehn Kriterien lassen sich setzen, n.b. eingeschlossen | ✔ 15 von Hand, der Prüfblick rechnet sich und lässt sich überschreiben. |
 | 6 | Die drei Schnitte | n.b. verändert den Schnitt nicht | ✔ `EvaluationResult::average()`, sichtbar auf der Bogen-Übersicht und in der Matrix. Der Prüfblick fehlt noch (Schritt 8). |
-| 7 | Belegkarte, Tageskarte | Summen und die beiden Kennzahlen stimmen | offen: Bisher werden nur die Summen von Hand eingetragen. Künftig kommen sie aus Tages- und Wochenkarten (Konzept, Kapitel 5). |
+| 7 | Belegkarte, Tageskarte | Summen und die beiden Kennzahlen stimmen | teilweise: Tageskarten lassen sich anlegen, ändern und löschen. Die Auszählung (Summen, TE-Anteil, AN je Tag) folgt in Teil 3. |
 | 8 | Eichteil und Prüfblick | Leerer Eichteil lässt Prüfblick leer | ✔ Treffer und Prüfblick in `EvaluationResult`, Eichteil nur bei Zielgruppen mit Eichteil. |
 | 9 | Belastbar?, Schwelle, Vorschlag | Ein Durchlauf je Zielgruppe stimmt mit 10 überein | offen |
 | 10 | Empfehlung und Abweichung | „abweichend“ erscheint, wenn es soll | teilweise: Die Empfehlung wird gespeichert. „abweichend“ braucht den Vorschlag aus Schritt 9. |
@@ -202,3 +202,16 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
 - **Testdaten:** Der Beispiel-Praktikant hat 10 Tageskarten, deren Summen genau die Belegkarte der Excel ergeben. Ben hat 6.
 - **Übergang:** Bis Teil 2 gibt es die alten 7 Spalten noch, also kurz zwei Wahrheiten. Teil 2 entfernt sie.
 - **Stand:** 155 Tests grün.
+
+### 27.10.2026: Belegkarte mit Tageskarten, Teil 2 (Oberfläche)
+
+- **Seite Belegkarte:** Liste der Tageskarten mit „+ Tageskarte“, Bearbeiten und Löschen (mit Rückfrage). Die Übersicht zeigt z. B. „6 von 10 Tageskarten“.
+- **Regeln:**
+  - Die Nummer vergibt die Anwendung, die kleinste freie. Nach dem Löschen von T3 wird die nächste Karte wieder T3.
+  - Das Datum ist Pflicht und liegt im Praktikum. Vorbelegt ist heute, wenn heute im Praktikum liegt.
+  - Je Datum höchstens eine Tageskarte, sonst zählte ein Tag doppelt.
+  - Höchstens 5 Karten bei einer Woche, sonst 10.
+  - Leere Zählfelder zählen als 0.
+- **Fremde Karten:** Eine Karte aus der Adresse muss zum Praktikanten gehören, sonst 404 (`scopeBindings()` in den Routen).
+- **Entfernt:** das alte Formular mit den 7 Summen, `UpdateObservationsRequest`, die 7 Spalten an `evaluations` und `SaveObservationsTest`.
+- **Stand:** 162 Tests grün. Nach dem Pull einmal `php artisan migrate:fresh --seed`.

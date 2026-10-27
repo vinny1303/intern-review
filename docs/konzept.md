@@ -143,6 +143,7 @@ Die Belegkarte hält Beobachtungen fest, während sie passieren. Am Ende wird au
 
 - **Tageskarte** für jeden Beobachtungstag in Woche 1 und 2: T1 bis T10, bei einer Woche T1 bis T5. Je Kürzel die Anzahl (Mehrfachnennung erlaubt), dazu ein Satz „Was ist heute aufgefallen“.
 - **Wochenkarte** ab Woche 3, gleiche Kürzel je Woche, dazu ein bis zwei Sätze. Praxissemester: W3 bis W9, zusätzlich abgeschlossene Tickets und die Reviewbefunde F, T, A, D, S, W. Bei 3 Wochen: eine Wochenkarte W3 (O18).
+- **In der Anwendung** (O24): Die Seite Belegkarte listet die Tageskarten. Über „+ Tageskarte“ legt der Betreuer eine neue an, jede lässt sich bearbeiten und löschen. Die Nummer T1, T2, … vergibt die Anwendung (die kleinste freie). Das Datum ist Pflicht, mit heute vorbelegt und liegt im Praktikum. Je Datum gibt es höchstens eine Tageskarte, sonst zählte ein Tag doppelt.
 - **Beobachtungstage** = Anzahl Tageskarten + 5 × Anzahl Wochenkarten (O16).
 - **Summen** je Kürzel über alle Karten. Beobachtungstage und Summen werden berechnet, nicht eingetragen.
 - **TE-Anteil** = Tage mit TE ÷ Beobachtungstage. *Vorläufig* (O15): gezählt werden Tage mit mindestens einem TE, nicht die Striche, sonst könnte der Anteil über 100 % liegen. Die Anwendung zeigt dazu einen Hinweis. *Hinweis:* Über 50 % ist die Schwelle für Note 4 im Testverhalten.
@@ -202,7 +203,7 @@ Das vollständige Diagramm (Krähenfuß-Notation) liegt in [`datenmodell.drawio`
 | **ZIELGRUPPE** | Name, Schwelle gilt?, n.b.-Grenze je Bereich, bis eingetragen?, Eichteil? | ordnet 0..n Praktikanten ein |
 | **DAUER** | Wochen (eindeutig) | legt die Dauer von 0..n Praktikanten fest |
 | **PRAKTIKANT** | Kopfdaten | hat 1 Betreuer, 1 Zielgruppe und 1 Dauer, erhält 0..1 Bewertung |
-| **BEWERTUNG** | Belegkarte, Eichteil, Entscheidung, abgeleitete Werte | gehört zu genau 1 Praktikanten, enthält 0..n Einzelnoten |
+| **BEWERTUNG** | Eichteil, Entscheidung, abgeleitete Werte (darunter die Belegkarte) | gehört zu genau 1 Praktikanten, enthält 0..n Einzelnoten und 0..n Tageskarten |
 | **KRITERIUM** | Bereich, Bezeichnung, Reihenfolge, berechnet?, aktiv | wird in 0..n Einzelnoten bewertet |
 | **EINZELNOTE** | Note 1–4 oder n.b. | je Bewertung und Kriterium höchstens einmal |
 | **TAGESKARTE** | Tag (T1–T10), Datum, Anzahl NF, TE, AN, KO, SF, EI, ein Satz | gehört zu genau 1 Bewertung, je Tag höchstens einmal |
@@ -220,10 +221,10 @@ Der Code ist durchgehend englisch benannt (Laravel-Konvention): Tabellen, Spalte
 | ZIELGRUPPE | `internship_types` | `threshold_applies`, `max_not_observed_per_area`, `requires_end_date` (bis eingetragen), `has_calibration` (Eichteil) |
 | DAUER | `internship_durations` | `weeks` |
 | PRAKTIKANT | `interns` | `first_name`, `last_name`, `start_date` (von), `end_date` (bis), `internship_duration_id` (Dauer), `tasks`, `tool`, `mentor_id` (Betreuer) |
-| BEWERTUNG | `evaluations` | Belegkarte: `observation_days`, `asked_unprompted_count` (NF), `self_tested_count` (TE), `needed_push_count` (AN), `talked_to_colleagues_count` (KO), `found_own_errors_count` (SF), `extra_initiative_count` (EI) · Eichteil: `found_error_obvious`, `found_error_edge_case`, `found_error_illogical` · Entscheidung: `recommendation`, `justification`, `final_review_date` |
+| BEWERTUNG | `evaluations` | Eichteil: `found_error_obvious`, `found_error_edge_case`, `found_error_illogical` · Entscheidung: `recommendation`, `justification`, `final_review_date` |
 | KRITERIUM | `criteria` | `area`, `name`, `sort_order`, `is_calculated`, `active` |
 | EINZELNOTE | `scores` | `grade`, `not_observed` |
-| TAGESKARTE | `daily_cards` | `day_number` (Tag), `observed_on` (Datum), dieselben 6 Zählspalten wie die Belegkarte, `note` (was aufgefallen ist) |
+| TAGESKARTE | `daily_cards` | `day_number` (Tag), `observed_on` (Datum), `asked_unprompted_count` (NF), `self_tested_count` (TE), `needed_push_count` (AN), `talked_to_colleagues_count` (KO), `found_own_errors_count` (SF), `extra_initiative_count` (EI), `note` (was aufgefallen ist) |
 
 Festgelegte Werte (Enums in `app/Enums`). Enums heißen nach Model und Attribut, z. B. `CriterionArea` für `criteria.area`:
 
@@ -299,7 +300,7 @@ Wegen der späteren Integration in die Plattform gilt:
 | O21 | Ist die Auszählung nicht belastbar, werden dann auch die Noten n.b., die aus der Belegkarte kommen (Nachfragen, Testverhalten, Mentoring-Aufwand, Selbstständigkeit, Interaktion im Team, Eigeninitiative)? Oder setzt sie weiter der Betreuer? | offen, finde ich heraus |
 | O22 | Zeitraum: von–bis nur beim Praxissemester, sonst feste Dauer? Und was, wenn ein Praxissemester länger als den Grundtakt von 9 Wochen läuft? | von und Dauer. „bis“ wird nur beim Praxissemester eingetragen, frühestens von + Dauer − 1 Tag (Kapitel 5, Zeitraum) |
 | O23 | Praxissemester: 10 Tageskarten (T1 bis T10), danach 7 Wochenkarten (W3 bis W9)? | ja |
-| O24 | Wie funktionieren Tages- und Wochenkarten in der Anwendung? Idee: Auf der Belegkarte fügt man eine Tageskarte oder Wochenkarte hinzu. | offen, Entwurf mit Roadmap-Schritt 7 |
+| O24 | Wie funktionieren Tages- und Wochenkarten in der Anwendung? Idee: Auf der Belegkarte fügt man eine Tageskarte oder Wochenkarte hinzu. | Tageskarten so gebaut (Kapitel 5, Belegkarte). Wochenkarten folgen mit Roadmap-Schritt 14 |
 | O25 | Die Schwelle bleibt ohne Zielgruppe leer. Ist die Zielgruppe also optional? | nein, die Zielgruppe ist Pflicht (nicht nullable) |
 | O26 | Wer macht die Endabnahme? Laut Bewertungsmaske schlägt der Betreuer vor (Bewertungsvorschlag) und der Abteilungsleiter nimmt ab (Endabnahme, „Die Abteilungsleitung gibt frei“). Heute trägt der Betreuer das Datum selbst ein. | Vorschlag, noch beim Betreuer bestätigen: **in Arbeit** → Betreuer klickt „Bewertung abschließen“ (Datum setzt die Anwendung) → **zur Prüfung**, für den Betreuer gesperrt → Leiter klickt „Freigeben“ (Endabnahme mit Datum) → **freigegeben**, für alle gesperrt (O4). Noch zu klären: Kann der Leiter einen Bogen zurückgeben? Was gilt, wenn der Leiter selbst Betreuer ist (O11)? |
 | O27 | Die Beispielzeile der Excel ist ein Azubi-Anwärter, hat aber einen ausgefüllten Eichteil. Die Excel rechnet deshalb den Prüfblick 3 mit ein: fachlich 3,14. Nach den Regeln gibt es beim Azubi-Anwärter keinen Eichteil: fachlich 3,17. Welcher Wert gilt beim Nachrechnen? | offen. Die Anwendung rechnet nach den Regeln (3,17) |

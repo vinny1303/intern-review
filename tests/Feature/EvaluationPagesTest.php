@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\EvaluationRecommendation;
 use App\Models\Criterion;
+use App\Models\DailyCard;
 use App\Models\Department;
 use App\Models\Evaluation;
 use App\Models\Intern;
@@ -105,18 +106,19 @@ class EvaluationPagesTest extends TestCase
             'found_error_obvious' => true,
             'found_error_edge_case' => true,
             'found_error_illogical' => false,
-            'observation_days' => 10,
             'recommendation' => EvaluationRecommendation::Pursue,
             'final_review_date' => '2026-09-25',
         ]);
         $criteria = Criterion::where('is_calculated', false)->take(2)->get();
         Score::factory()->for($evaluation)->for($criteria[0])->create(['grade' => 3]);
         Score::factory()->for($evaluation)->for($criteria[1])->notObserved()->create();
+        DailyCard::factory()->for($evaluation)->count(2)->create();
+        $maxDailyCards = $this->intern->internshipDuration->maxDailyCards();
 
         $this->actingAs($this->mentor)
             ->get(route('interns.evaluation.show', $this->intern))
             ->assertSee('2 von 3 Fehlern gefunden')
-            ->assertSee('10 Beobachtungstage erfasst')
+            ->assertSee("2 von {$maxDailyCards} Tageskarten")
             ->assertSee('2 von 15 Kriterien bewertet, davon 1× n.b.')
             ->assertSee('Empfehlung: weiterverfolgen · Endabnahme am 25.09.2026');
     }

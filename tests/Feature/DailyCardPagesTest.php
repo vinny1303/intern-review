@@ -1,0 +1,220 @@
+<?php
+
+use App\Models\DailyCard;
+use App\Models\Department;
+use App\Models\Evaluation;
+use App\Models\Intern;
+use App\Models\InternshipDuration;
+use App\Models\User;
+
+/*
+ * Tageskarten auf der Seite Belegkarte (Roadmap-Schritt 7, Teil 2: Oberfläche).
+ * Der Betreuer legt je Beobachtungstag eine Karte an, ändert oder löscht sie.
+ * Die Nummer T1, T2, … vergibt die Anwendung.
+ */
+
+beforeEach(function () {
+    $this->mentor = User::factory()->for(Department::factory())->create();
+    $this->intern = internWithDuration($this->mentor, weeks: 2);
+});
+
+it('listet die Tageskarten nach Tag und bietet eine neue an', function () {
+    $evaluation = Evaluation::factory()->for($this->intern)->create();
+    DailyCard::factory()->for($evaluation)->create(['day_number' => 2, 'observed_on' => '2026-10-20', 'note' => 'Hat nach dem Datenmodell gefragt.']);
+    DailyCard::factory()->for($evaluation)->create(['day_number' => 1, 'observed_on' => '2026-10-19']);
+
+    $this->actingAs($this->mentor)
+        ->get(route('interns.evaluation.observations', $this->intern))
+        ->assertOk()
+        ->assertSeeInOrder(['T1', '19.10.2026', 'T2', '20.10.2026', 'Hat nach dem Datenmodell gefragt.'])
+        ->assertSee(route('interns.evaluation.daily-cards.create', $this->intern));
+});
+
+it('legt die erste Tageskarte samt Bogen an und zählt leere Felder als 0', function () {
+    $this->actingAs($this->mentor)
+        ->post(route('interns.evaluation.daily-cards.store', $this->intern), [
+            'observed_on' => '2026-10-19',
+            'asked_unprompted_count' => '2',
+            'self_tested_count' => '',
+            'note' => 'Hat von sich aus nachgefragt.',
+        ])
+        ->assertRedirect(route('interns.evaluation.observations', $this->intern))
+        ->assertSessionHas('status', 'Tageskarte T1 gespeichert.');
+
+    $dailyCard = $this->intern->evaluation->dailyCards->sole();
+
+    expect($dailyCard->day_number)->toBe(1)
+        ->and($dailyCard->observed_on->toDateString())->toBe('2026-10-19')
+        ->and($dailyCard->asked_unprompted_count)->toBe(2)
+        ->and($dailyCard->self_tested_count)->toBe(0)
+        ->and($dailyCard->needed_push_count)->toBe(0);
+});
+
+it('vergibt die kleinste freie Nummer, auch nach dem Löschen einer Karte', function () {
+    $evaluation = Evaluation::factory()->for($this->intern)->create();
+    DailyCard::factory()->for($evaluation)->create(['day_number' => 1, 'observed_on' => '2026-10-19']);
+    DailyCard::factory()->for($evaluation)->create(['day_number' => 3, 'observed_on' => '2026-10-21']);
+
+    $this->actingAs($this->mentor)
+        ->post(route('interns.evaluation.daily-cards.store', $this->intern), ['observed_on' => '2026-10-20'])
+        ->assertSessionHas('status', 'Tageskarte T2 gespeichert.');
+
+    expect($evaluation->dailyCards()->pluck('day_number')->all())->toBe([1, 2, 3]);
+});
+
+it('nimmt nur ein Datum im Zeitraum des Praktikums an', function (?string $observedOn, string $message) {
+    $this->actingAs($this->mentor)
+        ->post(route('interns.evaluation.daily-cards.store', $this->intern), ['observed_on' => $observedOn])
+        ->assertSessionHasErrors(['observed_on' => $message]);
+
+    expect(DailyCard::count())->toBe(0);
+})->with([
+    'ohne Datum' => [null, 'Bitte das Datum eingeben.'],
+    'vor dem Beginn' => ['2026-10-18', 'Das Datum muss im Praktikum liegen, also ab dem 19.10.2026.'],
+    'nach dem Ende' => ['2026-11-02', 'Das Datum muss im Praktikum liegen, also bis zum 01.11.2026.'],
+]);
+
+it('lässt je Datum nur eine Tageskarte zu', function () {
+    $evaluation = Evaluation::factory()->for($this->intern)->create();
+    $firstCard = DailyCard::factory()->for($evaluation)->create(['day_number' => 1, 'observed_on' => '2026-10-19']);
+
+    $this->actingAs($this->mentor)
+        ->post(route('interns.evaluation.daily-cards.store', $this->intern), ['observed_on' => '2026-10-19'])
+        ->assertSessionHasErrors(['observed_on' => 'Für diesen Tag gibt es schon die Tageskarte T1.']);
+
+    // Die eigene Karte mit ihrem Datum zu speichern, ist kein doppelter Tag
+    $this->actingAs($this->mentor)
+        ->put(route('interns.evaluation.daily-cards.update', [$this->intern, $firstCard]), ['observed_on' => '2026-10-19'])
+        ->assertSessionHasNoErrors();
+});
+
+it('lehnt negative und nicht ganze Zahlen ab', function () {
+    $this->actingAs($this->mentor)
+        ->post(route('interns.evaluation.daily-cards.store', $this->intern), [
+            'observed_on' => '2026-10-19',
+            'needed_push_count' => '-1',
+            'talked_to_colleagues_count' => '1.5',
+        ])
+        ->assertSessionHasErrors([
+            'needed_push_count' => 'Der Wert darf nicht negativ sein.',
+            'talked_to_colleagues_count' => 'Bitte eine ganze Zahl eintragen.',
+        ]);
+});
+
+it('bietet bei einer Woche nur T1 bis T5 an', function () {
+    $intern = internWithDuration($this->mentor, weeks: 1);
+    $evaluation = Evaluation::factory()->for($intern)->create();
+
+    foreach (range(1, 5) as $dayNumber) {
+        DailyCard::factory()->for($evaluation)->create(['day_number' => $dayNumber, 'observed_on' => $intern->start_date->copy()->addDays($dayNumber - 1)]);
+    }
+
+    $this->actingAs($this->mentor)
+        ->get(route('interns.evaluation.observations', $intern))
+        ->assertSee('Alle 5 Tageskarten sind angelegt.')
+        ->assertDontSee(route('interns.evaluation.daily-cards.create', $intern));
+
+    $this->actingAs($this->mentor)
+        ->post(route('interns.evaluation.daily-cards.store', $intern), ['observed_on' => $intern->start_date->copy()->addDays(5)->toDateString()])
+        ->assertSessionHasErrors(['observed_on' => 'Es sind schon alle 5 Tageskarten angelegt.']);
+
+    expect($evaluation->dailyCards()->count())->toBe(5);
+});
+
+it('belegt das Datum mit heute vor, wenn heute im Praktikum liegt', function (string $today, string $expectedValue) {
+    $this->travelTo($today);
+
+    $this->actingAs($this->mentor)
+        ->get(route('interns.evaluation.daily-cards.create', $this->intern))
+        ->assertOk()
+        ->assertSee('Neue Tageskarte T1')
+        ->assertSee('value="'.$expectedValue.'"', false);
+})->with([
+    'heute im Praktikum' => ['2026-10-21', '2026-10-21'],
+    'Praktikum vorbei' => ['2026-11-10', ''],
+]);
+
+it('ändert eine Tageskarte und behält ihre Nummer', function () {
+    $dailyCard = DailyCard::factory()
+        ->for(Evaluation::factory()->for($this->intern))
+        ->withoutObservations()
+        ->create(['day_number' => 4, 'observed_on' => '2026-10-22']);
+
+    $this->actingAs($this->mentor)
+        ->get(route('interns.evaluation.daily-cards.edit', [$this->intern, $dailyCard]))
+        ->assertOk()
+        ->assertSee('Tageskarte T4 bearbeiten');
+
+    $this->actingAs($this->mentor)
+        ->put(route('interns.evaluation.daily-cards.update', [$this->intern, $dailyCard]), [
+            'observed_on' => '2026-10-23',
+            'found_own_errors_count' => '1',
+            'note' => 'Hat einen eigenen Fehler gefunden.',
+        ])
+        ->assertSessionHas('status', 'Tageskarte T4 gespeichert.');
+
+    $dailyCard->refresh();
+
+    expect($dailyCard->day_number)->toBe(4)
+        ->and($dailyCard->observed_on->toDateString())->toBe('2026-10-23')
+        ->and($dailyCard->found_own_errors_count)->toBe(1)
+        ->and($dailyCard->note)->toBe('Hat einen eigenen Fehler gefunden.');
+});
+
+it('löscht eine Tageskarte', function () {
+    $dailyCard = DailyCard::factory()->for(Evaluation::factory()->for($this->intern))->create(['day_number' => 1]);
+
+    $this->actingAs($this->mentor)
+        ->delete(route('interns.evaluation.daily-cards.destroy', [$this->intern, $dailyCard]))
+        ->assertRedirect(route('interns.evaluation.observations', $this->intern))
+        ->assertSessionHas('status', 'Tageskarte T1 gelöscht.');
+
+    expect(DailyCard::count())->toBe(0);
+});
+
+it('findet unter der Adresse des eigenen Praktikanten keine fremde Tageskarte', function () {
+    $otherIntern = internWithDuration(User::factory()->for($this->mentor->department)->create(), weeks: 2);
+    $foreignCard = DailyCard::factory()->for(Evaluation::factory()->for($otherIntern))->create();
+
+    $this->actingAs($this->mentor)
+        ->get(route('interns.evaluation.daily-cards.edit', [$this->intern, $foreignCard]))
+        ->assertNotFound();
+
+    $this->actingAs($this->mentor)
+        ->delete(route('interns.evaluation.daily-cards.destroy', [$this->intern, $foreignCard]))
+        ->assertNotFound();
+
+    expect($foreignCard->fresh())->not->toBeNull();
+});
+
+it('lässt einen anderen Betreuer keine Tageskarte anlegen, ändern oder löschen', function () {
+    $dailyCard = DailyCard::factory()->for(Evaluation::factory()->for($this->intern))->create(['day_number' => 1, 'observed_on' => '2026-10-19']);
+    $otherMentor = User::factory()->for($this->mentor->department)->create();
+
+    $this->actingAs($otherMentor)
+        ->post(route('interns.evaluation.daily-cards.store', $this->intern), ['observed_on' => '2026-10-20'])
+        ->assertForbidden();
+
+    $this->actingAs($otherMentor)
+        ->put(route('interns.evaluation.daily-cards.update', [$this->intern, $dailyCard]), ['observed_on' => '2026-10-20'])
+        ->assertForbidden();
+
+    $this->actingAs($otherMentor)
+        ->delete(route('interns.evaluation.daily-cards.destroy', [$this->intern, $dailyCard]))
+        ->assertForbidden();
+
+    expect($dailyCard->fresh()->observed_on->toDateString())->toBe('2026-10-19')
+        ->and(DailyCard::count())->toBe(1);
+});
+
+/**
+ * Ein Praktikant des Betreuers, ab Montag, 19.10.2026, mit der angegebenen Dauer.
+ * Bei 2 Wochen endet er am Sonntag, 01.11.2026.
+ */
+function internWithDuration(User $mentor, int $weeks): Intern
+{
+    return Intern::factory()
+        ->for($mentor, 'mentor')
+        ->for(InternshipDuration::firstOrCreate(['weeks' => $weeks]))
+        ->create(['start_date' => '2026-10-19']);
+}
