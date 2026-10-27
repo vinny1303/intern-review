@@ -231,8 +231,7 @@ class EvaluationResult
             return null;
         }
 
-        return round($this->dailyCards()->observationSum("needed_push_count"), 2);
-        
+        return round($this->observationSum("needed_push_count"), 2);   
     }
 
     /**
