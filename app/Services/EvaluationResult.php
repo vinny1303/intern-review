@@ -110,7 +110,21 @@ class EvaluationResult
      */
     public function calibrationGradeIsOverridden(): bool
     {
-        return $this->storedScores()->contains(fn (Score $score): bool => $score->criterion->is_calculated);
+        return $this->calibrationOverride() !== null;
+    }
+
+    /**
+     * Der von Hand gesetzte Prüfblick zur Anzeige: die Note oder "n.b.". Null, wenn er berechnet wird.
+     */
+    public function calibrationOverrideLabel(): ?string
+    {
+        $override = $this->calibrationOverride();
+
+        if ($override === null) {
+            return null;
+        }
+
+        return $override->not_observed ? 'n.b.' : (string) $override->grade;
     }
 
     /**
@@ -185,6 +199,14 @@ class EvaluationResult
         }
 
         return $this->storedScores()->concat([$this->calculatedCalibrationScore($calibrationGrade)]);
+    }
+
+    /**
+     * Die gespeicherte Einzelnote für den Prüfblick, also das Überschreiben. Null, wenn es keine gibt.
+     */
+    private function calibrationOverride(): ?Score
+    {
+        return $this->storedScores()->first(fn (Score $score): bool => $score->criterion->is_calculated);
     }
 
     /**

@@ -26,6 +26,19 @@
 
             <dt class="font-semibold">Noten 4 im Fachlichen</dt>
             <dd>{{ $result->technicalGradeFourCount() }}</dd>
+
+            @if ($intern->internshipType->has_calibration)
+                <dt class="font-semibold">Prüfblick</dt>
+                <dd>
+                    @if ($result->calibrationGradeIsOverridden())
+                        {{ $result->calibrationOverrideLabel() }}
+                        <span class="text-gray-500">(von Hand gesetzt, berechnet wäre {{ $result->calibrationGrade() ?? '–' }})</span>
+                    @else
+                        {{ $result->calibrationGrade() ?? '–' }}
+                        <span class="text-gray-500">(berechnet aus dem Eichteil, zählt im Schnitt fachlich mit)</span>
+                    @endif
+                </dd>
+            @endif
         </dl>
         <p class="text-gray-500">Belastbar?, Schwelle und Vorschlag folgen.</p>
     </section>

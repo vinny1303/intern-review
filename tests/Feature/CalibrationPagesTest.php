@@ -26,7 +26,8 @@ it('zeigt den berechneten Prüfblick beim Eichteil auf der Bogen-Übersicht', fu
 
     $this->actingAs($this->mentor)
         ->get(route('interns.evaluation.show', $intern))
-        ->assertSee('2 von 3 Fehlern gefunden · Prüfblick 3');
+        ->assertSee('2 von 3 Fehlern gefunden · Prüfblick 3')
+        ->assertSee('(berechnet aus dem Eichteil, zählt im Schnitt fachlich mit)');
 });
 
 it('bietet den Eichteil ohne Eichteil in der Zielgruppe nicht an', function () {
@@ -67,7 +68,9 @@ it('lässt den Prüfblick überschreiben und wieder auf berechnet zurückstellen
 
     $this->actingAs($this->mentor)
         ->get(route('interns.evaluation.show', $intern))
-        ->assertSee('Prüfblick von Hand überschrieben');
+        ->assertSee('Prüfblick von Hand: 2 (berechnet: 3)')
+        ->assertSee('(von Hand gesetzt, berechnet wäre 3)')
+        ->assertDontSee('1 von 15 Kriterien bewertet');
 
     $saveCalibrationGrade('')->assertSessionHasNoErrors();
     expect($intern->evaluation->scores()->count())->toBe(0);

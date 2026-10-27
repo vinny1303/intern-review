@@ -11,6 +11,7 @@ use App\Http\Requests\UpdateScoresRequest;
 use App\Models\Criterion;
 use App\Models\Evaluation;
 use App\Models\Intern;
+use App\Models\Score;
 use App\Services\EvaluationResult;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
@@ -228,7 +229,7 @@ class EvaluationController extends Controller
         }
 
         if ($result->calibrationGradeIsOverridden()) {
-            return $status.' · Prüfblick von Hand überschrieben';
+            return $status.' · Prüfblick von Hand: '.$result->calibrationOverrideLabel().' (berechnet: '.($result->calibrationGrade() ?? '–').')';
         }
 
         if ($result->calibrationGrade() !== null) {
@@ -252,10 +253,12 @@ class EvaluationController extends Controller
 
     /**
      * Stand der Einzelnoten, z. B. "15 von 15 Kriterien bewertet, davon 1× n.b.".
+     *
+     * Ein überschriebener Prüfblick zählt nicht mit. Er ist keines der Kriterien, die von Hand bewertet werden.
      */
     private function scoresStatus(?Evaluation $evaluation): string
     {
-        $scores = $evaluation?->scores ?? collect();
+        $scores = ($evaluation?->scores ?? collect())->reject(fn (Score $score): bool => $score->criterion->is_calculated);
 
         if ($scores->isEmpty()) {
             return 'noch nicht ausgefüllt';

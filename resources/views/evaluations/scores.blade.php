@@ -22,7 +22,10 @@
 
             @if ($area === App\Enums\CriterionArea::Technical)
                 @if ($calibrationCriterion)
-                    <p class="text-gray-500">Der Prüfblick rechnet sich aus dem Eichteil (Treffer + 1). „offen“ heißt hier: berechnet. Wähle eine Note, um ihn zu überschreiben.</p>
+                    <p class="text-gray-500">
+                        Der Prüfblick (grau hinterlegt) rechnet sich aus dem Eichteil: Treffer + 1. Lass ihn auf „offen“, dann gilt der berechnete Wert.
+                        Eine Note in dieser Zeile überschreibt ihn von Hand.
+                    </p>
                 @else
                     <p class="text-gray-500">Für diese Zielgruppe gibt es keinen Eichteil, der Prüfblick bleibt leer.</p>
                 @endif
@@ -43,7 +46,7 @@
                 <tbody>
                     @if ($area === App\Enums\CriterionArea::Technical && $calibrationCriterion)
                         @php($override = $scoresByCriterion->get($calibrationCriterion->id))
-                        <tr>
+                        <tr class="bg-gray-50">
                             <td>
                                 {{ $calibrationCriterion->name }}
                                 <span class="text-sm text-gray-500">(berechnet: {{ $calculatedCalibrationGrade ?? '–' }})</span>
