@@ -80,6 +80,16 @@ class Evaluation extends Model
     }
 
     /**
+     * Die Tageskarten der Belegkarte, nach Tag sortiert (T1, T2, …).
+     *
+     * @return HasMany<DailyCard, $this>
+     */
+    public function dailyCards(): HasMany
+    {
+        return $this->hasMany(DailyCard::class)->orderBy('day_number');
+    }
+
+    /**
      * Die Einzelnoten, eine je Kriterium.
      *
      * @return HasMany<Score, $this>
