@@ -18,7 +18,7 @@ Vorgabe aus der Praxisaufgabe (Stand 20.10.2026): Ein Schritt nach dem anderen, 
 | 4 | Praktikant anlegen, Liste, Detailansicht | Ein Praktikant lässt sich anlegen und wiederfinden | ✔ Das Bearbeiten der Kopfdaten fehlt noch (F2). |
 | 5 | Noten erfassen | Sechzehn Kriterien lassen sich setzen, n.b. eingeschlossen | ✔ 15 von Hand, der Prüfblick rechnet sich und lässt sich überschreiben. |
 | 6 | Die drei Schnitte | n.b. verändert den Schnitt nicht | ✔ `EvaluationResult::average()`, sichtbar auf der Bogen-Übersicht und in der Matrix. Der Prüfblick fehlt noch (Schritt 8). |
-| 7 | Belegkarte, Tageskarte | Summen und die beiden Kennzahlen stimmen | teilweise: Tageskarten lassen sich anlegen, ändern und löschen. Die Auszählung (Summen, TE-Anteil, AN je Tag) folgt in Teil 3. |
+| 7 | Belegkarte, Tageskarte | Summen und die beiden Kennzahlen stimmen | ✔ Tageskarten anlegen, ändern, löschen. Summen, TE-Anteil und AN je Tag stimmen bei der Beispielzeile mit der Excel überein. Es fehlen noch Belastbar? (Schritt 9) und die Wochenkarten (Schritt 14). |
 | 8 | Eichteil und Prüfblick | Leerer Eichteil lässt Prüfblick leer | ✔ Treffer und Prüfblick in `EvaluationResult`, Eichteil nur bei Zielgruppen mit Eichteil. |
 | 9 | Belastbar?, Schwelle, Vorschlag | Ein Durchlauf je Zielgruppe stimmt mit 10 überein | offen |
 | 10 | Empfehlung und Abweichung | „abweichend“ erscheint, wenn es soll | teilweise: Die Empfehlung wird gespeichert. „abweichend“ braucht den Vorschlag aus Schritt 9. |
@@ -218,3 +218,21 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
 - **Nachgefragt:**
   - Je Datum eine Tageskarte: bestätigt.
   - Die Nummer folgt der Reihenfolge des Anlegens, nicht dem Datum. Bleibt vorläufig so, neuer offener Punkt O31.
+
+### 27.10.2026: Belegkarte, Teil 3 (Auszählung)
+
+- **Selbst geschrieben**, nach Gerüsten mit Tests als todo: `observationDays()`, `observationSum()`, `selfTestedShare()` und `neededPushPerDay()` in `EvaluationResult`.
+- **Regeln:**
+  - Beim TE-Anteil zählen die Tage mit TE (O15), bei AN je Tag die Striche.
+  - Nur AN je Tag wird gerundet, wie in der Excel.
+  - Bei 0 Beobachtungstagen bleiben beide Anteile leer. Die Excel zeigt dort `#DIV/0!`.
+- **Stolpersteine:**
+  - `COUNT_FIELDS` gehört zur Klasse `DailyCard`, nicht zu einer einzelnen Karte. Eine Karte hat ihre Spalten direkt, z. B. `$card->self_tested_count`.
+  - `return;` in einer Methode mit Rückgabetyp ist ein Fehler beim Laden der Datei, nicht erst beim Aufruf. Zum Überspringen in einer Schleife gibt es `continue`.
+  - Eigene Methoden ruft man mit `$this->` auf. `$this->dailyCards()` liefert eine Collection, die nur Collection-Methoden kennt (`count()`, `sum()`, `filter()`).
+  - Die Beobachtungstage nur über `observationDays()` holen, damit die Wochenkarten später an einer Stelle dazukommen.
+- **Anzeige:**
+  - Auf der Seite Belegkarte eine Summenzeile unter den Tageskarten und ein Abschnitt Auszählung mit den Hinweisen aus dem Konzept.
+  - Die drei Werte stehen auch in der Auswertung der Übersicht (Komponente `x-observation-summary`).
+- **Offen:** Belastbar? unter 4 Tagen (Formel 5) und O21.
+- **Stand:** 175 Tests grün.

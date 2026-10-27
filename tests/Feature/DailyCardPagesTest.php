@@ -30,6 +30,26 @@ it('listet die Tageskarten nach Tag und bietet eine neue an', function () {
         ->assertSee(route('interns.evaluation.daily-cards.create', $this->intern));
 });
 
+it('zeigt unter den Tageskarten die Summen und die Auszählung', function () {
+    $evaluation = Evaluation::factory()->for($this->intern)->create();
+    DailyCard::factory()->for($evaluation)->withoutObservations()
+        ->create(['day_number' => 1, 'observed_on' => '2026-10-19', 'self_tested_count' => 1, 'needed_push_count' => 2]);
+    DailyCard::factory()->for($evaluation)->withoutObservations()
+        ->create(['day_number' => 2, 'observed_on' => '2026-10-20', 'needed_push_count' => 1]);
+
+    $this->actingAs($this->mentor)
+        ->get(route('interns.evaluation.observations', $this->intern))
+        ->assertSeeInOrder(['Summe', '0', '1', '3', '0', '0', '0'])
+        ->assertSeeInOrder(['Auszählung', 'Beobachtungstage', '2', 'TE-Anteil', '50 %', 'AN je Tag', '1,50']);
+});
+
+it('zeigt ohne Tageskarten 0 Beobachtungstage und leere Anteile', function () {
+    $this->actingAs($this->mentor)
+        ->get(route('interns.evaluation.observations', $this->intern))
+        ->assertOk()
+        ->assertSeeInOrder(['Beobachtungstage', '0', 'TE-Anteil', '–', 'AN je Tag', '–']);
+});
+
 it('legt die erste Tageskarte samt Bogen an und zählt leere Felder als 0', function () {
     $this->actingAs($this->mentor)
         ->post(route('interns.evaluation.daily-cards.store', $this->intern), [

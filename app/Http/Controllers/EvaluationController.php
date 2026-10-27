@@ -102,16 +102,18 @@ class EvaluationController extends Controller
     }
 
     /**
-     * Abschnitt Belegkarte: die Tageskarten T1, T2, … mit Links zum Anlegen, Ändern und Löschen.
+     * Abschnitt Belegkarte: die Tageskarten T1, T2, … mit Links zum Anlegen, Ändern und Löschen,
+     * darunter die Auszählung (Summen, Beobachtungstage, TE-Anteil, AN je Tag).
      */
     public function showObservations(Intern $intern): View
     {
-        $intern->load('internshipDuration');
+        $intern->load(['internshipDuration', 'evaluation.dailyCards']);
 
         return $this->sectionView('evaluations.observations', $intern, [
             'dailyCards' => $intern->evaluation?->dailyCards ?? collect(),
             'maxDailyCards' => $intern->internshipDuration->maxDailyCards(),
             'countFields' => DailyCard::COUNT_FIELDS,
+            'result' => $intern->evaluationResult(),
         ]);
     }
 

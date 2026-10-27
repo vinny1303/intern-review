@@ -187,6 +187,7 @@ it('zeigt Schnitte und Zähler auf der Bogen-Übersicht', function () {
             'Auswertung',
             'Schnitt Fachlich', '3,17', 'Schnitt Sachlich', '3,20', 'Schnitt Persönlich', '3,67',
             'n.b. gesamt', '1', 'Noten 1', '0', 'Noten 4 im Fachlichen', '1',
+            'Beobachtungstage', '10', 'TE-Anteil', '60 %', 'AN je Tag', '0,10',
         ]);
 });
 

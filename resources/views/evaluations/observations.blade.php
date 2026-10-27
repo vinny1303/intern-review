@@ -10,7 +10,7 @@
 
     <p>
         Je Beobachtungstag eine Tageskarte, T1 bis T{{ $maxDailyCards }}. Je Kürzel die Anzahl Striche, Mehrfachnennung erlaubt.
-        Beobachtungstage und Summen rechnet die Anwendung aus (folgt mit der Auszählung).
+        Beobachtungstage und Summen rechnet die Anwendung aus.
     </p>
 
     <p class="text-gray-500">
@@ -55,6 +55,17 @@
                     </tr>
                 @endforeach
             </tbody>
+            <tfoot>
+                <tr class="font-semibold">
+                    <td>Summe</td>
+                    <td></td>
+                    @foreach (array_keys($countFields) as $field)
+                        <td>{{ $result->observationSum($field) }}</td>
+                    @endforeach
+                    <td></td>
+                    <td></td>
+                </tr>
+            </tfoot>
         </table>
     @endif
 
@@ -63,4 +74,19 @@
     @else
         <p class="text-gray-500">Alle {{ $maxDailyCards }} Tageskarten sind angelegt.</p>
     @endif
+
+    <h2>Auszählung</h2>
+    <dl class="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1.5">
+        <x-observation-summary :result="$result" />
+    </dl>
+    <ul class="mt-3 list-disc pl-5 text-gray-500">
+        <li>
+            TE-Anteil = Tage mit TE ÷ Beobachtungstage. Vorläufig zählen die Tage mit mindestens einem TE, nicht die Striche (O15).
+            Über 50 % spricht für eine 4 im Testverhalten.
+        </li>
+        <li>
+            AN je Tag = Summe AN ÷ Beobachtungstage. Für den Mentoring-Aufwand: kein AN = 4, unter 0,3 = 3, fast täglich = 2, ständig = 1.
+        </li>
+        <li>Beides sind Orientierungshilfen. Die Note setzt der Betreuer auf der Seite Einzelnoten.</li>
+    </ul>
 </x-layout>
