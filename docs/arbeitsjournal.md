@@ -18,7 +18,7 @@ Vorgabe aus der Praxisaufgabe (Stand 20.10.2026): Ein Schritt nach dem anderen, 
 | 4 | Praktikant anlegen, Liste, Detailansicht | Ein Praktikant lässt sich anlegen und wiederfinden | ✔ Das Bearbeiten der Kopfdaten fehlt noch (F2). |
 | 5 | Noten erfassen | Sechzehn Kriterien lassen sich setzen, n.b. eingeschlossen | ✔ 15 von Hand, der Prüfblick rechnet sich und lässt sich überschreiben. |
 | 6 | Die drei Schnitte | n.b. verändert den Schnitt nicht | ✔ `EvaluationResult::average()`, sichtbar auf der Bogen-Übersicht und in der Matrix. Der Prüfblick fehlt noch (Schritt 8). |
-| 7 | Belegkarte, Tageskarte | Summen und die beiden Kennzahlen stimmen | ✔ Tageskarten anlegen, ändern, löschen. Summen, TE-Anteil und AN je Tag stimmen bei der Beispielzeile mit der Excel überein. Es fehlen noch Belastbar? (Schritt 9) und die Wochenkarten (Schritt 14). |
+| 7 | Belegkarte, Tageskarte | Summen und die beiden Kennzahlen stimmen | ✔ Tageskarten anlegen, ändern, löschen. Summen, TE-Anteil und AN je Tag stimmen bei der Beispielzeile mit der Excel überein. Es fehlen noch „Auszählung nicht belastbar unter 4 Beobachtungstagen“ (O20, O21) und die Wochenkarten (Schritt 14). |
 | 8 | Eichteil und Prüfblick | Leerer Eichteil lässt Prüfblick leer | ✔ Treffer und Prüfblick in `EvaluationResult`, Eichteil nur bei Zielgruppen mit Eichteil. |
 | 9 | Belastbar?, Schwelle, Vorschlag | Ein Durchlauf je Zielgruppe stimmt mit 10 überein | offen |
 | 10 | Empfehlung und Abweichung | „abweichend“ erscheint, wenn es soll | teilweise: Die Empfehlung wird gespeichert. „abweichend“ braucht den Vorschlag aus Schritt 9. |
@@ -234,5 +234,5 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
 - **Anzeige:**
   - Auf der Seite Belegkarte eine Summenzeile unter den Tageskarten und ein Abschnitt Auszählung mit den Hinweisen aus dem Konzept.
   - Die drei Werte stehen auch in der Auswertung der Übersicht (Komponente `x-observation-summary`).
-- **Offen:** Belastbar? unter 4 Tagen (Formel 5) und O21.
+- **Offen:** Auszählung nicht belastbar unter 4 Beobachtungstagen (O20, O21). Das ist nicht dasselbe wie „Belastbar?“ aus Schritt 9, das nach den n.b. je Bereich fragt.
 - **Stand:** 175 Tests grün.
