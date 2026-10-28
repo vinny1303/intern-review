@@ -143,7 +143,7 @@ Die Belegkarte hält Beobachtungen fest, während sie passieren. Am Ende wird au
 
 - **Tageskarte** für jeden Beobachtungstag in Woche 1 und 2: T1 bis T10, bei einer Woche T1 bis T5. Je Kürzel die Anzahl (Mehrfachnennung erlaubt), dazu ein Satz „Was ist heute aufgefallen“.
 - **Wochenkarte** ab Woche 3, gleiche Kürzel je Woche, dazu ein bis zwei Sätze. Praxissemester: W3 bis W9, zusätzlich abgeschlossene Tickets und die Reviewbefunde F, T, A, D, S, W. Bei 3 Wochen: eine Wochenkarte W3 (O18).
-- **In der Anwendung** (O24): Die Seite Belegkarte listet die Tageskarten. Über „+ Tageskarte“ legt der Betreuer eine neue an, jede lässt sich bearbeiten und löschen. Die Nummer T1, T2, … vergibt die Anwendung (die kleinste freie, vorläufig, O31). Das Datum ist Pflicht, mit heute vorbelegt und liegt im Praktikum. Je Datum gibt es höchstens eine Tageskarte, sonst zählte ein Tag doppelt.
+- **In der Anwendung** (O24): Die Seite Belegkarte listet die Tageskarten. Über „+ Tageskarte“ legt der Betreuer eine neue an, jede lässt sich bearbeiten und löschen. Die Nummer T1, T2, … vergibt die Anwendung (die kleinste freie, vorläufig, O31). Das Datum ist Pflicht, mit dem heutigen Datum vorbelegt und liegt im Praktikum. Je Datum gibt es höchstens eine Tageskarte, sonst zählte ein Tag doppelt.
 - **Beobachtungstage** = Anzahl Tageskarten + 5 × Anzahl Wochenkarten (O16).
 - **Summen** je Kürzel über alle Karten. Beobachtungstage und Summen werden berechnet, nicht eingetragen.
 - **TE-Anteil** = Tage mit TE ÷ Beobachtungstage. *Vorläufig* (O15): gezählt werden Tage mit mindestens einem TE, nicht die Striche, sonst könnte der Anteil über 100 % liegen. Die Anwendung zeigt dazu einen Hinweis. *Hinweis:* Über 50 % ist die Schwelle für Note 4 im Testverhalten.
