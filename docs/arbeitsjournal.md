@@ -20,7 +20,7 @@ Vorgabe aus der Praxisaufgabe (Stand 20.10.2026): Ein Schritt nach dem anderen, 
 | 6 | Die drei Schnitte | n.b. verändert den Schnitt nicht | ✔ `EvaluationResult::average()`, sichtbar auf der Bogen-Übersicht und in der Matrix. Der Prüfblick fehlt noch (Schritt 8). |
 | 7 | Belegkarte, Tageskarte | Summen und die beiden Kennzahlen stimmen | ✔ Tageskarten anlegen, ändern, löschen. Summen, TE-Anteil und AN je Tag stimmen bei der Beispielzeile mit der Excel überein. Es fehlen noch „Auszählung nicht belastbar unter 4 Beobachtungstagen“ (O20, O21) und die Wochenkarten (Schritt 14). |
 | 8 | Eichteil und Prüfblick | Leerer Eichteil lässt Prüfblick leer | ✔ Treffer und Prüfblick in `EvaluationResult`, Eichteil nur bei Zielgruppen mit Eichteil. |
-| 9 | Belastbar?, Schwelle, Vorschlag | Ein Durchlauf je Zielgruppe stimmt mit 10 überein | offen |
+| 9 | Belastbar?, Schwelle, Vorschlag | Ein Durchlauf je Zielgruppe stimmt mit 10 überein | teilweise: Belastbar? wird gerechnet (`reliability()`), noch ohne Anzeige. Schwelle und Vorschlag folgen. |
 | 10 | Empfehlung und Abweichung | „abweichend“ erscheint, wenn es soll | teilweise: Die Empfehlung wird gespeichert. „abweichend“ braucht den Vorschlag aus Schritt 9. |
 | 11 | Matrixansicht mit Hervorhebung | Alle Praktikanten stehen nebeneinander | teilweise: eigene Seite `/matrix` mit Schnitten und Empfehlung in Farbe. Schwelle und Belastbar? fehlen (Schritt 9). |
 | 12 | Policy | Zweiter Testnutzer kommt nicht an fremde Bögen | im Code und in den Tests ✔. Im Browser noch nachsehen: als `betreuer2@example.com` einen fremden Bogen aufrufen. |
@@ -241,5 +241,5 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
 
 - **Offene Punkte:** O8, O9, O10 und O12 gestrichen, die Nummern bleiben frei. O27 bis O31 überarbeitet: O27 beantwortet, O28 und O29 genauer beschrieben, O30 und O31 offen.
 - **Umbenannt:** `internship_types.threshold_applies` heißt jetzt `has_grades` (bekommt Noten). Bei Schülerpraktikum und Orientierung gibt es keine Noten, deshalb entfallen dort Schwelle **und** Belastbar?. Der alte Name passte nur zur Schwelle. Die Factory-State heißt jetzt `withoutGrades()`.
-- **Stand:** 175 Tests grün. Nach dem Pull einmal `php artisan migrate:fresh --seed`.
-
+- **Belastbar?** selbst geschrieben (`reliability()`, Ergebnis als Enum `EvaluationReliability`). Reihenfolge: entfällt, dann leer, dann der schlechteste Bereich gegen die Grenze der Zielgruppe. Abweichung von der Excel: Lauter n.b. ergeben „nicht belastbar“, die Excel bliebe leer.
+- **Stand:** 185 Tests grün. Nach dem Pull einmal `php artisan migrate:fresh --seed`.
