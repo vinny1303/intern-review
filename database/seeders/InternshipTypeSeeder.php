@@ -18,11 +18,11 @@ class InternshipTypeSeeder extends Seeder
      */
     public function run(): void
     {
-        /** @var list<array{name: string, has_grades: bool, max_not_observed_per_area: int, requires_end_date: bool, has_calibration: bool}> $internshipTypes */
+        /** @var list<array{name: string, is_graded: bool, max_not_observed_per_area: int, requires_end_date: bool, has_calibration: bool}> $internshipTypes */
         $internshipTypes = [
-            ['name' => 'Azubi-Anwärter', 'has_grades' => true, 'max_not_observed_per_area' => 2, 'requires_end_date' => false, 'has_calibration' => false],
-            ['name' => 'Festanstellung / Dual-Studium', 'has_grades' => true, 'max_not_observed_per_area' => 2, 'requires_end_date' => false, 'has_calibration' => true],
-            ['name' => 'Praxissemester', 'has_grades' => true, 'max_not_observed_per_area' => 1, 'requires_end_date' => true, 'has_calibration' => true],
+            ['name' => 'Azubi-Anwärter', 'is_graded' => true, 'max_not_observed_per_area' => 2, 'requires_end_date' => false, 'has_calibration' => false],
+            ['name' => 'Festanstellung / Dual-Studium', 'is_graded' => true, 'max_not_observed_per_area' => 2, 'requires_end_date' => false, 'has_calibration' => true],
+            ['name' => 'Praxissemester', 'is_graded' => true, 'max_not_observed_per_area' => 1, 'requires_end_date' => true, 'has_calibration' => true],
         ];
 
         foreach ($internshipTypes as $internshipType) {

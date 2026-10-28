@@ -299,7 +299,7 @@ it('zählt n.b. auch je Bereich', function () {
 
 /*
  * Belastbar? (Roadmap-Schritt 9; Aufgabe S. 3, 10 S. 4 und S. 7).
- * Noch als todo markiert: Ist reliability() fertig, ->todo() entfernen, dann laufen die Tests.
+ * Hat ein einzelner Bereich mehr n.b. als die Zielgruppe erlaubt, ist die Bewertung nicht belastbar.
  */
 
 it('ist belastbar, wenn sich die n.b. auf die Bereiche verteilen', function () {
@@ -311,7 +311,7 @@ it('ist belastbar, wenn sich die n.b. auf die Bereiche verteilen', function () {
     ]);
 
     expect($result->reliability())->toBe(EvaluationReliability::Reliable);
-})->todo();
+});
 
 it('ist nicht belastbar, wenn ein Bereich zu viele n.b. hat', function () {
     $result = evaluationResultWithGrades([
@@ -320,7 +320,7 @@ it('ist nicht belastbar, wenn ein Bereich zu viele n.b. hat', function () {
     ]);
 
     expect($result->reliability())->toBe(EvaluationReliability::NotReliable);
-})->todo();
+});
 
 it('nimmt die Grenze für n.b. je Bereich von der Zielgruppe', function (int $maxNotObservedPerArea, EvaluationReliability $expected) {
     // Abnahmekriterium der Aufgabe: zwei n.b. in einem Bereich sind beim Praxissemester (Grenze 1)
@@ -334,12 +334,12 @@ it('nimmt die Grenze für n.b. je Bereich von der Zielgruppe', function (int $ma
 })->with([
     'übrige Zielgruppen, Grenze 2' => [2, EvaluationReliability::Reliable],
     'Praxissemester, Grenze 1' => [1, EvaluationReliability::NotReliable],
-])->todo();
+]);
 
 it('bleibt leer, solange noch nichts eingetragen ist', function () {
     expect(evaluationResultWithGrades([])->reliability())->toBeNull()
         ->and((new EvaluationResult(null, InternshipType::factory()->make()))->reliability())->toBeNull();
-})->todo();
+});
 
 it('ist nicht belastbar, wenn alle Noten n.b. sind', function () {
     // Härtefall aus der Aufgabe. Die Excel bliebe hier leer, wir zeigen es an.
@@ -350,13 +350,13 @@ it('ist nicht belastbar, wenn alle Noten n.b. sind', function () {
     ]);
 
     expect($result->reliability())->toBe(EvaluationReliability::NotReliable);
-})->todo();
+});
 
 it('entfällt bei Zielgruppen ohne Noten, auch wenn noch nichts eingetragen ist', function () {
     $result = evaluationResultWithGrades([], internshipType: InternshipType::factory()->withoutGrades()->create());
 
     expect($result->reliability())->toBe(EvaluationReliability::NotApplicable);
-})->todo();
+});
 
 it('zählt einen auf n.b. überschriebenen Prüfblick bei Belastbar? im Fachlichen mit', function () {
     // zwei n.b. im Fachlichen und der Prüfblick auf n.b. ergeben drei
@@ -367,7 +367,7 @@ it('zählt einen auf n.b. überschriebenen Prüfblick bei Belastbar? im Fachlich
     );
 
     expect($result->reliability())->toBe(EvaluationReliability::NotReliable);
-})->todo();
+});
 
 it('rechnet Belastbar? der Beispielzeile aus der Excel nach', function () {
     $this->seed();
@@ -375,7 +375,7 @@ it('rechnet Belastbar? der Beispielzeile aus der Excel nach', function () {
 
     // In der Excel: Belastbar? = ja, bei einem n.b. (Zusammenarbeit)
     expect($intern->evaluationResult()->reliability())->toBe(EvaluationReliability::Reliable);
-})->todo();
+});
 
 /**
  * Die Auswertung einer Bewertung mit den angegebenen Noten je Bereich. "n.b." heißt nicht beobachtet.

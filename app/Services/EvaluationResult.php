@@ -182,7 +182,7 @@ class EvaluationResult
      *    IF(COUNT($W4:$AL4)=0,"",
      *    IF(MAX(COUNTIF($W4:$AC4,"n.b."),COUNTIF($AD4:$AH4,"n.b."),COUNTIF($AI4:$AL4,"n.b."))
      *    >IF($E4="Praxissemester",1,2),"nicht belastbar","ja"))))
-     * - $E4 = Schülerpraktikum …       → $this->internshipType->has_grades ist false
+     * - $E4 = Schülerpraktikum …       → $this->internshipType->is_graded ist false
      * - COUNT(…)=0                    → $this->scores() ist leer
      * - COUNTIF(Bereich,"n.b.")       → notObservedCount(CriterionArea::…) je Bereich
      * - MAX(…)                        → der größte der drei Werte
@@ -191,11 +191,11 @@ class EvaluationResult
     public function reliability(): ?EvaluationReliability
     {
         // prüft ob Belastbar? entfällt
-        if (! $this->internshipType->has_grades) {
+        if (! $this->internshipType->is_graded) {
             return EvaluationReliability::NotApplicable;
         }
 
-        // hier ist has_grades wahr
+        // hier ist is_graded wahr
         // prüfen ob Noten schon eingetragen wurden
         if ($this->scores()->isEmpty()) {
             return null;

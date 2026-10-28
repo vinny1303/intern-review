@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('name')->unique();
             // falsch für Schülerpraktikum und Orientierung: keine Noten, deshalb entfallen Schwelle und "Belastbar?"
-            $table->boolean('has_grades')->default(true);
+            $table->boolean('is_graded')->default(true);
             // öfter "n.b" als default hier in einem Abschnitt, heißt Evaluation ist nicht zuverlässig
             $table->unsignedTinyInteger('max_not_observed_per_area')->default(2);
             // wahr für Praxissemester: "bis" wird eingetragen, sonst aus von + Dauer berechnet
