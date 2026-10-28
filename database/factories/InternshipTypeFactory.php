@@ -19,7 +19,7 @@ class InternshipTypeFactory extends Factory
     {
         return [
             'name' => fake()->unique()->words(2, true),
-            'has_grades' => true,
+            'is_graded' => true,
             'max_not_observed_per_area' => 2,
             'requires_end_date' => false,
             // wie Festanstellung: mit Eichteil
@@ -33,7 +33,7 @@ class InternshipTypeFactory extends Factory
     public function withoutGrades(): static
     {
         return $this->state(fn (array $attributes) => [
-            'has_grades' => false,
+            'is_graded' => false,
             'has_calibration' => false,
         ]);
     }

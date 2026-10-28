@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name', 'has_grades', 'max_not_observed_per_area', 'requires_end_date', 'has_calibration'])]
+#[Fillable(['name', 'is_graded', 'max_not_observed_per_area', 'requires_end_date', 'has_calibration'])]
 class InternshipType extends Model
 {
     /** @use HasFactory<InternshipTypeFactory> */
@@ -22,7 +22,7 @@ class InternshipType extends Model
     protected function casts(): array
     {
         return [
-            'has_grades' => 'boolean',
+            'is_graded' => 'boolean',
             'max_not_observed_per_area' => 'integer',
             'requires_end_date' => 'boolean',
             'has_calibration' => 'boolean',

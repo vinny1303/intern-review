@@ -242,4 +242,5 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
 - **Offene Punkte:** O8, O9, O10 und O12 gestrichen, die Nummern bleiben frei. O27 bis O31 überarbeitet: O27 beantwortet, O28 und O29 genauer beschrieben, O30 und O31 offen.
 - **Umbenannt:** `internship_types.threshold_applies` heißt jetzt `has_grades` (bekommt Noten). Bei Schülerpraktikum und Orientierung gibt es keine Noten, deshalb entfallen dort Schwelle **und** Belastbar?. Der alte Name passte nur zur Schwelle. Die Factory-State heißt jetzt `withoutGrades()`.
 - **Belastbar?** selbst geschrieben (`reliability()`, Ergebnis als Enum `EvaluationReliability`). Reihenfolge: entfällt, dann leer, dann der schlechteste Bereich gegen die Grenze der Zielgruppe. Abweichung von der Excel: Lauter n.b. ergeben „nicht belastbar“, die Excel bliebe leer.
+- **Noch einmal umbenannt:** `has_grades` heißt jetzt `is_graded` (wird benotet). „has grades“ ließ sich als „hat schon Noten“ lesen, also als Zustand des Bogens. Gemeint ist eine Eigenschaft der Zielgruppe.
 - **Stand:** 185 Tests grün. Nach dem Pull einmal `php artisan migrate:fresh --seed`.
