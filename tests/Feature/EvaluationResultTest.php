@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\CriterionArea;
+use App\Enums\EvaluationReliability;
 use App\Models\Criterion;
 use App\Models\DailyCard;
 use App\Models\Evaluation;
@@ -283,6 +284,98 @@ it('rechnet die Belegkarte der Beispielzeile aus der Excel nach', function () {
         ->and($result->selfTestedShare())->toBe(0.6)
         ->and($result->neededPushPerDay())->toBe(0.1);
 });
+
+it('zählt n.b. auch je Bereich', function () {
+    $result = evaluationResultWithGrades([
+        CriterionArea::Technical->value => [3, 'n.b.'],
+        CriterionArea::Personal->value => ['n.b.', 'n.b.', 4],
+    ]);
+
+    expect($result->notObservedCount(CriterionArea::Technical))->toBe(1)
+        ->and($result->notObservedCount(CriterionArea::WorkHabits))->toBe(0)
+        ->and($result->notObservedCount(CriterionArea::Personal))->toBe(2)
+        ->and($result->notObservedCount())->toBe(3);
+});
+
+/*
+ * Belastbar? (Roadmap-Schritt 9; Aufgabe S. 3, 10 S. 4 und S. 7).
+ * Noch als todo markiert: Ist reliability() fertig, ->todo() entfernen, dann laufen die Tests.
+ */
+
+it('ist belastbar, wenn sich die n.b. auf die Bereiche verteilen', function () {
+    // Abnahmekriterium der Aufgabe: drei n.b. auf drei Bereiche verteilt schlagen nicht an
+    $result = evaluationResultWithGrades([
+        CriterionArea::Technical->value => [3, 'n.b.'],
+        CriterionArea::WorkHabits->value => [3, 'n.b.'],
+        CriterionArea::Personal->value => [3, 'n.b.'],
+    ]);
+
+    expect($result->reliability())->toBe(EvaluationReliability::Reliable);
+})->todo();
+
+it('ist nicht belastbar, wenn ein Bereich zu viele n.b. hat', function () {
+    $result = evaluationResultWithGrades([
+        CriterionArea::Technical->value => [3, 4],
+        CriterionArea::Personal->value => ['n.b.', 'n.b.', 'n.b.', 3],
+    ]);
+
+    expect($result->reliability())->toBe(EvaluationReliability::NotReliable);
+})->todo();
+
+it('nimmt die Grenze für n.b. je Bereich von der Zielgruppe', function (int $maxNotObservedPerArea, EvaluationReliability $expected) {
+    // Abnahmekriterium der Aufgabe: zwei n.b. in einem Bereich sind beim Praxissemester (Grenze 1)
+    // schon zu viele, bei den übrigen Zielgruppen (Grenze 2) noch nicht
+    $result = evaluationResultWithGrades(
+        [CriterionArea::WorkHabits->value => ['n.b.', 'n.b.', 3]],
+        internshipType: InternshipType::factory()->create(['max_not_observed_per_area' => $maxNotObservedPerArea]),
+    );
+
+    expect($result->reliability())->toBe($expected);
+})->with([
+    'übrige Zielgruppen, Grenze 2' => [2, EvaluationReliability::Reliable],
+    'Praxissemester, Grenze 1' => [1, EvaluationReliability::NotReliable],
+])->todo();
+
+it('bleibt leer, solange noch nichts eingetragen ist', function () {
+    expect(evaluationResultWithGrades([])->reliability())->toBeNull()
+        ->and((new EvaluationResult(null, InternshipType::factory()->make()))->reliability())->toBeNull();
+})->todo();
+
+it('ist nicht belastbar, wenn alle Noten n.b. sind', function () {
+    // Härtefall aus der Aufgabe. Die Excel bliebe hier leer, wir zeigen es an.
+    $result = evaluationResultWithGrades([
+        CriterionArea::Technical->value => array_fill(0, 6, 'n.b.'),
+        CriterionArea::WorkHabits->value => array_fill(0, 5, 'n.b.'),
+        CriterionArea::Personal->value => array_fill(0, 4, 'n.b.'),
+    ]);
+
+    expect($result->reliability())->toBe(EvaluationReliability::NotReliable);
+})->todo();
+
+it('entfällt bei Zielgruppen ohne Noten, auch wenn noch nichts eingetragen ist', function () {
+    $result = evaluationResultWithGrades([], internshipType: InternshipType::factory()->withoutGrades()->create());
+
+    expect($result->reliability())->toBe(EvaluationReliability::NotApplicable);
+})->todo();
+
+it('zählt einen auf n.b. überschriebenen Prüfblick bei Belastbar? im Fachlichen mit', function () {
+    // zwei n.b. im Fachlichen und der Prüfblick auf n.b. ergeben drei
+    $result = evaluationResultWithGrades(
+        [CriterionArea::Technical->value => [3, 'n.b.', 'n.b.']],
+        calibrationAnswers(true, true, false),
+        calibrationOverride: 'n.b.',
+    );
+
+    expect($result->reliability())->toBe(EvaluationReliability::NotReliable);
+})->todo();
+
+it('rechnet Belastbar? der Beispielzeile aus der Excel nach', function () {
+    $this->seed();
+    $intern = Intern::where('last_name', 'Praktikant')->sole()->load('evaluation.scores.criterion');
+
+    // In der Excel: Belastbar? = ja, bei einem n.b. (Zusammenarbeit)
+    expect($intern->evaluationResult()->reliability())->toBe(EvaluationReliability::Reliable);
+})->todo();
 
 /**
  * Die Auswertung einer Bewertung mit den angegebenen Noten je Bereich. "n.b." heißt nicht beobachtet.

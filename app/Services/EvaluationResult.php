@@ -3,12 +3,14 @@
 namespace App\Services;
 
 use App\Enums\CriterionArea;
+use App\Enums\EvaluationReliability;
 use App\Models\Criterion;
 use App\Models\DailyCard;
 use App\Models\Evaluation;
 use App\Models\InternshipType;
 use App\Models\Score;
 use Illuminate\Support\Collection;
+use LogicException;
 
 /**
  * Die Auswertung eines Bogens (Konzept, Kapitel 5, Auswertung).
@@ -130,13 +132,16 @@ class EvaluationResult
     }
 
     /**
-     * n.b. gesamt: Anzahl der nicht beobachteten Kriterien über alle Bereiche.
+     * n.b. gesamt: Anzahl der nicht beobachteten Kriterien, ohne Bereich über alle, sonst nur in diesem Bereich.
      *
-     * In der Excel: =COUNTIF($W4:$AL4,"n.b.")
+     * In der Excel: =COUNTIF($W4:$AL4,"n.b.") für alle, z. B. =COUNTIF($AI4:$AL4,"n.b.") für persönlich
      */
-    public function notObservedCount(): int
+    public function notObservedCount(?CriterionArea $area = null): int
     {
-        return $this->scores()->filter(fn (Score $score): bool => $score->not_observed)->count();
+        return $this->scores()
+            ->filter(fn (Score $score): bool => $score->not_observed
+                && ($area === null || $score->criterion->area === $area))
+            ->count();
     }
 
     /**
@@ -157,6 +162,35 @@ class EvaluationResult
     public function technicalGradeFourCount(): int
     {
         return $this->countGrade(4, CriterionArea::Technical);
+    }
+
+    /**
+     * Belastbar?: Wurde in jedem Bereich genug beobachtet?
+     *
+     * Die Prüfungen in dieser Reihenfolge (Aufgabe S. 3, 10 S. 4 und S. 7):
+     * 1. Zielgruppe ohne Noten (Schülerpraktikum, Orientierung) → entfällt
+     * 2. Noch gar nichts eingetragen, weder Note noch n.b. → null (leer)
+     * 3. Der schlechteste Bereich hat mehr n.b. als erlaubt → nicht belastbar, sonst ja
+     * Erlaubt sind beim Praxissemester 1 n.b. je Bereich, sonst 2 (internship_types.max_not_observed_per_area).
+     *
+     * Abweichung von der Excel: Dort bleibt die Zelle leer, solange keine Zahl unter den Noten steht,
+     * also auch bei lauter n.b. Bei uns sind lauter n.b. „nicht belastbar“, denn n.b. ist eine Aussage.
+     *
+     * In der Excel:
+     *   =IF($B4="","",IF(OR($E4="Schülerpraktikum",$E4="Orientierung"),"entfällt",
+     *    IF(COUNT($W4:$AL4)=0,"",
+     *    IF(MAX(COUNTIF($W4:$AC4,"n.b."),COUNTIF($AD4:$AH4,"n.b."),COUNTIF($AI4:$AL4,"n.b."))
+     *    >IF($E4="Praxissemester",1,2),"nicht belastbar","ja"))))
+     * - $E4 = Schülerpraktikum …       → $this->internshipType->has_grades ist false
+     * - COUNT(…)=0                    → $this->scores() ist leer
+     * - COUNTIF(Bereich,"n.b.")       → notObservedCount(CriterionArea::…) je Bereich
+     * - MAX(…)                        → der größte der drei Werte
+     * - > IF(Praxissemester,1,2)      → > $this->internshipType->max_not_observed_per_area
+     */
+    public function reliability(): ?EvaluationReliability
+    {
+        // Hinweis: die drei Prüfungen oben der Reihe nach. Die Bereiche liefert CriterionArea::cases().
+        throw new LogicException('Belastbar?: noch nicht umgesetzt.');
     }
 
     /**
