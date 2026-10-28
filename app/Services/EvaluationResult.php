@@ -52,8 +52,8 @@ class EvaluationResult
     public function average(CriterionArea $area): ?float
     {
         $grades = $this->gradesIn($area);
-
-        if ($grades->isEmpty()) {
+    
+        if ($grades->isEmpty()) {   // hat ein Bereich keine Note: dann leer statt 0, 0 wäre eine falsche Note
             return null;
         }
 
@@ -81,7 +81,9 @@ class EvaluationResult
             $this->evaluation?->found_error_obvious,
             $this->evaluation?->found_error_edge_case,
             $this->evaluation?->found_error_illogical,
-        ])->reject(fn (?bool $answer): bool => $answer === null);
+        ])->reject(fn (?bool $answer): bool => $answer === null); 
+        // noch offene Antworten zählen weder als gefunden noch als nicht gefunden
+        
 
         if ($answers->isEmpty()) {
             return null;
@@ -189,8 +191,30 @@ class EvaluationResult
      */
     public function reliability(): ?EvaluationReliability
     {
-        // Hinweis: die drei Prüfungen oben der Reihe nach. Die Bereiche liefert CriterionArea::cases().
-        throw new LogicException('Belastbar?: noch nicht umgesetzt.');
+        // prüft ob Belastbar? entfällt
+        if (! $this->internshipType->has_grades) {
+            return EvaluationReliability::NotApplicable;
+        }
+
+        // hier ist has_grades wahr
+        // prüfen ob Noten schon eingetragen wurden
+        if ($this->scores()->isEmpty()) {
+            return null;
+        }
+
+        // Bereich mit meisten n.b weil unterschiedliche Anzahl von n.b
+        // in Bereichen erlaubt sind, abhängig von PraktikumsArt
+        $mostNotObserved = max(array_map(
+            fn (CriterionArea $area): int => $this->notObservedCount($area),
+            CriterionArea::cases(),
+        ));
+
+        // mehr als erlaubt dann nicht belastbar
+        if ($mostNotObserved > $this->internshipType->max_not_observed_per_area) {
+            return EvaluationReliability::NotReliable;
+        }
+
+        return EvaluationReliability::Reliable;
     }
 
     /**
@@ -234,10 +258,14 @@ class EvaluationResult
     {
         $observationDays = $this->observationDays();
 
+        // ohne Beobachtungstage gibt es keinen Anteil
+        // es würde eine Division durch 0 entstehen
         if ($observationDays === 0) {
             return null;
         }
 
+        // Filter weil nur Tage mit TE gezählt werden statt Striche bei TE
+        // sonst gäbe es Anteilte von über 100 Prozent
         $daysWithSelfTest = $this->dailyCards()
             ->filter(fn (DailyCard $card): bool => $card->self_tested_count > 0)
             ->count();
@@ -265,6 +293,8 @@ class EvaluationResult
             return null;
         }
 
+        // hier wird die Anzahl von AN gebraucht
+        // für Durchschnitt AN pro Tag
         return round($this->observationSum('needed_push_count') / $observationDays, 2);
     }
 
