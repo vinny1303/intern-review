@@ -19,7 +19,7 @@ class InternshipTypeFactory extends Factory
     {
         return [
             'name' => fake()->unique()->words(2, true),
-            'threshold_applies' => true,
+            'has_grades' => true,
             'max_not_observed_per_area' => 2,
             'requires_end_date' => false,
             // wie Festanstellung: mit Eichteil
@@ -28,12 +28,13 @@ class InternshipTypeFactory extends Factory
     }
 
     /**
-     * Zielgruppe ohne Schwelle, z. B. Schülerpraktikum.
+     * Zielgruppe ohne Noten, z. B. Schülerpraktikum. Schwelle und Belastbar? entfallen.
      */
-    public function withoutThreshold(): static
+    public function withoutGrades(): static
     {
         return $this->state(fn (array $attributes) => [
-            'threshold_applies' => false,
+            'has_grades' => false,
+            'has_calibration' => false,
         ]);
     }
 

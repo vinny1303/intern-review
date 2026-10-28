@@ -236,3 +236,10 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
   - Die drei Werte stehen auch in der Auswertung der Übersicht (Komponente `x-observation-summary`).
 - **Offen:** Auszählung nicht belastbar unter 4 Beobachtungstagen (O20, O21). Das ist nicht dasselbe wie „Belastbar?“ aus Schritt 9, das nach den n.b. je Bereich fragt.
 - **Stand:** 175 Tests grün.
+
+### 28.10.2026: Offene Punkte durchgesehen, Vorbereitung Schritt 9
+
+- **Offene Punkte:** O8, O9, O10 und O12 gestrichen, die Nummern bleiben frei. O27 bis O31 überarbeitet: O27 beantwortet, O28 und O29 genauer beschrieben, O30 und O31 offen.
+- **Umbenannt:** `internship_types.threshold_applies` heißt jetzt `has_grades` (bekommt Noten). Bei Schülerpraktikum und Orientierung gibt es keine Noten, deshalb entfallen dort Schwelle **und** Belastbar?. Der alte Name passte nur zur Schwelle. Die Factory-State heißt jetzt `withoutGrades()`.
+- **Stand:** 175 Tests grün. Nach dem Pull einmal `php artisan migrate:fresh --seed`.
+

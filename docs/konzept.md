@@ -200,7 +200,7 @@ Das vollständige Diagramm (Krähenfuß-Notation) liegt in [`datenmodell.drawio`
 |---|---|---|
 | **BENUTZER** | Name, E-Mail | gehört zu genau 1 Abteilung, betreut 0..n Praktikanten, leitet 0..1 Abteilung |
 | **ABTEILUNG** | Name, Leiter (eindeutig) | hat 1..n Mitglieder |
-| **ZIELGRUPPE** | Name, Schwelle gilt?, n.b.-Grenze je Bereich, bis eingetragen?, Eichteil? | ordnet 0..n Praktikanten ein |
+| **ZIELGRUPPE** | Name, bekommt Noten?, n.b.-Grenze je Bereich, bis eingetragen?, Eichteil? | ordnet 0..n Praktikanten ein |
 | **DAUER** | Wochen (eindeutig) | legt die Dauer von 0..n Praktikanten fest |
 | **PRAKTIKANT** | Kopfdaten | hat 1 Betreuer, 1 Zielgruppe und 1 Dauer, erhält 0..1 Bewertung |
 | **BEWERTUNG** | Eichteil, Entscheidung, abgeleitete Werte (darunter die Belegkarte) | gehört zu genau 1 Praktikanten, enthält 0..n Einzelnoten und 0..n Tageskarten |
@@ -218,7 +218,7 @@ Der Code ist durchgehend englisch benannt (Laravel-Konvention): Tabellen, Spalte
 |---|---|---|
 | BENUTZER | `users` | `department_id` |
 | ABTEILUNG | `departments` | `head_id` (Leiter) |
-| ZIELGRUPPE | `internship_types` | `threshold_applies`, `max_not_observed_per_area`, `requires_end_date` (bis eingetragen), `has_calibration` (Eichteil) |
+| ZIELGRUPPE | `internship_types` | `has_grades` (bekommt Noten), `max_not_observed_per_area`, `requires_end_date` (bis eingetragen), `has_calibration` (Eichteil) |
 | DAUER | `internship_durations` | `weeks` |
 | PRAKTIKANT | `interns` | `first_name`, `last_name`, `start_date` (von), `end_date` (bis), `internship_duration_id` (Dauer), `tasks`, `tool`, `mentor_id` (Betreuer) |
 | BEWERTUNG | `evaluations` | Eichteil: `found_error_obvious`, `found_error_edge_case`, `found_error_illogical` · Entscheidung: `recommendation`, `justification`, `final_review_date` |
