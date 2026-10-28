@@ -10,7 +10,6 @@ use App\Models\Evaluation;
 use App\Models\InternshipType;
 use App\Models\Score;
 use Illuminate\Support\Collection;
-use LogicException;
 
 /**
  * Die Auswertung eines Bogens (Konzept, Kapitel 5, Auswertung).
@@ -52,7 +51,7 @@ class EvaluationResult
     public function average(CriterionArea $area): ?float
     {
         $grades = $this->gradesIn($area);
-    
+
         if ($grades->isEmpty()) {   // hat ein Bereich keine Note: dann leer statt 0, 0 wäre eine falsche Note
             return null;
         }
@@ -81,8 +80,8 @@ class EvaluationResult
             $this->evaluation?->found_error_obvious,
             $this->evaluation?->found_error_edge_case,
             $this->evaluation?->found_error_illogical,
-        ])->reject(fn (?bool $answer): bool => $answer === null); 
         // noch offene Antworten zählen weder als gefunden noch als nicht gefunden
+        ])->reject(fn (?bool $answer): bool => $answer === null);
         
 
         if ($answers->isEmpty()) {
@@ -203,7 +202,7 @@ class EvaluationResult
         }
 
         // Bereich mit meisten n.b weil unterschiedliche Anzahl von n.b
-        // in Bereichen erlaubt sind, abhängig von PraktikumsArt
+        // in Bereichen erlaubt sind, abhängig von InternshipType
         $mostNotObserved = max(array_map(
             fn (CriterionArea $area): int => $this->notObservedCount($area),
             CriterionArea::cases(),
@@ -265,7 +264,7 @@ class EvaluationResult
         }
 
         // Filter weil nur Tage mit TE gezählt werden statt Striche bei TE
-        // sonst gäbe es Anteilte von über 100 Prozent
+        // sonst gäbe es Anteile von über 100 Prozent
         $daysWithSelfTest = $this->dailyCards()
             ->filter(fn (DailyCard $card): bool => $card->self_tested_count > 0)
             ->count();
