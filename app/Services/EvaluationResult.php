@@ -10,7 +10,6 @@ use App\Models\Evaluation;
 use App\Models\InternshipType;
 use App\Models\Score;
 use Illuminate\Support\Collection;
-use LogicException;
 
 /**
  * Die Auswertung eines Bogens (Konzept, Kapitel 5, Auswertung).
@@ -52,7 +51,7 @@ class EvaluationResult
     public function average(CriterionArea $area): ?float
     {
         $grades = $this->gradesIn($area);
-    
+
         if ($grades->isEmpty()) {   // hat ein Bereich keine Note: dann leer statt 0, 0 wäre eine falsche Note
             return null;
         }
@@ -81,9 +80,8 @@ class EvaluationResult
             $this->evaluation?->found_error_obvious,
             $this->evaluation?->found_error_edge_case,
             $this->evaluation?->found_error_illogical,
-        ])->reject(fn (?bool $answer): bool => $answer === null); 
+        ])->reject(fn (?bool $answer): bool => $answer === null);
         // noch offene Antworten zählen weder als gefunden noch als nicht gefunden
-        
 
         if ($answers->isEmpty()) {
             return null;
