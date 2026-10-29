@@ -178,11 +178,13 @@ Die Belegkarte hält Beobachtungen fest, während sie passieren. Am Ende wird au
 | n.b. gesamt | Anzahl n.b. über alle Kriterien |
 | Anzahl Noten 1 | über alle Kriterien |
 | Anzahl 4 fachlich | Anzahl Note 4 im Bereich fachlich |
-| **Belastbar?** | Schülerpraktikum und Orientierung: „entfällt“. Sonst: Sind in einem Bereich mehr n.b. als erlaubt, gilt „nicht belastbar“, andernfalls „ja“. Erlaubt sind beim Praxissemester 1 n.b. je Bereich, sonst 2. |
+| **Belastbar?** | Zielgruppen ohne Noten (Schülerpraktikum, Orientierung): „entfällt“. Noch nichts eingetragen: leer. Sonst: Sind in einem Bereich mehr n.b. als erlaubt, gilt „nicht belastbar“, andernfalls „ja“. Erlaubt sind beim Praxissemester 1 n.b. je Bereich, sonst 2 (`max_not_observed_per_area`). Lauter n.b. ergeben „nicht belastbar“, die Excel bliebe hier leer. |
 | **Schwelle** | Schülerpraktikum und Orientierung: „entfällt“.<br>Azubi-Anwärter: erfüllt, wenn Schnitt fachlich ≥ 3 und keine 1 im Sachlichen.<br>Festanstellung und Praxissemester: erfüllt, wenn Schnitt fachlich ≥ 3,5, mindestens eine 4 im Fachlichen, nirgends eine 1 und Schnitt persönlich ≥ 3. |
 | **Vorschlag** | Schwelle erfüllt: „weiterverfolgen“. Nicht erfüllt, aber Schnitt fachlich ≥ 2,5: „offen“. Sonst: „nicht weiterverfolgen“. Bei „entfällt“ gibt es keinen Vorschlag. |
 
 Beim Praxissemester ist eine erfüllte Schwelle eine Übernahmeempfehlung, keine Bedingung für die Bescheinigung.
+
+**Anzeige von Belastbar?:** Es steht in der Matrix, zeigt aber einen Strich, solange der Betreuer die Bewertung nicht abgeschlossen hat (O26). Vorher wäre „ja“ oft verfrüht, weil noch offene Kriterien nicht als n.b. zählen. Gerechnet wird trotzdem immer, gespeichert wird nichts.
 
 ### Entscheidung
 
