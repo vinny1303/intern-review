@@ -244,3 +244,14 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
 - **Belastbar?** selbst geschrieben (`reliability()`, Ergebnis als Enum `EvaluationReliability`). Reihenfolge: entfällt, dann leer, dann der schlechteste Bereich gegen die Grenze der Zielgruppe. Abweichung von der Excel: Lauter n.b. ergeben „nicht belastbar“, die Excel bliebe leer.
 - **Noch einmal umbenannt:** `has_grades` heißt jetzt `is_graded` (wird benotet). „has grades“ ließ sich als „hat schon Noten“ lesen, also als Zustand des Bogens. Gemeint ist eine Eigenschaft der Zielgruppe.
 - **Stand:** 185 Tests grün. Nach dem Pull einmal `php artisan migrate:fresh --seed`.
+
+### 29.10.2026: Schwellenregel an der Zielgruppe
+
+- **Projektlog für den Praktikumsbericht** zusammengestellt (aus Journal und Git-Historie, nicht im Repo). Er wird Montag bis Donnerstag nach 16 Uhr fortgeschrieben.
+- **Entschieden, Anzeige von Belastbar?:** steht in der Matrix, zeigt aber einen Strich, bis der Betreuer die Bewertung abgeschlossen hat (O26). Gebaut wird das zusammen mit O26.
+- **Neue Spalte** `internship_types.threshold_rule` mit dem Enum `InternshipTypeThresholdRule`:
+  - `Apprentice` (Azubi-Regel): Azubi-Anwärter
+  - `Employment` (Festanstellungs-Regel): Festanstellung / Dual-Studium und Praxissemester
+  - leer bei Zielgruppen ohne Noten
+- **Warum an der Zielgruppe:** Der Code prüft nie den Namen. In der Excel fällt eine neue Zielgruppe sonst in den Festanstellungs-Zweig (10, S. 6). Die Grenzwerte (3, 3,5, 2,5) werden Konstanten in `EvaluationResult`.
+- **Stand:** 185 Tests grün. Nach dem Pull einmal `php artisan migrate:fresh --seed`.

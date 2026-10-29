@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\CriterionArea;
 use App\Enums\EvaluationRecommendation;
+use App\Enums\InternshipTypeThresholdRule;
 use App\Models\Criterion;
 use App\Models\Department;
 use App\Models\Evaluation;
@@ -171,6 +172,14 @@ class DataModelTest extends TestCase
             InternshipType::where('has_calibration', true)->pluck('name')->all(),
         );
         $this->assertSame(1, InternshipType::where('name', 'Praxissemester')->sole()->max_not_observed_per_area);
+        $this->assertSame(
+            [
+                'Azubi-Anwärter' => InternshipTypeThresholdRule::Apprentice,
+                'Festanstellung / Dual-Studium' => InternshipTypeThresholdRule::Employment,
+                'Praxissemester' => InternshipTypeThresholdRule::Employment,
+            ],
+            InternshipType::orderBy('name')->pluck('threshold_rule', 'name')->all(),
+        );
         $this->assertSame([1, 2, 3, 9], InternshipDuration::orderBy('weeks')->pluck('weeks')->all());
 
         $this->assertSame(7, Criterion::where('area', CriterionArea::Technical)->count());

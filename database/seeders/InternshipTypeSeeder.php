@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\InternshipTypeThresholdRule;
 use App\Models\InternshipType;
 use Illuminate\Database\Seeder;
 
@@ -18,11 +19,11 @@ class InternshipTypeSeeder extends Seeder
      */
     public function run(): void
     {
-        /** @var list<array{name: string, is_graded: bool, max_not_observed_per_area: int, requires_end_date: bool, has_calibration: bool}> $internshipTypes */
+        /** @var list<array{name: string, is_graded: bool, threshold_rule: ?InternshipTypeThresholdRule, max_not_observed_per_area: int, requires_end_date: bool, has_calibration: bool}> $internshipTypes */
         $internshipTypes = [
-            ['name' => 'Azubi-Anwärter', 'is_graded' => true, 'max_not_observed_per_area' => 2, 'requires_end_date' => false, 'has_calibration' => false],
-            ['name' => 'Festanstellung / Dual-Studium', 'is_graded' => true, 'max_not_observed_per_area' => 2, 'requires_end_date' => false, 'has_calibration' => true],
-            ['name' => 'Praxissemester', 'is_graded' => true, 'max_not_observed_per_area' => 1, 'requires_end_date' => true, 'has_calibration' => true],
+            ['name' => 'Azubi-Anwärter', 'is_graded' => true, 'threshold_rule' => InternshipTypeThresholdRule::Apprentice, 'max_not_observed_per_area' => 2, 'requires_end_date' => false, 'has_calibration' => false],
+            ['name' => 'Festanstellung / Dual-Studium', 'is_graded' => true, 'threshold_rule' => InternshipTypeThresholdRule::Employment, 'max_not_observed_per_area' => 2, 'requires_end_date' => false, 'has_calibration' => true],
+            ['name' => 'Praxissemester', 'is_graded' => true, 'threshold_rule' => InternshipTypeThresholdRule::Employment, 'max_not_observed_per_area' => 1, 'requires_end_date' => true, 'has_calibration' => true],
         ];
 
         foreach ($internshipTypes as $internshipType) {

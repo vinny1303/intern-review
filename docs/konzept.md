@@ -184,6 +184,8 @@ Die Belegkarte hält Beobachtungen fest, während sie passieren. Am Ende wird au
 
 Beim Praxissemester ist eine erfüllte Schwelle eine Übernahmeempfehlung, keine Bedingung für die Bescheinigung.
 
+**Welche Schwellenregel gilt,** steht an der Zielgruppe (`threshold_rule`): Azubi-Regel beim Azubi-Anwärter, Festanstellungs-Regel bei Festanstellung und Praxissemester, keine bei Zielgruppen ohne Noten. Der Code prüft nie den Namen. So fällt eine neue Zielgruppe nicht aus Versehen in einen Zweig, wie es in der Excel passieren kann (10, S. 6). Die Grenzwerte 3, 3,5 und 2,5 stehen als Konstanten in `EvaluationResult`.
+
 **Anzeige von Belastbar?:** Es steht in der Matrix, zeigt aber einen Strich, solange der Betreuer die Bewertung nicht abgeschlossen hat (O26). Vorher wäre „ja“ oft verfrüht, weil noch offene Kriterien nicht als n.b. zählen. Gerechnet wird trotzdem immer, gespeichert wird nichts.
 
 ### Entscheidung
@@ -202,7 +204,7 @@ Das vollständige Diagramm (Krähenfuß-Notation) liegt in [`datenmodell.drawio`
 |---|---|---|
 | **BENUTZER** | Name, E-Mail | gehört zu genau 1 Abteilung, betreut 0..n Praktikanten, leitet 0..1 Abteilung |
 | **ABTEILUNG** | Name, Leiter (eindeutig) | hat 1..n Mitglieder |
-| **ZIELGRUPPE** | Name, wird benotet?, n.b.-Grenze je Bereich, bis eingetragen?, Eichteil? | ordnet 0..n Praktikanten ein |
+| **ZIELGRUPPE** | Name, wird benotet?, Schwellenregel, n.b.-Grenze je Bereich, bis eingetragen?, Eichteil? | ordnet 0..n Praktikanten ein |
 | **DAUER** | Wochen (eindeutig) | legt die Dauer von 0..n Praktikanten fest |
 | **PRAKTIKANT** | Kopfdaten | hat 1 Betreuer, 1 Zielgruppe und 1 Dauer, erhält 0..1 Bewertung |
 | **BEWERTUNG** | Eichteil, Entscheidung, abgeleitete Werte (darunter die Belegkarte) | gehört zu genau 1 Praktikanten, enthält 0..n Einzelnoten und 0..n Tageskarten |
@@ -220,7 +222,7 @@ Der Code ist durchgehend englisch benannt (Laravel-Konvention): Tabellen, Spalte
 |---|---|---|
 | BENUTZER | `users` | `department_id` |
 | ABTEILUNG | `departments` | `head_id` (Leiter) |
-| ZIELGRUPPE | `internship_types` | `is_graded` (wird benotet), `max_not_observed_per_area`, `requires_end_date` (bis eingetragen), `has_calibration` (Eichteil) |
+| ZIELGRUPPE | `internship_types` | `is_graded` (wird benotet), `threshold_rule` (Schwellenregel), `max_not_observed_per_area`, `requires_end_date` (bis eingetragen), `has_calibration` (Eichteil) |
 | DAUER | `internship_durations` | `weeks` |
 | PRAKTIKANT | `interns` | `first_name`, `last_name`, `start_date` (von), `end_date` (bis), `internship_duration_id` (Dauer), `tasks`, `tool`, `mentor_id` (Betreuer) |
 | BEWERTUNG | `evaluations` | Eichteil: `found_error_obvious`, `found_error_edge_case`, `found_error_illogical` · Entscheidung: `recommendation`, `justification`, `final_review_date` |
@@ -238,6 +240,8 @@ Festgelegte Werte (Enums in `app/Enums`). Enums heißen nach Model und Attribut,
 | Empfehlung weiterverfolgen | `EvaluationRecommendation::Pursue` | `pursue` |
 | Empfehlung offen | `EvaluationRecommendation::Open` | `open` |
 | Empfehlung nicht weiterverfolgen | `EvaluationRecommendation::DoNotPursue` | `do_not_pursue` |
+| Schwellenregel Azubi-Anwärter | `InternshipTypeThresholdRule::Apprentice` | `apprentice` |
+| Schwellenregel Festanstellung (auch Praxissemester) | `InternshipTypeThresholdRule::Employment` | `employment` |
 
 **Abweichung vom Diagramm:** `users.department_id` ist in der Datenbank leer erlaubt, obwohl jeder Benutzer zu genau einer Abteilung gehört. Grund: Benutzer und Abteilung verweisen gegenseitig aufeinander (`department_id` und `head_id`). Eine Abteilung braucht einen bestehenden Benutzer als Leiter, also muss eine der beiden Spalten zunächst leer sein dürfen. Die Regel prüft die Anwendung.
 

@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\InternshipTypeThresholdRule;
 use App\Models\InternshipType;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -20,6 +21,8 @@ class InternshipTypeFactory extends Factory
         return [
             'name' => fake()->unique()->words(2, true),
             'is_graded' => true,
+            // wie Festanstellung: strenge Schwellenregel
+            'threshold_rule' => InternshipTypeThresholdRule::Employment,
             'max_not_observed_per_area' => 2,
             'requires_end_date' => false,
             // wie Festanstellung: mit Eichteil
@@ -34,6 +37,7 @@ class InternshipTypeFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'is_graded' => false,
+            'threshold_rule' => null,
             'has_calibration' => false,
         ]);
     }
