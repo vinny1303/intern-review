@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Http\Requests;
+
+use App\Enums\EvaluationRecommendation;
+use Illuminate\Auth\Access\Response;
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
+
+/**
+ * Abschließen der Bewertung durch den Betreuer (O26): Empfehlung und Begründung speichern, dann zur Prüfung an den Leiter.
+ *
+ * Anders als beim Speichern sind Empfehlung und Begründung hier Pflicht.
+ * "confirmed" kommt vom Button „Trotzdem abschließen“ und wird nicht geprüft, nur gelesen ($request->boolean('confirmed')).
+ */
+class SubmitEvaluationRequest extends FormRequest
+{
+    /**
+     * Determine if the user is authorized to make this request.
+     *
+     * Nur der Betreuer des Praktikanten, solange die Bewertung in Arbeit ist (InternPolicy::evaluate).
+     * Eine abgeschlossene Bewertung lässt sich also nicht noch einmal abschließen.
+     */
+    public function authorize(): Response
+    {
+        return Gate::inspect('evaluate', $this->route('intern'));
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array<string, ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        return [
+            'recommendation' => ['required', Rule::enum(EvaluationRecommendation::class)],
+            'justification' => ['required', 'string', 'max:2000'],
+        ];
+    }
+
+    /**
+     * Deutsche Fehlermeldungen für das Formular.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'recommendation.required' => 'Zum Abschließen bitte eine Empfehlung wählen.',
+            'recommendation.enum' => 'Bitte eine der vorgegebenen Empfehlungen wählen.',
+            'justification.required' => 'Zum Abschließen bitte die Empfehlung begründen.',
+            'justification.max' => 'Die Begründung darf höchstens 2000 Zeichen lang sein.',
+        ];
+    }
+}

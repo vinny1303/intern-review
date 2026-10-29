@@ -30,6 +30,7 @@ Route::middleware('auth')->group(function () {
         Route::put('/scores', 'updateScores')->name('scores.update');
         Route::get('/decision', 'editDecision')->name('decision');
         Route::put('/decision', 'updateDecision')->name('decision.update');
+        Route::put('/submit', 'submit')->name('submit');
     });
 
     // Tageskarten der Belegkarte. scopeBindings: Die Karte muss zu diesem Praktikanten gehören, sonst 404.

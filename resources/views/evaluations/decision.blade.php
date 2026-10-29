@@ -4,6 +4,22 @@
     <h1>Entscheidung</h1>
     <x-intern-header :intern="$intern" compact />
 
+    {{-- Nach „Bewertung abschließen“ mit Warnungen (O26). Der Button gehört über form="decision" zum Formular unten. --}}
+    @if (session('submissionWarnings'))
+        <section class="mb-6 border border-yellow-300 bg-yellow-50 px-4 py-3 text-yellow-900">
+            <h2 class="mt-0">Wirklich abschließen?</h2>
+            <ul class="list-disc pl-5">
+                @foreach (session('submissionWarnings') as $warning)
+                    <li>{{ $warning }}</li>
+                @endforeach
+            </ul>
+            <p class="mt-2">Danach kannst du nichts mehr ändern. Die Bewertung geht zur Prüfung an den Leiter.</p>
+            <button type="submit" form="decision" formaction="{{ route('interns.evaluation.submit', $intern) }}" name="confirmed" value="1">
+                Trotzdem abschließen
+            </button>
+        </section>
+    @endif
+
     <section class="mb-6 border border-gray-200 px-4 pb-2">
         <h2 class="mt-4">Was das System ausrechnet</h2>
 
@@ -30,7 +46,7 @@
 
     <h2>Deine Entscheidung</h2>
 
-    <form method="POST" action="{{ route('interns.evaluation.decision.update', $intern) }}">
+    <form id="decision" method="POST" action="{{ route('interns.evaluation.decision.update', $intern) }}">
         @csrf
         @method('PUT')
 
@@ -63,6 +79,12 @@
             <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
         @enderror
 
-        <button type="submit">Speichern</button>
+        <div class="flex flex-wrap gap-3">
+            <button type="submit">Speichern</button>
+            <button type="submit" formaction="{{ route('interns.evaluation.submit', $intern) }}">Bewertung abschließen</button>
+        </div>
+        <p class="mt-2 text-gray-500">
+            Abschließen gibt die Bewertung zur Prüfung an den Leiter. Danach kannst du nichts mehr ändern.
+        </p>
     </form>
 </x-layout>
