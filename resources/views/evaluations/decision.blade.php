@@ -56,13 +56,7 @@
             Pflicht, sobald eine Empfehlung gewählt ist, auch wenn sie dem Vorschlag folgt.
             Zwei Sätze: einer zur Substanz, einer zum Verhalten.
         </p>
-
-        <label for="final_review_date">Endabnahme am</label>
-        <input id="final_review_date" type="date" name="final_review_date" value="{{ old('final_review_date', $evaluation?->final_review_date?->format('Y-m-d')) }}">
-        @error('final_review_date')
-            <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
-        @enderror
-
+        
         <button type="submit">Speichern</button>
     </form>
 </x-layout>

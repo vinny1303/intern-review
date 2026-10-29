@@ -568,10 +568,31 @@ class EvaluationResult
      */
     public function submissionWarnings(int $openCriteriaCount, int $gradableCriteriaCount): array
     {
-        // Hinweis: mit $warnings = [] anfangen und mit $warnings[] = '…' anhängen.
-        // Für Teil 2: erst reliability() fragen, nur bei NotReliable die Bereiche durchgehen
-        // (CriterionArea::cases(), notObservedCount($area), $area->label(), max_not_observed_per_area).
-        throw new LogicException('Warnungen beim Abschließen: noch nicht umgesetzt.');
+        $warnings = [];
+        
+        // wurden nicht alle Noten gesetzt
+        if ($openCriteriaCount > 0) {
+            $warnings[] = "Noch {$openCriteriaCount} von {$gradableCriteriaCount} Kriterien offen.";
+        }
+    
+        // Prüfung ob Belastbar?
+        // wenn nicht belastbar heißt ein Bereich hat zu viele n.b Einträge
+        if ($this->reliability() === EvaluationReliability::NotReliable) {
+            // pro Zielgruppe ist festgelegt, wie viele n.b Einträge
+            // pro Bereich (Sachlich, Fachlich, Persönlich) erlaubt sind
+            $maxNotObserved = $this->internshipType->max_not_observed_per_area;
+
+            // Bereiche mit zu vielen n.b Einträgen finden
+            foreach (CriterionArea::cases() as $area) {
+                $notObservedCount = $this->notObservedCount($area);
+
+                if ($notObservedCount > $maxNotObserved) {
+                    $warnings[] = "Nicht belastbar: {$notObservedCount} n.b. im Bereich {$area->label()}, erlaubt sind {$maxNotObserved}.";
+                }
+            }
+        }
+
+        return $warnings;
     }
 
     // --- Gemeinsame Grundlage: alle Noten, mit denen gerechnet wird ---
