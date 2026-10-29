@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\CriterionArea;
+use App\Enums\EvaluationRecommendation;
 use App\Enums\EvaluationReliability;
 use App\Enums\EvaluationThreshold;
 use App\Enums\InternshipTypeThresholdRule;
@@ -464,6 +465,50 @@ it('rechnet die Schwelle der Beispielzeile aus der Excel nach', function () {
 
     // In der Excel: Schwelle = erfüllt (Azubi-Anwärter, fachlich über 3, keine 1 im Sachlichen)
     expect($intern->evaluationResult()->threshold())->toBe(EvaluationThreshold::Met);
+});
+
+/*
+ * Vorschlag (Roadmap-Schritt 9; Aufgabe S. 3, 10 S. 5).
+ * Schwelle erfüllt → weiterverfolgen. Nicht erfüllt: ab fachlich 2,5 offen, darunter nicht weiterverfolgen.
+ */
+
+it('schlägt weiterverfolgen vor, wenn die Schwelle erfüllt ist', function () {
+    $result = evaluationResultWithGrades(
+        [CriterionArea::Technical->value => [3, 3]],
+        internshipType: internshipTypeWithThresholdRule(InternshipTypeThresholdRule::Apprentice),
+    );
+
+    expect($result->proposal())->toBe(EvaluationRecommendation::Pursue);
+});
+
+it('entscheidet bei nicht erfüllter Schwelle mit fachlich 2,5 zwischen offen und nicht weiterverfolgen', function (InternshipTypeThresholdRule $rule, array $gradesByArea, EvaluationRecommendation $expected) {
+    $result = evaluationResultWithGrades($gradesByArea, internshipType: internshipTypeWithThresholdRule($rule));
+
+    expect($result->threshold())->toBe(EvaluationThreshold::NotMet)
+        ->and($result->proposal())->toBe($expected);
+})->with([
+    'Azubi, fachlich genau 2,5' => [InternshipTypeThresholdRule::Apprentice, [CriterionArea::Technical->value => [3, 2]], EvaluationRecommendation::Open],
+    'Azubi, fachlich 2,33' => [InternshipTypeThresholdRule::Apprentice, [CriterionArea::Technical->value => [3, 2, 2]], EvaluationRecommendation::DoNotPursue],
+    'Festanstellung, fachlich 4 aber persönlich 2' => [
+        InternshipTypeThresholdRule::Employment,
+        [CriterionArea::Technical->value => [4, 4], CriterionArea::Personal->value => [2, 2]],
+        EvaluationRecommendation::Open,
+    ],
+]);
+
+it('macht keinen Vorschlag, solange die Schwelle leer ist oder entfällt', function (array $gradesByArea, InternshipType $internshipType) {
+    expect(evaluationResultWithGrades($gradesByArea, internshipType: $internshipType)->proposal())->toBeNull();
+})->with([
+    'kein Schnitt fachlich' => fn () => [[CriterionArea::Personal->value => [4]], internshipTypeWithThresholdRule(InternshipTypeThresholdRule::Employment)],
+    'Zielgruppe ohne Noten' => fn () => [[], InternshipType::factory()->withoutGrades()->create()],
+]);
+
+it('rechnet den Vorschlag der Beispielzeile aus der Excel nach', function () {
+    $this->seed();
+    $intern = Intern::where('last_name', 'Praktikant')->sole()->load('evaluation.scores.criterion');
+
+    // In der Excel: Vorschlag = weiterverfolgen
+    expect($intern->evaluationResult()->proposal())->toBe(EvaluationRecommendation::Pursue);
 });
 
 /**
