@@ -51,6 +51,11 @@ class EvaluationResult
     public const EMPLOYMENT_MIN_PERSONAL_AVERAGE = 3.0;
 
     /**
+     * Vorschlag: Ist die Schwelle nicht erfüllt, gibt es ab diesem Schnitt fachlich „offen“, darunter „nicht weiterverfolgen“.
+     */
+    public const PROPOSAL_OPEN_MIN_TECHNICAL_AVERAGE = 2.5;
+
+    /**
      * @param  Evaluation|null  $evaluation  null, solange für den Praktikanten noch nichts erfasst ist
      * @param  InternshipType  $internshipType  die Zielgruppe des Praktikanten
      */
@@ -424,15 +429,28 @@ class EvaluationResult
         return $met ? EvaluationThreshold::Met : EvaluationThreshold::NotMet;
     }
 
+    /**
+     * Vorschlag: was die Rechnung empfiehlt. Er ist keine Entscheidung, die Empfehlung setzt der Betreuer.
+     *
+     * Schwelle erfüllt → weiterverfolgen. Nicht erfüllt: ab Schnitt fachlich 2,5 offen, darunter nicht
+     * weiterverfolgen. Ist die Schwelle leer oder entfällt sie, gibt es keinen Vorschlag (null).
+     *
+     * In der Excel: =IF(OR($AS4="",$AS4="entfällt"),"",IF($AS4="erfüllt","weiterverfolgen",
+     *               IF($AL4>=2.5,"offen","nicht weiterverfolgen")))
+     * - $AS4  → threshold()
+     * - $AL4  → average(CriterionArea::Technical)
+     */
     public function proposal(): ?EvaluationRecommendation
     {
         $threshold = $this->threshold();
+
         if ($threshold === EvaluationThreshold::Met) {
             return EvaluationRecommendation::Pursue;
         }
 
+        // der Schnitt fachlich ist hier nie null, sonst wäre schon die Schwelle leer
         if ($threshold === EvaluationThreshold::NotMet) {
-            if ($this->average(CriterionArea::Technical) >= 2.5) {
+            if ($this->average(CriterionArea::Technical) >= self::PROPOSAL_OPEN_MIN_TECHNICAL_AVERAGE) {
                 return EvaluationRecommendation::Open;
             }
 
