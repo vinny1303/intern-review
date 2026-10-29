@@ -12,7 +12,6 @@ use App\Models\Evaluation;
 use App\Models\InternshipType;
 use App\Models\Score;
 use Illuminate\Support\Collection;
-use LogicException;
 
 /**
  * Die Auswertung eines Bogens (Konzept, Kapitel 5, Auswertung).
@@ -215,7 +214,7 @@ class EvaluationResult
             return null;
         }
 
-        // Bereich mit meisten n.b 
+        // Bereich mit meisten n.b
         // weil unterschiedliche Anzahl von n.b in Bereichen erlaubt sind
         // abhängig von InternshipType
         $mostNotObserved = max(array_map(
@@ -250,21 +249,24 @@ class EvaluationResult
      */
     public function threshold(): ?EvaluationThreshold
     {
-        // prüft ob Belastbar? entfällt
+        // Zielgruppe ohne Schwellenregel (wird nicht benotet)
+        // also Schwelle entfällt
         if ($this->internshipType->threshold_rule === null) {
             return EvaluationThreshold::NotApplicable;
         }
 
-        // prüft ob es schon einen Schnitt gibt
+        // ohne Schnitt fachlich bleibt die Schwelle leer
+        // nicht "nicht erfüllt"
         if ($this->average(CriterionArea::Technical) === null) {
             return null;
         }
 
+        // die Regel der Zielgruppe entscheidet über Schwellenvoraussetzung
         // Praxissemester hat Festanstellungsregeln
-        $met = match($this->internshipType->threshold_rule) {
-            InternshipTypeThresholdRule::Apprentice => $this->meetsApprenticeRule(), // wenn Azubi -> erfüllt Azubischwelle?
-            InternshipTypeThresholdRule::Employment => $this->meetsEmploymentRule(), // wenn Festanstellung -> erfüllt Festanstellungsschwelle
-        };     
+        $met = match ($this->internshipType->threshold_rule) {
+            InternshipTypeThresholdRule::Apprentice => $this->meetsApprenticeRule(),
+            InternshipTypeThresholdRule::Employment => $this->meetsEmploymentRule(),
+        };
 
         return $met ? EvaluationThreshold::Met : EvaluationThreshold::NotMet;
     }
@@ -281,11 +283,12 @@ class EvaluationResult
     private function meetsApprenticeRule(): bool
     {
         // fachlicher Schnitt liegt über Schwelle?
-        if (! ($this->average(CriterionArea::Technical) >= SELF::APPRENTICE_MIN_TECHNICAL_AVERAGE)) {
+        if (! ($this->average(CriterionArea::Technical) >= self::APPRENTICE_MIN_TECHNICAL_AVERAGE)) {
             return false;
         }
 
         // gibt es eine 1 im Sachlichen?
+        // (eine 1 im Fachlichen oder Persönlichen sind hier egal)
         if (($this->countGrade(1, CriterionArea::WorkHabits) !== 0)) {
             return false;
         }
@@ -309,7 +312,7 @@ class EvaluationResult
     private function meetsEmploymentRule(): bool
     {
         // fachlicher Schnitt liegt über Schwelle?
-        if (! ($this-> average(CriterionArea::Technical) >= SELF::EMPLOYMENT_MIN_TECHNICAL_AVERAGE)) {
+        if (! ($this->average(CriterionArea::Technical) >= self::EMPLOYMENT_MIN_TECHNICAL_AVERAGE)) {
             return false;
         }
 
@@ -322,7 +325,7 @@ class EvaluationResult
         }
 
         // persönlicher Schnitt liegt über Schwelle?
-        if (! ($personalAverage >= SELF::EMPLOYMENT_MIN_PERSONAL_AVERAGE)) {
+        if (! ($personalAverage >= self::EMPLOYMENT_MIN_PERSONAL_AVERAGE)) {
             return false;
         }
 
