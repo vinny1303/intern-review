@@ -20,7 +20,7 @@ Vorgabe aus der Praxisaufgabe (Stand 20.10.2026): Ein Schritt nach dem anderen, 
 | 6 | Die drei Schnitte | n.b. verändert den Schnitt nicht | ✔ `EvaluationResult::average()`, sichtbar auf der Bogen-Übersicht und in der Matrix. Der Prüfblick fehlt noch (Schritt 8). |
 | 7 | Belegkarte, Tageskarte | Summen und die beiden Kennzahlen stimmen | ✔ Tageskarten anlegen, ändern, löschen. Summen, TE-Anteil und AN je Tag stimmen bei der Beispielzeile mit der Excel überein. Es fehlen noch „Auszählung nicht belastbar unter 4 Beobachtungstagen“ (O20, O21) und die Wochenkarten (Schritt 14). |
 | 8 | Eichteil und Prüfblick | Leerer Eichteil lässt Prüfblick leer | ✔ Treffer und Prüfblick in `EvaluationResult`, Eichteil nur bei Zielgruppen mit Eichteil. |
-| 9 | Belastbar?, Schwelle, Vorschlag | Ein Durchlauf je Zielgruppe stimmt mit 10 überein | teilweise: Belastbar? wird gerechnet (`reliability()`), noch ohne Anzeige. Schwelle und Vorschlag folgen. |
+| 9 | Belastbar?, Schwelle, Vorschlag | Ein Durchlauf je Zielgruppe stimmt mit 10 überein | teilweise: Belastbar? und Schwelle werden gerechnet (`reliability()`, `threshold()`), noch ohne Anzeige. Der Vorschlag folgt. |
 | 10 | Empfehlung und Abweichung | „abweichend“ erscheint, wenn es soll | teilweise: Die Empfehlung wird gespeichert. „abweichend“ braucht den Vorschlag aus Schritt 9. |
 | 11 | Matrixansicht mit Hervorhebung | Alle Praktikanten stehen nebeneinander | teilweise: eigene Seite `/matrix` mit Schnitten und Empfehlung in Farbe. Schwelle und Belastbar? fehlen (Schritt 9). |
 | 12 | Policy | Zweiter Testnutzer kommt nicht an fremde Bögen | im Code und in den Tests ✔. Im Browser noch nachsehen: als `betreuer2@example.com` einen fremden Bogen aufrufen. |
@@ -254,4 +254,9 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
   - `Employment` (Festanstellungs-Regel): Festanstellung / Dual-Studium und Praxissemester
   - leer bei Zielgruppen ohne Noten
 - **Warum an der Zielgruppe:** Der Code prüft nie den Namen. In der Excel fällt eine neue Zielgruppe sonst in den Festanstellungs-Zweig (10, S. 6). Die Grenzwerte (3, 3,5, 2,5) werden Konstanten in `EvaluationResult`.
-- **Stand:** 185 Tests grün. Nach dem Pull einmal `php artisan migrate:fresh --seed`.
+- **Schwelle selbst geschrieben:** `threshold()` mit den Regeln `meetsApprenticeRule()` und `meetsEmploymentRule()`, Ergebnis als Enum `EvaluationThreshold`. Reihenfolge: keine Regel → entfällt, kein Schnitt fachlich → leer, dann die Regel der Zielgruppe per `match`. Ohne Schnitt persönlich ist die Festanstellungs-Regel nicht erfüllt, ausdrücklich geprüft (O29). Die Grenzwerte stehen als Konstanten in `EvaluationResult`.
+- **Stolpersteine:**
+  - `!` greift nur auf den Wert direkt dahinter: `! $a >= 3` heißt `(! $a) >= 3`. Entweder Klammern `! ($a >= 3)` oder den Vergleich umdrehen `$a < 3`.
+  - Vor `return false` steht im `if` die Verletzung. `!== 0` ist schon die Verletzung, ein `!` davor dreht sie wieder um.
+  - „kein Schnitt fachlich“ ist nicht dasselbe wie „keine Noten“ (`scores()->isEmpty()`).
+- **Stand:** 199 Tests grün. Nach dem Pull einmal `php artisan migrate:fresh --seed`.

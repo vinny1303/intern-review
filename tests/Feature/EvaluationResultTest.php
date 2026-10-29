@@ -381,7 +381,7 @@ it('rechnet Belastbar? der Beispielzeile aus der Excel nach', function () {
 
 /*
  * Schwelle (Roadmap-Schritt 9; Aufgabe S. 3, 08 S. 6, 10 S. 5).
- * Noch als todo markiert: Ist threshold() fertig, ->todo() entfernen, dann laufen die Tests.
+ * Welche Regel gilt, steht an der Zielgruppe: Azubi-Regel oder Festanstellungs-Regel.
  */
 
 it('erfüllt die Azubi-Regel ab fachlich 3 ohne 1 im Sachlichen', function () {
@@ -391,7 +391,7 @@ it('erfüllt die Azubi-Regel ab fachlich 3 ohne 1 im Sachlichen', function () {
     );
 
     expect($result->threshold())->toBe(EvaluationThreshold::Met);
-})->todo();
+});
 
 it('erfüllt die Azubi-Regel nicht unter fachlich 3 oder mit einer 1 im Sachlichen', function (array $gradesByArea) {
     $result = evaluationResultWithGrades(
@@ -403,7 +403,7 @@ it('erfüllt die Azubi-Regel nicht unter fachlich 3 oder mit einer 1 im Sachlich
 })->with([
     'fachlich 2,67' => [[CriterionArea::Technical->value => [3, 3, 2]]],
     'eine 1 im Sachlichen' => [[CriterionArea::Technical->value => [4, 4], CriterionArea::WorkHabits->value => [1, 3]]],
-])->todo();
+]);
 
 it('übersieht bei der Azubi-Regel eine 1 außerhalb des Sachlichen', function () {
     $result = evaluationResultWithGrades(
@@ -412,7 +412,7 @@ it('übersieht bei der Azubi-Regel eine 1 außerhalb des Sachlichen', function (
     );
 
     expect($result->threshold())->toBe(EvaluationThreshold::Met);
-})->todo();
+});
 
 it('erfüllt die Festanstellungs-Regel genau an den Grenzen', function () {
     // fachlich 3,5 mit zwei 4, keine 1, persönlich 3,0
@@ -423,7 +423,7 @@ it('erfüllt die Festanstellungs-Regel genau an den Grenzen', function () {
     ], internshipType: internshipTypeWithThresholdRule(InternshipTypeThresholdRule::Employment));
 
     expect($result->threshold())->toBe(EvaluationThreshold::Met);
-})->todo();
+});
 
 it('erfüllt die Festanstellungs-Regel nicht, wenn eine Bedingung fehlt', function (array $gradesByArea) {
     $result = evaluationResultWithGrades(
@@ -438,7 +438,7 @@ it('erfüllt die Festanstellungs-Regel nicht, wenn eine Bedingung fehlt', functi
     'persönlich 2,5' => [[CriterionArea::Technical->value => [4, 4], CriterionArea::Personal->value => [3, 2]]],
     'noch keine persönliche Note (O29)' => [[CriterionArea::Technical->value => [4, 4]]],
     'alles Persönliche n.b. (O29)' => [[CriterionArea::Technical->value => [4, 4], CriterionArea::Personal->value => ['n.b.', 'n.b.']]],
-])->todo();
+]);
 
 it('lässt die Schwelle leer, solange es keinen Schnitt fachlich gibt', function (InternshipTypeThresholdRule $rule) {
     $result = evaluationResultWithGrades(
@@ -450,13 +450,13 @@ it('lässt die Schwelle leer, solange es keinen Schnitt fachlich gibt', function
 })->with([
     'Azubi-Regel' => [InternshipTypeThresholdRule::Apprentice],
     'Festanstellungs-Regel' => [InternshipTypeThresholdRule::Employment],
-])->todo();
+]);
 
 it('lässt die Schwelle bei Zielgruppen ohne Noten entfallen', function () {
     $result = evaluationResultWithGrades([], internshipType: InternshipType::factory()->withoutGrades()->create());
 
     expect($result->threshold())->toBe(EvaluationThreshold::NotApplicable);
-})->todo();
+});
 
 it('rechnet die Schwelle der Beispielzeile aus der Excel nach', function () {
     $this->seed();
@@ -464,7 +464,7 @@ it('rechnet die Schwelle der Beispielzeile aus der Excel nach', function () {
 
     // In der Excel: Schwelle = erfüllt (Azubi-Anwärter, fachlich über 3, keine 1 im Sachlichen)
     expect($intern->evaluationResult()->threshold())->toBe(EvaluationThreshold::Met);
-})->todo();
+});
 
 /**
  * Die Auswertung einer Bewertung mit den angegebenen Noten je Bereich. "n.b." heißt nicht beobachtet.
