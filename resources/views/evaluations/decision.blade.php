@@ -20,6 +20,11 @@
             <span class="font-semibold">Vorschlag:</span>
             <x-recommendation :value="$result->proposal()" />
         </p>
+        <ul class="mt-2 list-disc pl-5 text-gray-500">
+            <li><span class="font-medium">weiterverfolgen:</span> Die Schwelle ist erfüllt.</li>
+            <li><span class="font-medium">offen:</span> Die Schwelle ist nicht erfüllt, fachlich ist es aber mindestens 2,5. Ein Grenzfall ohne klares Ja oder Nein.</li>
+            <li><span class="font-medium">nicht weiterverfolgen:</span> Die Schwelle ist nicht erfüllt, und fachlich liegt es unter 2,5.</li>
+        </ul>
         <p class="text-gray-500">Der Vorschlag ist keine Entscheidung. Die Empfehlung setzt du, auch wenn sie abweicht.</p>
     </section>
 
