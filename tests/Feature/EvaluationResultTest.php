@@ -562,6 +562,53 @@ it('rechnet die Abweichung der Beispielzeile aus der Excel nach', function () {
     expect($intern->evaluationResult()->isDeviating())->toBeFalse();
 })->todo();
 
+/*
+ * Warnungen vor dem Abschließen (O26).
+ * Noch als todo markiert: Ist submissionWarnings() fertig, ->todo() entfernen, dann laufen die Tests.
+ */
+
+it('warnt vor dem Abschließen nicht, wenn alles bewertet und belastbar ist', function () {
+    $result = evaluationResultWithGrades([CriterionArea::Technical->value => [3, 3]]);
+
+    expect($result->submissionWarnings(0, 15))->toBe([]);
+})->todo();
+
+it('warnt bei noch offenen Kriterien', function () {
+    $result = evaluationResultWithGrades([CriterionArea::Technical->value => [3, 3]]);
+
+    expect($result->submissionWarnings(3, 15))->toBe(['Noch 3 von 15 Kriterien offen.']);
+})->todo();
+
+it('warnt je Bereich mit zu vielen n.b., aber nicht bei Bereichen innerhalb der Grenze', function () {
+    $result = evaluationResultWithGrades([
+        CriterionArea::Technical->value => [3, 'n.b.', 'n.b.'],
+        CriterionArea::Personal->value => ['n.b.', 'n.b.', 'n.b.', 4],
+    ]);
+
+    expect($result->submissionWarnings(0, 15))->toBe(['Nicht belastbar: 3 n.b. im Bereich Persönlich, erlaubt sind 2.']);
+})->todo();
+
+it('sammelt mehrere Warnungen, offene Kriterien zuerst', function () {
+    $result = evaluationResultWithGrades(
+        [CriterionArea::WorkHabits->value => ['n.b.', 'n.b.', 3]],
+        internshipType: InternshipType::factory()->create(['max_not_observed_per_area' => 1]),
+    );
+
+    expect($result->submissionWarnings(2, 15))->toBe([
+        'Noch 2 von 15 Kriterien offen.',
+        'Nicht belastbar: 2 n.b. im Bereich Sachlich, erlaubt sind 1.',
+    ]);
+})->todo();
+
+it('warnt bei Zielgruppen ohne Noten nicht wegen Belastbar?', function () {
+    $result = evaluationResultWithGrades(
+        [CriterionArea::Personal->value => ['n.b.', 'n.b.', 'n.b.']],
+        internshipType: InternshipType::factory()->withoutGrades()->create(),
+    );
+
+    expect($result->submissionWarnings(0, 15))->toBe([]);
+})->todo();
+
 /**
  * Die Auswertung einer Bewertung mit den angegebenen Noten je Bereich. "n.b." heißt nicht beobachtet.
  *

@@ -551,6 +551,29 @@ class EvaluationResult
         return true;
     }
 
+    // --- Abschließen (O26) ---
+
+    /**
+     * Warnungen vor dem Abschließen: Was ist noch unfertig oder fraglich? Leer, wenn nichts dagegen spricht.
+     *
+     * Warnungen halten das Abschließen nicht auf. Der Betreuer sieht sie und kann trotzdem abschließen (O26).
+     * In dieser Reihenfolge:
+     * 1. Noch offene Kriterien: „Noch 3 von 15 Kriterien offen.“
+     * 2. Ist die Bewertung nicht belastbar, je Bereich mit zu vielen n.b. eine Warnung:
+     *    „Nicht belastbar: 3 n.b. im Bereich Persönlich, erlaubt sind 2.“
+     *
+     * Wie viele Kriterien offen sind, weiß der Controller, denn er kennt die Liste der Kriterien. Hier wird nur entschieden.
+     *
+     * @return list<string>
+     */
+    public function submissionWarnings(int $openCriteriaCount, int $gradableCriteriaCount): array
+    {
+        // Hinweis: mit $warnings = [] anfangen und mit $warnings[] = '…' anhängen.
+        // Für Teil 2: erst reliability() fragen, nur bei NotReliable die Bereiche durchgehen
+        // (CriterionArea::cases(), notObservedCount($area), $area->label(), max_not_observed_per_area).
+        throw new LogicException('Warnungen beim Abschließen: noch nicht umgesetzt.');
+    }
+
     // --- Gemeinsame Grundlage: alle Noten, mit denen gerechnet wird ---
 
     /**
