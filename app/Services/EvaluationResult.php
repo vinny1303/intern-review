@@ -13,6 +13,7 @@ use App\Models\Evaluation;
 use App\Models\InternshipType;
 use App\Models\Score;
 use Illuminate\Support\Collection;
+use LogicException;
 
 /**
  * Die Auswertung eines Bogens (Konzept, Kapitel 5, Auswertung).
@@ -334,7 +335,7 @@ class EvaluationResult
             ->pluck('grade');
     }
 
-    // --- Belastbar?, Schwelle, Vorschlag ---
+    // --- Belastbar?, Schwelle, Vorschlag, Abweichung ---
 
     /**
      * Belastbar?: Wurde in jedem Bereich genug beobachtet?
@@ -458,6 +459,23 @@ class EvaluationResult
         }
 
         return null;
+    }
+
+    /**
+     * Abweichung: Die Empfehlung des Betreuers unterscheidet sich vom Vorschlag.
+     *
+     * Das ist erlaubt, gehört aber in die Begründung. Nur wenn es beides gibt, kann es eine Abweichung sein:
+     * Ohne Vorschlag oder ohne Empfehlung ist es keine.
+     *
+     * In der Excel: =IF(OR($AU4="",$AV4=""),"",IF($AU4=$AV4,"","abweichend"))
+     * - $AU4  → proposal()
+     * - $AV4  → $this->evaluation?->recommendation (vom Betreuer gesetzt, gespeichert)
+     * - ""    → bei uns false
+     */
+    public function isDeviating(): bool
+    {
+        // Hinweis: erst prüfen, ob es beides gibt, dann vergleichen. Enum-Fälle lassen sich mit === und !== vergleichen.
+        throw new LogicException('Abweichung: noch nicht umgesetzt.');
     }
 
     /**

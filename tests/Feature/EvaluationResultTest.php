@@ -511,10 +511,62 @@ it('rechnet den Vorschlag der Beispielzeile aus der Excel nach', function () {
     expect($intern->evaluationResult()->proposal())->toBe(EvaluationRecommendation::Pursue);
 });
 
+/*
+ * Abweichung (Roadmap-Schritt 10; Aufgabe S. 3, 10 S. 5).
+ * Noch als todo markiert: Ist isDeviating() fertig, ->todo() entfernen, dann laufen die Tests.
+ */
+
+it('ist abweichend, wenn Empfehlung und Vorschlag verschieden sind', function () {
+    // Vorschlag weiterverfolgen (Azubi, fachlich 3), Empfehlung offen
+    $result = evaluationResultWithGrades(
+        [CriterionArea::Technical->value => [3, 3]],
+        internshipType: internshipTypeWithThresholdRule(InternshipTypeThresholdRule::Apprentice),
+        recommendation: EvaluationRecommendation::Open,
+    );
+
+    expect($result->isDeviating())->toBeTrue();
+})->todo();
+
+it('ist nicht abweichend, wenn die Empfehlung dem Vorschlag folgt', function () {
+    $result = evaluationResultWithGrades(
+        [CriterionArea::Technical->value => [3, 3]],
+        internshipType: internshipTypeWithThresholdRule(InternshipTypeThresholdRule::Apprentice),
+        recommendation: EvaluationRecommendation::Pursue,
+    );
+
+    expect($result->isDeviating())->toBeFalse();
+})->todo();
+
+it('ist nicht abweichend, solange Vorschlag oder Empfehlung fehlt', function (array $gradesByArea, ?EvaluationRecommendation $recommendation) {
+    $result = evaluationResultWithGrades(
+        $gradesByArea,
+        internshipType: internshipTypeWithThresholdRule(InternshipTypeThresholdRule::Apprentice),
+        recommendation: $recommendation,
+    );
+
+    expect($result->isDeviating())->toBeFalse();
+})->with([
+    'noch kein Vorschlag' => [[CriterionArea::Personal->value => [4]], EvaluationRecommendation::DoNotPursue],
+    'noch keine Empfehlung' => [[CriterionArea::Technical->value => [3, 3]], null],
+])->todo();
+
+it('ist ohne Bewertung nicht abweichend', function () {
+    expect((new EvaluationResult(null, InternshipType::factory()->make()))->isDeviating())->toBeFalse();
+})->todo();
+
+it('rechnet die Abweichung der Beispielzeile aus der Excel nach', function () {
+    $this->seed();
+    $intern = Intern::where('last_name', 'Praktikant')->sole()->load('evaluation.scores.criterion');
+
+    // In der Excel: Empfehlung weiterverfolgen = Vorschlag weiterverfolgen, also keine Abweichung
+    expect($intern->evaluationResult()->isDeviating())->toBeFalse();
+})->todo();
+
 /**
  * Die Auswertung einer Bewertung mit den angegebenen Noten je Bereich. "n.b." heißt nicht beobachtet.
  *
- * Optional mit Eichteil, einer Zielgruppe (Standard: mit Eichteil) und einem von Hand gesetzten Prüfblick.
+ * Optional mit Eichteil, einer Zielgruppe (Standard: mit Eichteil), einem von Hand gesetzten Prüfblick
+ * und der Empfehlung des Betreuers.
  *
  * @param  array<string, list<int|string>>  $gradesByArea  Bereich (gespeicherter Wert) => Noten
  * @param  array<string, bool|null>  $calibration  Felder des Eichteils, siehe calibrationAnswers()
@@ -524,9 +576,12 @@ function evaluationResultWithGrades(
     array $calibration = [],
     ?InternshipType $internshipType = null,
     int|string|null $calibrationOverride = null,
+    ?EvaluationRecommendation $recommendation = null,
 ): EvaluationResult {
     $internshipType ??= InternshipType::factory()->create();
-    $evaluation = Evaluation::factory()->for(Intern::factory()->for($internshipType))->create($calibration);
+    $evaluation = Evaluation::factory()
+        ->for(Intern::factory()->for($internshipType))
+        ->create([...$calibration, 'recommendation' => $recommendation]);
 
     if ($calibrationOverride !== null) {
         $override = Score::factory()->for($evaluation)->for(Criterion::factory()->state([
