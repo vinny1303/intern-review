@@ -26,6 +26,7 @@ class UpdateDecisionRequest extends FormRequest
      * Get the validation rules that apply to the request.
      *
      * Eine Endabnahme braucht eine Empfehlung und liegt nicht vor dem Beginn des Praktikums.
+     * Sobald eine Empfehlung gewählt ist, ist die Begründung Pflicht, auch wenn sie dem Vorschlag folgt (O5).
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
@@ -33,7 +34,7 @@ class UpdateDecisionRequest extends FormRequest
     {
         return [
             'recommendation' => ['nullable', Rule::enum(EvaluationRecommendation::class), 'required_with:final_review_date'],
-            'justification' => ['nullable', 'string', 'max:2000'],
+            'justification' => ['nullable', 'string', 'max:2000', 'required_with:recommendation'],
             'final_review_date' => [
                 'nullable',
                 'date',
@@ -52,6 +53,7 @@ class UpdateDecisionRequest extends FormRequest
         return [
             'recommendation.required_with' => 'Für die Endabnahme bitte eine Empfehlung wählen.',
             'recommendation.enum' => 'Bitte eine der vorgegebenen Empfehlungen wählen.',
+            'justification.required_with' => 'Bitte begründe die Empfehlung, auch wenn sie dem Vorschlag folgt.',
             'justification.max' => 'Die Begründung darf höchstens 2000 Zeichen lang sein.',
             'final_review_date.date' => 'Bitte ein gültiges Datum eingeben.',
             'final_review_date.after_or_equal' => 'Die Endabnahme kann nicht vor dem Beginn des Praktikums liegen.',

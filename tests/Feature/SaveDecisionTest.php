@@ -50,7 +50,8 @@ class SaveDecisionTest extends TestCase
 
     public function test_a_recommendation_can_be_saved_without_final_review(): void
     {
-        $this->submit(['recommendation' => 'open', 'final_review_date' => ''])->assertSessionHasNoErrors();
+        $this->submit(['recommendation' => 'open', 'justification' => 'Fachlich knapp, arbeitet aber sorgfältig.', 'final_review_date' => ''])
+            ->assertSessionHasNoErrors();
     }
 
     public function test_the_final_review_needs_a_recommendation(): void
@@ -64,7 +65,15 @@ class SaveDecisionTest extends TestCase
         $this->submit(['recommendation' => 'pursue', 'final_review_date' => '2026-09-13'])
             ->assertSessionHasErrors(['final_review_date' => 'Die Endabnahme kann nicht vor dem Beginn des Praktikums liegen.']);
 
-        $this->submit(['recommendation' => 'pursue', 'final_review_date' => '2026-09-14'])->assertSessionHasNoErrors();
+        $this->submit(['recommendation' => 'pursue', 'justification' => 'Passt.', 'final_review_date' => '2026-09-14'])->assertSessionHasNoErrors();
+    }
+
+    public function test_a_recommendation_needs_a_justification(): void
+    {
+        $this->submit(['recommendation' => 'pursue', 'justification' => ''])
+            ->assertSessionHasErrors(['justification' => 'Bitte begründe die Empfehlung, auch wenn sie dem Vorschlag folgt.']);
+
+        $this->submit(['recommendation' => '', 'justification' => ''])->assertSessionHasNoErrors();
     }
 
     public function test_only_the_three_recommendations_are_accepted(): void
@@ -81,7 +90,7 @@ class SaveDecisionTest extends TestCase
 
     public function test_the_dashboard_shows_the_evaluation_as_finished_after_the_final_review(): void
     {
-        $this->submit(['recommendation' => 'pursue', 'final_review_date' => '2026-09-25']);
+        $this->submit(['recommendation' => 'pursue', 'justification' => 'Passt.', 'final_review_date' => '2026-09-25']);
 
         $this->actingAs($this->mentor)
             ->get(route('dashboard'))

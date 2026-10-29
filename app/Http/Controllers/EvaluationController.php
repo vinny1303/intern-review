@@ -148,12 +148,25 @@ class EvaluationController extends Controller
     }
 
     /**
-     * Abschnitt Entscheidung: Empfehlung, Begründung und Endabnahme.
+     * Abschnitt Entscheidung: oben, was das System ausrechnet (Auswertung, Belastbar?, Schwelle, Vorschlag),
+     * darunter Empfehlung, Begründung und Endabnahme.
+     *
+     * Sind noch Kriterien offen, ist der Vorschlag vorläufig. Die Seite zeigt dann, wie viele fehlen.
      */
     public function editDecision(Intern $intern): View
     {
+        $intern->load(['internshipType', 'evaluation.scores.criterion', 'evaluation.dailyCards']);
+
+        $gradableCriteriaCount = $this->gradableCriteria()->count();
+        $openCriteriaCount = $intern->internshipType->is_graded
+            ? $gradableCriteriaCount - $this->manualScores($intern->evaluation)->count()
+            : 0;
+
         return $this->sectionView('evaluations.decision', $intern, [
             'recommendations' => EvaluationRecommendation::cases(),
+            'result' => $intern->evaluationResult(),
+            'gradableCriteriaCount' => $gradableCriteriaCount,
+            'openCriteriaCount' => $openCriteriaCount,
         ]);
     }
 
@@ -176,7 +189,7 @@ class EvaluationController extends Controller
     {
         Gate::authorize('evaluate', $intern);
 
-        $intern->load(['mentor', 'internshipType', 'evaluation.scores.criterion']);
+        $intern->loadMissing(['mentor', 'internshipType', 'evaluation.scores.criterion']);
 
         return view($view, [
             'intern' => $intern,
@@ -288,7 +301,7 @@ class EvaluationController extends Controller
      */
     private function scoresStatus(?Evaluation $evaluation): string
     {
-        $scores = ($evaluation?->scores ?? collect())->reject(fn (Score $score): bool => $score->criterion->is_calculated);
+        $scores = $this->manualScores($evaluation);
 
         if ($scores->isEmpty()) {
             return 'noch nicht ausgefüllt';
@@ -298,6 +311,18 @@ class EvaluationController extends Controller
         $notObservedCount = $scores->where('not_observed', true)->count();
 
         return $notObservedCount > 0 ? $status.', davon '.$notObservedCount.'× n.b.' : $status;
+    }
+
+    /**
+     * Die Einzelnoten der von Hand bewerteten Kriterien (Note oder n.b.).
+     *
+     * Ein überschriebener Prüfblick zählt nicht mit. Er ist keines der Kriterien, die von Hand bewertet werden.
+     *
+     * @return Collection<int, Score>
+     */
+    private function manualScores(?Evaluation $evaluation): Collection
+    {
+        return ($evaluation?->scores ?? new Collection)->reject(fn (Score $score): bool => $score->criterion->is_calculated);
     }
 
     /**

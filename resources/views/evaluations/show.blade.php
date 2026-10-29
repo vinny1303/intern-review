@@ -12,37 +12,8 @@
     <section class="mb-6 border border-gray-200 px-4 pb-2">
         <h2 class="mt-4">Auswertung</h2>
         <p class="text-gray-500">Rechnet sich aus den Einzelnoten und der Belegkarte. n.b. zählt nicht in den Schnitt.</p>
-        <dl class="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1.5">
-            @foreach (App\Enums\CriterionArea::cases() as $area)
-                <dt class="font-semibold">Schnitt {{ $area->label() }}</dt>
-                <dd><x-average :value="$result->average($area)" /></dd>
-            @endforeach
-
-            <dt class="font-semibold">n.b. gesamt</dt>
-            <dd>{{ $result->notObservedCount() }}</dd>
-
-            <dt class="font-semibold">Noten 1</dt>
-            <dd>{{ $result->gradeOneCount() }}</dd>
-
-            <dt class="font-semibold">Noten 4 im Fachlichen</dt>
-            <dd>{{ $result->technicalGradeFourCount() }}</dd>
-
-            @if ($intern->internshipType->has_calibration)
-                <dt class="font-semibold">Prüfblick</dt>
-                <dd>
-                    @if ($result->calibrationGradeIsOverridden())
-                        {{ $result->calibrationOverrideLabel() }}
-                        <span class="text-gray-500">(von Hand gesetzt, berechnet wäre {{ $result->calibrationGrade() ?? '–' }})</span>
-                    @else
-                        {{ $result->calibrationGrade() ?? '–' }}
-                        <span class="text-gray-500">(berechnet aus dem Eichteil, zählt im Schnitt fachlich mit)</span>
-                    @endif
-                </dd>
-            @endif
-
-            <x-observation-summary :result="$result" />
-        </dl>
-        <p class="text-gray-500">Belastbar?, Schwelle und Vorschlag folgen.</p>
+        <x-evaluation-summary :intern="$intern" :result="$result" />
+        <p class="text-gray-500">Belastbar?, Schwelle und den Vorschlag zeigt die Seite Entscheidung.</p>
     </section>
 
     <h2>Abschnitte</h2>

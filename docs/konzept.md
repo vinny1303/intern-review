@@ -190,8 +190,10 @@ Beim Praxissemester ist eine erfüllte Schwelle eine Übernahmeempfehlung, keine
 
 ### Entscheidung
 
+- **Seite Entscheidung:** Oben steht, was das System ausrechnet: die Auswertung, Belastbar?, die Schwelle mit ihrer Regel und hervorgehoben der Vorschlag. Sind noch Kriterien offen, steht dort „vorläufig, noch x von 15 Kriterien offen“. Darunter wählt der Betreuer seine Empfehlung. So sieht er den Vorschlag, bevor er entscheidet.
 - Die **Empfehlung** (weiterverfolgen, offen, nicht weiterverfolgen) setzt der Betreuer von Hand. Der Vorschlag ist keine Entscheidung.
-- **Abweichung**: Die Empfehlung unterscheidet sich vom Vorschlag. Das ist erlaubt, muss aber in der Begründung (zwei Sätze) erklärt werden.
+- **Begründung:** Pflicht, sobald eine Empfehlung gewählt ist, auch wenn sie dem Vorschlag folgt (O5). Zwei Sätze, einer zur Substanz, einer zum Verhalten (08, S. 6).
+- **Abweichung**: Die Empfehlung unterscheidet sich vom Vorschlag. Das ist erlaubt, muss aber in der Begründung erklärt werden.
 - **Endabnahme am**: Datum des Abschlusses
 
 ---

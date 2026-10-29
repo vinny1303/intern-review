@@ -4,7 +4,26 @@
     <h1>Entscheidung</h1>
     <x-intern-header :intern="$intern" compact />
 
-    <p class="text-gray-500">Der berechnete Vorschlag erscheint hier, sobald die Auswertung fertig ist. Er ist keine Entscheidung.</p>
+    <section class="mb-6 border border-gray-200 px-4 pb-2">
+        <h2 class="mt-4">Was das System ausrechnet</h2>
+
+        @if ($openCriteriaCount > 0)
+            <p class="bg-yellow-50 px-3 py-2 text-yellow-900">
+                Vorläufig: noch {{ $openCriteriaCount }} von {{ $gradableCriteriaCount }} Kriterien offen.
+                Schnitte, Schwelle und Vorschlag können sich noch ändern.
+            </p>
+        @endif
+
+        <x-evaluation-summary :intern="$intern" :result="$result" with-outcome />
+
+        <p class="mt-4 text-lg">
+            <span class="font-semibold">Vorschlag:</span>
+            <x-recommendation :value="$result->proposal()" />
+        </p>
+        <p class="text-gray-500">Der Vorschlag ist keine Entscheidung. Die Empfehlung setzt du, auch wenn sie abweicht.</p>
+    </section>
+
+    <h2>Deine Entscheidung</h2>
 
     <form method="POST" action="{{ route('interns.evaluation.decision.update', $intern) }}">
         @csrf
@@ -28,7 +47,10 @@
         @error('justification')
             <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
         @enderror
-        <p class="text-gray-500">Weicht die Empfehlung vom Vorschlag ab, gehört der Grund hier hinein.</p>
+        <p class="text-gray-500">
+            Pflicht, sobald eine Empfehlung gewählt ist, auch wenn sie dem Vorschlag folgt.
+            Zwei Sätze: einer zur Substanz, einer zum Verhalten.
+        </p>
 
         <label for="final_review_date">Endabnahme am</label>
         <input id="final_review_date" type="date" name="final_review_date" value="{{ old('final_review_date', $evaluation?->final_review_date?->format('Y-m-d')) }}">
