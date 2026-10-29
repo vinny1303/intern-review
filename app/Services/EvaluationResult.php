@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\CriterionArea;
 use App\Enums\EvaluationReliability;
 use App\Enums\EvaluationThreshold;
+use App\Enums\InternshipTypeThresholdRule;
 use App\Models\Criterion;
 use App\Models\DailyCard;
 use App\Models\Evaluation;
@@ -214,8 +215,9 @@ class EvaluationResult
             return null;
         }
 
-        // Bereich mit meisten n.b weil unterschiedliche Anzahl von n.b
-        // in Bereichen erlaubt sind, abhängig von InternshipType
+        // Bereich mit meisten n.b 
+        // weil unterschiedliche Anzahl von n.b in Bereichen erlaubt sind
+        // abhängig von InternshipType
         $mostNotObserved = max(array_map(
             fn (CriterionArea $area): int => $this->notObservedCount($area),
             CriterionArea::cases(),
@@ -248,9 +250,23 @@ class EvaluationResult
      */
     public function threshold(): ?EvaluationThreshold
     {
-        // Hinweis: die drei Prüfungen oben der Reihe nach. Für Prüfung 3 passt ein match über die Regel
-        // (dafür oben use App\Enums\InternshipTypeThresholdRule; ergänzen).
-        throw new LogicException('Schwelle: noch nicht umgesetzt.');
+        // prüft ob Belastbar? entfällt
+        if ($this->internshipType->threshold_rule === null) {
+            return EvaluationThreshold::NotApplicable;
+        }
+
+        // prüft ob es schon einen Schnitt gibt
+        if ($this->average(CriterionArea::Technical) === null) {
+            return null;
+        }
+
+        // Praxissemester hat Festanstellungsregeln
+        $met = match($this->internshipType->threshold_rule) {
+            InternshipTypeThresholdRule::Apprentice => $this->meetsApprenticeRule(), // wenn Azubi -> erfüllt Azubischwelle?
+            InternshipTypeThresholdRule::Employment => $this->meetsEmploymentRule(), // wenn Festanstellung -> erfüllt Festanstellungsschwelle
+        };     
+
+        return $met ? EvaluationThreshold::Met : EvaluationThreshold::NotMet;
     }
 
     /**
@@ -264,7 +280,17 @@ class EvaluationResult
      */
     private function meetsApprenticeRule(): bool
     {
-        throw new LogicException('Azubi-Regel: noch nicht umgesetzt.');
+        // fachlicher Schnitt liegt über Schwelle?
+        if (! ($this->average(CriterionArea::Technical) >= SELF::APPRENTICE_MIN_TECHNICAL_AVERAGE)) {
+            return false;
+        }
+
+        // gibt es eine 1 im Sachlichen?
+        if (($this->countGrade(1, CriterionArea::WorkHabits) !== 0)) {
+            return false;
+        }
+
+        return true;
     }
 
     /**
@@ -282,7 +308,37 @@ class EvaluationResult
      */
     private function meetsEmploymentRule(): bool
     {
-        throw new LogicException('Festanstellungs-Regel: noch nicht umgesetzt.');
+        // fachlicher Schnitt liegt über Schwelle?
+        if (! ($this-> average(CriterionArea::Technical) >= SELF::EMPLOYMENT_MIN_TECHNICAL_AVERAGE)) {
+            return false;
+        }
+
+        $personalAverage = $this->average(CriterionArea::Personal);
+
+        // persönlicher Schnitt auf null prüfen
+        // anders als fachlich wo es schon in threshold() geprüft wird
+        if ($personalAverage === null) {
+            return false;
+        }
+
+        // persönlicher Schnitt liegt über Schwelle?
+        if (! ($personalAverage >= SELF::EMPLOYMENT_MIN_PERSONAL_AVERAGE)) {
+            return false;
+        }
+
+        // gibt es mindestens eine 4 im Fachlichen?
+        if ($this->countGrade(4, CriterionArea::Technical) === 0) {
+            return false;
+        }
+
+        // gibt es in einem Bereich eine 1?
+        foreach (CriterionArea::cases() as $case) {
+            if ($this->countGrade(1, $case) !== 0) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
