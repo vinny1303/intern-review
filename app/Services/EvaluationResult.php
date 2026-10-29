@@ -4,12 +4,14 @@ namespace App\Services;
 
 use App\Enums\CriterionArea;
 use App\Enums\EvaluationReliability;
+use App\Enums\EvaluationThreshold;
 use App\Models\Criterion;
 use App\Models\DailyCard;
 use App\Models\Evaluation;
 use App\Models\InternshipType;
 use App\Models\Score;
 use Illuminate\Support\Collection;
+use LogicException;
 
 /**
  * Die Auswertung eines Bogens (Konzept, Kapitel 5, Auswertung).
@@ -30,6 +32,18 @@ class EvaluationResult
     public const HIGHLIGHT_HIGH_FROM = 3.5;
 
     public const HIGHLIGHT_MEDIUM_FROM = 3.0;
+
+    /**
+     * Schwelle, Azubi-Regel: Mindestschnitt fachlich.
+     */
+    public const APPRENTICE_MIN_TECHNICAL_AVERAGE = 3.0;
+
+    /**
+     * Schwelle, Festanstellungs-Regel: Mindestschnitt fachlich und persönlich.
+     */
+    public const EMPLOYMENT_MIN_TECHNICAL_AVERAGE = 3.5;
+
+    public const EMPLOYMENT_MIN_PERSONAL_AVERAGE = 3.0;
 
     /**
      * @param  Evaluation|null  $evaluation  null, solange für den Praktikanten noch nichts erfasst ist
@@ -80,9 +94,8 @@ class EvaluationResult
             $this->evaluation?->found_error_obvious,
             $this->evaluation?->found_error_edge_case,
             $this->evaluation?->found_error_illogical,
-        // noch offene Antworten zählen weder als gefunden noch als nicht gefunden
+            // noch offene Antworten zählen weder als gefunden noch als nicht gefunden
         ])->reject(fn (?bool $answer): bool => $answer === null);
-        
 
         if ($answers->isEmpty()) {
             return null;
@@ -214,6 +227,62 @@ class EvaluationResult
         }
 
         return EvaluationReliability::Reliable;
+    }
+
+    /**
+     * Schwelle: Reichen die Noten für „weiterverfolgen“? Welche Regel gilt, steht an der Zielgruppe.
+     *
+     * Die Prüfungen in dieser Reihenfolge (Aufgabe S. 3, 10 S. 5):
+     * 1. Die Zielgruppe hat keine Schwellenregel (wird nicht benotet) → entfällt
+     * 2. Noch kein Schnitt fachlich → null (leer)
+     * 3. Je nach Regel der Zielgruppe: meetsApprenticeRule() oder meetsEmploymentRule() → erfüllt oder nicht erfüllt
+     *
+     * In der Excel:
+     *   =IF($E4="","",IF($E4="Schülerpraktikum","entfällt",IF($AM4="","",
+     *    IF($E4="Azubi-Anwärter",
+     *       IF(AND($AM4>=3,COUNTIF($AD4:$AH4,1)=0),"erfüllt","nicht erfüllt"),
+     *       IF(AND($AM4>=3.5,$AR4>=1,$AQ4=0,$AO4>=3),"erfüllt","nicht erfüllt")))))
+     * - $E4 = Schülerpraktikum         → $this->internshipType->threshold_rule ist null
+     * - $AM4 = ""                     → average(CriterionArea::Technical) ist null
+     * - $E4 = Azubi-Anwärter … sonst  → threshold_rule ist Apprentice oder Employment
+     */
+    public function threshold(): ?EvaluationThreshold
+    {
+        // Hinweis: die drei Prüfungen oben der Reihe nach. Für Prüfung 3 passt ein match über die Regel
+        // (dafür oben use App\Enums\InternshipTypeThresholdRule; ergänzen).
+        throw new LogicException('Schwelle: noch nicht umgesetzt.');
+    }
+
+    /**
+     * Azubi-Regel: Schnitt fachlich ≥ 3 und keine einzige 1 im Sachlichen.
+     *
+     * Eine 1 im Fachlichen oder Persönlichen spielt hier keine Rolle.
+     *
+     * In der Excel: AND($AM4>=3, COUNTIF($AD4:$AH4,1)=0)
+     * - $AM4                  → average(CriterionArea::Technical)
+     * - COUNTIF($AD4:$AH4,1)  → countGrade(1, CriterionArea::WorkHabits)
+     */
+    private function meetsApprenticeRule(): bool
+    {
+        throw new LogicException('Azubi-Regel: noch nicht umgesetzt.');
+    }
+
+    /**
+     * Festanstellungs-Regel: Schnitt fachlich ≥ 3,5 und mindestens eine 4 im Fachlichen
+     * und nirgends eine 1 und Schnitt persönlich ≥ 3.
+     *
+     * Ohne Schnitt persönlich (noch keine persönliche Note oder alle n.b.) ist die Regel nicht erfüllt (O29).
+     * Das muss ausdrücklich geprüft werden: In PHP ist null >= 3 zwar falsch, aber nur aus Zufall.
+     *
+     * In der Excel: AND($AM4>=3.5, $AR4>=1, $AQ4=0, $AO4>=3)
+     * - $AM4  → average(CriterionArea::Technical)
+     * - $AR4  → technicalGradeFourCount()
+     * - $AQ4  → gradeOneCount()
+     * - $AO4  → average(CriterionArea::Personal); in der Excel ist "" >= 3 sogar WAHR (O29)
+     */
+    private function meetsEmploymentRule(): bool
+    {
+        throw new LogicException('Festanstellungs-Regel: noch nicht umgesetzt.');
     }
 
     /**

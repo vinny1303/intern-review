@@ -2,6 +2,8 @@
 
 use App\Enums\CriterionArea;
 use App\Enums\EvaluationReliability;
+use App\Enums\EvaluationThreshold;
+use App\Enums\InternshipTypeThresholdRule;
 use App\Models\Criterion;
 use App\Models\DailyCard;
 use App\Models\Evaluation;
@@ -377,6 +379,93 @@ it('rechnet Belastbar? der Beispielzeile aus der Excel nach', function () {
     expect($intern->evaluationResult()->reliability())->toBe(EvaluationReliability::Reliable);
 });
 
+/*
+ * Schwelle (Roadmap-Schritt 9; Aufgabe S. 3, 08 S. 6, 10 S. 5).
+ * Noch als todo markiert: Ist threshold() fertig, ->todo() entfernen, dann laufen die Tests.
+ */
+
+it('erfüllt die Azubi-Regel ab fachlich 3 ohne 1 im Sachlichen', function () {
+    $result = evaluationResultWithGrades(
+        [CriterionArea::Technical->value => [3, 3], CriterionArea::WorkHabits->value => [2, 3]],
+        internshipType: internshipTypeWithThresholdRule(InternshipTypeThresholdRule::Apprentice),
+    );
+
+    expect($result->threshold())->toBe(EvaluationThreshold::Met);
+})->todo();
+
+it('erfüllt die Azubi-Regel nicht unter fachlich 3 oder mit einer 1 im Sachlichen', function (array $gradesByArea) {
+    $result = evaluationResultWithGrades(
+        $gradesByArea,
+        internshipType: internshipTypeWithThresholdRule(InternshipTypeThresholdRule::Apprentice),
+    );
+
+    expect($result->threshold())->toBe(EvaluationThreshold::NotMet);
+})->with([
+    'fachlich 2,67' => [[CriterionArea::Technical->value => [3, 3, 2]]],
+    'eine 1 im Sachlichen' => [[CriterionArea::Technical->value => [4, 4], CriterionArea::WorkHabits->value => [1, 3]]],
+])->todo();
+
+it('übersieht bei der Azubi-Regel eine 1 außerhalb des Sachlichen', function () {
+    $result = evaluationResultWithGrades(
+        [CriterionArea::Technical->value => [3, 3], CriterionArea::Personal->value => [1]],
+        internshipType: internshipTypeWithThresholdRule(InternshipTypeThresholdRule::Apprentice),
+    );
+
+    expect($result->threshold())->toBe(EvaluationThreshold::Met);
+})->todo();
+
+it('erfüllt die Festanstellungs-Regel genau an den Grenzen', function () {
+    // fachlich 3,5 mit zwei 4, keine 1, persönlich 3,0
+    $result = evaluationResultWithGrades([
+        CriterionArea::Technical->value => [4, 4, 3, 3],
+        CriterionArea::WorkHabits->value => [2],
+        CriterionArea::Personal->value => [3, 3],
+    ], internshipType: internshipTypeWithThresholdRule(InternshipTypeThresholdRule::Employment));
+
+    expect($result->threshold())->toBe(EvaluationThreshold::Met);
+})->todo();
+
+it('erfüllt die Festanstellungs-Regel nicht, wenn eine Bedingung fehlt', function (array $gradesByArea) {
+    $result = evaluationResultWithGrades(
+        $gradesByArea,
+        internshipType: internshipTypeWithThresholdRule(InternshipTypeThresholdRule::Employment),
+    );
+
+    expect($result->threshold())->toBe(EvaluationThreshold::NotMet);
+})->with([
+    'fachlich 3,33' => [[CriterionArea::Technical->value => [4, 3, 3], CriterionArea::Personal->value => [3]]],
+    'eine 1 im Persönlichen' => [[CriterionArea::Technical->value => [4, 4], CriterionArea::Personal->value => [1, 4, 4, 4]]],
+    'persönlich 2,5' => [[CriterionArea::Technical->value => [4, 4], CriterionArea::Personal->value => [3, 2]]],
+    'noch keine persönliche Note (O29)' => [[CriterionArea::Technical->value => [4, 4]]],
+    'alles Persönliche n.b. (O29)' => [[CriterionArea::Technical->value => [4, 4], CriterionArea::Personal->value => ['n.b.', 'n.b.']]],
+])->todo();
+
+it('lässt die Schwelle leer, solange es keinen Schnitt fachlich gibt', function (InternshipTypeThresholdRule $rule) {
+    $result = evaluationResultWithGrades(
+        [CriterionArea::Personal->value => [4, 4], CriterionArea::Technical->value => ['n.b.']],
+        internshipType: internshipTypeWithThresholdRule($rule),
+    );
+
+    expect($result->threshold())->toBeNull();
+})->with([
+    'Azubi-Regel' => [InternshipTypeThresholdRule::Apprentice],
+    'Festanstellungs-Regel' => [InternshipTypeThresholdRule::Employment],
+])->todo();
+
+it('lässt die Schwelle bei Zielgruppen ohne Noten entfallen', function () {
+    $result = evaluationResultWithGrades([], internshipType: InternshipType::factory()->withoutGrades()->create());
+
+    expect($result->threshold())->toBe(EvaluationThreshold::NotApplicable);
+})->todo();
+
+it('rechnet die Schwelle der Beispielzeile aus der Excel nach', function () {
+    $this->seed();
+    $intern = Intern::where('last_name', 'Praktikant')->sole()->load('evaluation.scores.criterion');
+
+    // In der Excel: Schwelle = erfüllt (Azubi-Anwärter, fachlich über 3, keine 1 im Sachlichen)
+    expect($intern->evaluationResult()->threshold())->toBe(EvaluationThreshold::Met);
+})->todo();
+
 /**
  * Die Auswertung einer Bewertung mit den angegebenen Noten je Bereich. "n.b." heißt nicht beobachtet.
  *
@@ -439,4 +528,12 @@ function evaluationResultWithDailyCards(array $dailyCards): EvaluationResult
     }
 
     return new EvaluationResult($evaluation->load('dailyCards'), $internshipType);
+}
+
+/**
+ * Eine Zielgruppe mit der angegebenen Schwellenregel. Ohne Eichteil, damit kein berechneter Prüfblick mitzählt.
+ */
+function internshipTypeWithThresholdRule(InternshipTypeThresholdRule $rule): InternshipType
+{
+    return InternshipType::factory()->withoutCalibration()->create(['threshold_rule' => $rule]);
 }
