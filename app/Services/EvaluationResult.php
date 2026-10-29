@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\CriterionArea;
+use App\Enums\EvaluationRecommendation;
 use App\Enums\EvaluationReliability;
 use App\Enums\EvaluationThreshold;
 use App\Enums\InternshipTypeThresholdRule;
@@ -288,7 +289,7 @@ class EvaluationResult
         }
 
         // gibt es eine 1 im Sachlichen?
-        // (eine 1 im Fachlichen oder Persönlichen sind hier egal)
+        // (eine 1 im Fachlichen oder Persönlichen ist hier egal)
         if (($this->countGrade(1, CriterionArea::WorkHabits) !== 0)) {
             return false;
         }
@@ -342,6 +343,24 @@ class EvaluationResult
         }
 
         return true;
+    }
+
+    public function proposal(): ?EvaluationRecommendation
+    {
+        $threshold = $this->threshold();
+        if ($threshold === EvaluationThreshold::Met) {
+            return EvaluationRecommendation::Pursue;
+        }
+
+        if ($threshold === EvaluationThreshold::NotMet) {
+            if ($this->average(CriterionArea::Technical) >= 2.5) {
+                return EvaluationRecommendation::Open;
+            }
+
+            return EvaluationRecommendation::DoNotPursue;
+        }   
+
+        return null;
     }
 
     /**
