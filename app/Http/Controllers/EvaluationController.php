@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\CriterionArea;
 use App\Enums\EvaluationRecommendation;
+use App\Enums\EvaluationStatus;
 use App\Http\Requests\UpdateCalibrationRequest;
 use App\Http\Requests\UpdateDecisionRequest;
 use App\Http\Requests\UpdateScoresRequest;
@@ -43,6 +44,7 @@ class EvaluationController extends Controller
         return view('evaluations.show', [
             'intern' => $intern,
             'result' => $result,
+            'workflowStatus' => $this->workflowStatus($evaluation),
             'sections' => [
                 [
                     'title' => 'Eichteil und Prüfblick',
@@ -241,6 +243,18 @@ class EvaluationController extends Controller
     private function backToOverview(Intern $intern, string $message): RedirectResponse
     {
         return redirect()->route('interns.evaluation.show', $intern)->with('status', $message);
+    }
+
+    /**
+     * Wo die Bewertung im Ablauf steht (O26), z. B. "zur Prüfung seit 30.10.2026, für den Betreuer gesperrt".
+     */
+    private function workflowStatus(?Evaluation $evaluation): string
+    {
+        return match ($evaluation?->status ?? EvaluationStatus::InProgress) {
+            EvaluationStatus::InProgress => EvaluationStatus::InProgress->label(),
+            EvaluationStatus::Submitted => 'zur Prüfung seit '.$evaluation->submitted_at?->format('d.m.Y').', für den Betreuer gesperrt',
+            EvaluationStatus::Approved => 'freigegeben am '.$evaluation->final_review_date?->format('d.m.Y').', für alle gesperrt',
+        };
     }
 
     /**

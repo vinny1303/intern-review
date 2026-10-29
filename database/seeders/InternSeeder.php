@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\EvaluationRecommendation;
+use App\Enums\EvaluationStatus;
 use App\Models\Criterion;
 use App\Models\DailyCard;
 use App\Models\Evaluation;
@@ -94,6 +95,9 @@ class InternSeeder extends Seeder
             'justification' => 'Hat den Änderungsauftrag gezielt umgesetzt und den eingebauten Fehler selbst gefunden. '
                 .'Fragt von selbst nach und redet mit den Kollegen.',
             'final_review_date' => '2026-09-25',
+            // abgeschlossen und freigegeben, wie in der Excel; damit für alle gesperrt (O26)
+            'status' => EvaluationStatus::Approved,
+            'submitted_at' => '2026-09-25',
         ]);
 
         // Tageskarten T1 bis T10. Ihre Summen ergeben die Belegkarte der Excel:

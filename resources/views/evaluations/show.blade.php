@@ -2,6 +2,7 @@
     <p><a href="{{ route('dashboard') }}">← Zurück zur Übersicht</a></p>
 
     <h1>Bewertung: {{ $intern->full_name }}</h1>
+    <p><span class="font-semibold">Stand:</span> {{ $workflowStatus }}</p>
 
     @if (session('status'))
         <p class="bg-green-50 px-3 py-2 text-green-800">{{ session('status') }}</p>

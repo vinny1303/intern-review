@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EvaluationStatus;
 use App\Models\Criterion;
 use App\Models\Department;
 use App\Models\Evaluation;
@@ -16,6 +17,8 @@ use Database\Seeders\CriterionSeeder;
 it('zeigt oben, was das System ausrechnet, mit Belastbar?, Schwelle und Vorschlag', function () {
     $this->seed();
     $intern = Intern::where('last_name', 'Praktikant')->sole();
+    // Die Beispielzeile ist freigegeben und damit gesperrt. Zum Ansehen der Seite wieder in Arbeit.
+    $intern->evaluation->update(['status' => EvaluationStatus::InProgress]);
 
     // In der Excel: fachlich 3,14 (O27, bei uns 3,17), Belastbar? ja, Schwelle erfüllt, Vorschlag weiterverfolgen
     $this->actingAs($intern->mentor)

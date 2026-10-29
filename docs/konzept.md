@@ -101,8 +101,8 @@ Es gibt keine Rollen-Spalte. Die Rolle ergibt sich aus den Daten:
 | Praktikant ansehen | eigene | alle der Abteilung |
 | Kopfdaten bearbeiten | eigene | offen |
 | Bewertung erfassen und bearbeiten | eigene | nur ansehen (O3), außer er ist selbst Betreuer |
-| Bewertung abschließen (Bewertungsvorschlag) | eigene (Vorschlag, O26) | – |
-| Freigeben (Endabnahme) | – | alle der Abteilung (Vorschlag, O26) |
+| Bewertung abschließen (Bewertungsvorschlag) | eigene (O26) | – |
+| Freigeben (Endabnahme) | – | alle der Abteilung (O26) |
 | Übersicht (Matrix) | eigene | alle der Abteilung |
 
 Beim Anlegen wählt der Abteilungsleiter den Betreuer aus den Mitgliedern seiner Abteilung (siehe O11).
@@ -194,7 +194,8 @@ Beim Praxissemester ist eine erfüllte Schwelle eine Übernahmeempfehlung, keine
 - Die **Empfehlung** (weiterverfolgen, offen, nicht weiterverfolgen) setzt der Betreuer von Hand. Der Vorschlag ist keine Entscheidung.
 - **Begründung:** Pflicht, sobald eine Empfehlung gewählt ist, auch wenn sie dem Vorschlag folgt (O5). Zwei Sätze, einer zur Substanz, einer zum Verhalten (08, S. 6).
 - **Abweichung**: Die Empfehlung unterscheidet sich vom Vorschlag. Das ist erlaubt, muss aber in der Begründung erklärt werden.
-- **Endabnahme am**: Datum des Abschlusses
+- **Ablauf (O26):** in Arbeit → zur Prüfung (Betreuer hat abgeschlossen, für ihn gesperrt) → freigegeben (Leiter, Endabnahme, für alle gesperrt). Beide Daten setzt die Anwendung beim Klick. Die Übersicht zeigt den Stand.
+- **Endabnahme am**: Datum der Freigabe
 
 ---
 
@@ -227,7 +228,7 @@ Der Code ist durchgehend englisch benannt (Laravel-Konvention): Tabellen, Spalte
 | ZIELGRUPPE | `internship_types` | `is_graded` (wird benotet), `threshold_rule` (Schwellenregel), `max_not_observed_per_area`, `requires_end_date` (bis eingetragen), `has_calibration` (Eichteil) |
 | DAUER | `internship_durations` | `weeks` |
 | PRAKTIKANT | `interns` | `first_name`, `last_name`, `start_date` (von), `end_date` (bis), `internship_duration_id` (Dauer), `tasks`, `tool`, `mentor_id` (Betreuer) |
-| BEWERTUNG | `evaluations` | Eichteil: `found_error_obvious`, `found_error_edge_case`, `found_error_illogical` · Entscheidung: `recommendation`, `justification`, `final_review_date` |
+| BEWERTUNG | `evaluations` | Eichteil: `found_error_obvious`, `found_error_edge_case`, `found_error_illogical` · Entscheidung: `recommendation`, `justification`, `final_review_date` (Endabnahme) · Ablauf: `status`, `submitted_at` (abgeschlossen am) |
 | KRITERIUM | `criteria` | `area`, `name`, `sort_order`, `is_calculated`, `active` |
 | EINZELNOTE | `scores` | `grade`, `not_observed` |
 | TAGESKARTE | `daily_cards` | `day_number` (Tag), `observed_on` (Datum), `asked_unprompted_count` (NF), `self_tested_count` (TE), `needed_push_count` (AN), `talked_to_colleagues_count` (KO), `found_own_errors_count` (SF), `extra_initiative_count` (EI), `note` (was aufgefallen ist) |
@@ -242,6 +243,9 @@ Festgelegte Werte (Enums in `app/Enums`). Enums heißen nach Model und Attribut,
 | Empfehlung weiterverfolgen | `EvaluationRecommendation::Pursue` | `pursue` |
 | Empfehlung offen | `EvaluationRecommendation::Open` | `open` |
 | Empfehlung nicht weiterverfolgen | `EvaluationRecommendation::DoNotPursue` | `do_not_pursue` |
+| Stand in Arbeit | `EvaluationStatus::InProgress` | `in_progress` |
+| Stand zur Prüfung | `EvaluationStatus::Submitted` | `submitted` |
+| Stand freigegeben | `EvaluationStatus::Approved` | `approved` |
 | Schwellenregel Azubi-Anwärter | `InternshipTypeThresholdRule::Apprentice` | `apprentice` |
 | Schwellenregel Festanstellung (auch Praxissemester) | `InternshipTypeThresholdRule::Employment` | `employment` |
 
@@ -310,7 +314,7 @@ Wegen der späteren Integration in die Plattform gilt:
 | O23 | Praxissemester: 10 Tageskarten (T1 bis T10), danach 7 Wochenkarten (W3 bis W9)? | ja |
 | O24 | Wie funktionieren Tages- und Wochenkarten in der Anwendung? Idee: Auf der Belegkarte fügt man eine Tageskarte oder Wochenkarte hinzu. | Tageskarten so gebaut (Kapitel 5, Belegkarte). Wochenkarten folgen mit Roadmap-Schritt 14 |
 | O25 | Die Schwelle bleibt ohne Zielgruppe leer. Ist die Zielgruppe also optional? | nein, die Zielgruppe ist Pflicht (nicht nullable) |
-| O26 | Wer macht die Endabnahme? Laut Bewertungsmaske schlägt der Betreuer vor (Bewertungsvorschlag) und der Abteilungsleiter nimmt ab (Endabnahme, „Die Abteilungsleitung gibt frei“). Im jetzigen Stand der Anwendung trägt der Betreuer das Datum der Endabnahme selbst ein (Seite Entscheidung, Feld „Endabnahme am“). | Vorschlag, noch beim Betreuer bestätigen: **in Arbeit** → Betreuer klickt „Bewertung abschließen“ (Datum setzt die Anwendung) → **zur Prüfung**, für den Betreuer gesperrt → Leiter klickt „Freigeben“ (Endabnahme mit Datum) → **freigegeben**, für alle gesperrt (O4). Noch zu klären: Kann der Leiter einen Bogen zurückgeben? Was gilt, wenn der Leiter selbst Betreuer ist (O11)? |
+| O26 | Wer macht die Endabnahme? Laut Bewertungsmaske schlägt der Betreuer vor (Bewertungsvorschlag) und der Abteilungsleiter nimmt ab (Endabnahme, „Die Abteilungsleitung gibt frei“). Im jetzigen Stand der Anwendung trägt der Betreuer das Datum der Endabnahme selbst ein (Seite Entscheidung, Feld „Endabnahme am“). | entschieden: **in Arbeit** → Betreuer klickt „Bewertung abschließen“ (Datum setzt die Anwendung; Empfehlung und Begründung sind Pflicht, bei offenen Kriterien oder „nicht belastbar“ kommt eine Warnung mit „Trotzdem abschließen“) → **zur Prüfung**, für den Betreuer gesperrt → Leiter klickt „Freigeben“ (Endabnahme, Datum setzt die Anwendung) → **freigegeben**, für alle gesperrt (O4). Zurückgeben durch den Leiter vorerst nicht. Ist der Leiter selbst Betreuer (O11), macht er beide Schritte |
 | O27 | Die Beispielzeile der Excel ist ein Azubi-Anwärter, hat aber einen ausgefüllten Eichteil. Die Excel rechnet deshalb den Prüfblick 3 mit ein: fachlich 3,14. Nach den Regeln gibt es beim Azubi-Anwärter keinen Eichteil: fachlich 3,17. Welcher Wert gilt beim Nachrechnen? | die Anwendung zeigt den Eichteil nur bei den entsprechenden Zielgruppen an |
 | O28 | Für wen gilt der Prüfblick? In 08 steht oben (S. 1): Eichteil nur für Festanstellung / Dual-Studium. Weiter unten (Teil C, S. 4) steht aber: Prüfblick für Festanstellung und Praxissemester Alle Zielgruppen: Festanstellung / Dual-Studium auf jeden Fall (steht überall) Praxissemester unklar (siehe oben) · Azubi-Anwärter nicht · Schülerpraktikum und Orientierung nicht (keine Noten) Was steht beim Azubi-Anwärter im Prüfblick? 08 sagt n.b., 10 sagt leer. Mit n.b. hat jeder Azubi-Anwärter ein n.b. mehr: bei „n.b. gesamt“ und bei „Belastbar?“. | offen |
 | O29 |Was zeigt die Schwelle bei Festanstellung / Dual-Studium und Praxissemester, wenn es keinen Schnitt persönlich gibt? Die Regel verlangt persönlich ≥ 3 (Aufgabe S. 3, 08 S. 6). Fall 1: Bogen ist noch nicht fertig Fall 2: alle persönlich sind tatsächlich n.b | offen, bei nur n.b dann auch Schwelle nicht erreicht oder eine Anmerkung |

@@ -52,6 +52,8 @@
                         <td>
                             @if (! $intern->evaluation)
                                 noch nicht begonnen
+                            @elseif ($intern->evaluation->status === App\Enums\EvaluationStatus::Submitted)
+                                zur Prüfung seit {{ $intern->evaluation->submitted_at?->format('d.m.Y') }}
                             @elseif ($intern->evaluation->final_review_date)
                                 abgeschlossen am {{ $intern->evaluation->final_review_date->format('d.m.Y') }}
                             @else

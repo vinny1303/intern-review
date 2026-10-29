@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\EvaluationRecommendation;
+use App\Enums\EvaluationStatus;
 use Database\Factories\EvaluationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -18,11 +19,22 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'recommendation',
     'justification',
     'final_review_date',
+    'status',
+    'submitted_at',
 ])]
 class Evaluation extends Model
 {
     /** @use HasFactory<EvaluationFactory> */
     use HasFactory;
+
+    /**
+     * Startwert, passend zur Datenbank: Eine neue Bewertung ist in Arbeit.
+     *
+     * @var array<string, string>
+     */
+    protected $attributes = [
+        'status' => 'in_progress',
+    ];
 
     /**
      * Get the attributes that should be cast.
@@ -37,7 +49,17 @@ class Evaluation extends Model
             'found_error_illogical' => 'boolean',
             'recommendation' => EvaluationRecommendation::class,
             'final_review_date' => 'date',
+            'status' => EvaluationStatus::class,
+            'submitted_at' => 'date',
         ];
+    }
+
+    /**
+     * Ist die Bewertung abgeschlossen (zur Prüfung oder freigegeben)? Dann darf der Betreuer nichts mehr ändern.
+     */
+    public function isLocked(): bool
+    {
+        return $this->status !== EvaluationStatus::InProgress;
     }
 
     /**

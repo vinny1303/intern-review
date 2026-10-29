@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\Intern;
 use App\Models\User;
+use Illuminate\Auth\Access\Response;
 
 /**
  * Berechtigungen rund um Praktikanten (Konzept, Kapitel 4).
@@ -35,10 +36,19 @@ class InternPolicy
     /**
      * Darf der Benutzer die Bewertung des Praktikanten ausfüllen?
      *
-     * Regel: Nur der eigene Betreuer. Ob auch der Abteilungsleiter darf, ist offen (O3).
+     * Regel: Nur der eigene Betreuer (O3), und nur solange die Bewertung in Arbeit ist.
+     * Ist sie abgeschlossen, ist sie für ihn gesperrt (O26). Die Meldung erscheint, wenn er die Adresse direkt aufruft.
      */
-    public function evaluate(User $user, Intern $intern): bool
+    public function evaluate(User $user, Intern $intern): Response
     {
-        return $intern->mentor_id === $user->id;
+        if ($intern->mentor_id !== $user->id) {
+            return Response::deny();
+        }
+
+        if ($intern->evaluation?->isLocked()) {
+            return Response::deny('Diese Bewertung ist abgeschlossen und kann nicht mehr bearbeitet werden.');
+        }
+
+        return Response::allow();
     }
 }

@@ -31,6 +31,11 @@ return new class extends Migration
             $table->text('justification')->nullable();
             $table->date('final_review_date')->nullable();
 
+            // Ablauf (O26): in Arbeit → zur Prüfung (Betreuer hat abgeschlossen) → freigegeben (Leiter, Endabnahme)
+            $table->enum('status', ['in_progress', 'submitted', 'approved'])->default('in_progress');
+            // wann der Betreuer abgeschlossen hat (Bewertungsvorschlag); das Datum der Endabnahme ist final_review_date
+            $table->date('submitted_at')->nullable();
+
             $table->timestamps();
         });
     }

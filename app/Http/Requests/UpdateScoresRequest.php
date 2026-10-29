@@ -3,8 +3,10 @@
 namespace App\Http\Requests;
 
 use App\Models\Criterion;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
@@ -23,11 +25,11 @@ class UpdateScoresRequest extends FormRequest
     /**
      * Determine if the user is authorized to make this request.
      *
-     * Nur der Betreuer des Praktikanten (InternPolicy::evaluate).
+     * Nur der Betreuer des Praktikanten, solange die Bewertung in Arbeit ist (InternPolicy::evaluate).
      */
-    public function authorize(): bool
+    public function authorize(): Response
     {
-        return $this->user()->can('evaluate', $this->route('intern'));
+        return Gate::inspect('evaluate', $this->route('intern'));
     }
 
     /**
