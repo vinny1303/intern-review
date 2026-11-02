@@ -38,6 +38,11 @@ class StoreInternRequest extends FormRequest
      * "bis" wird nur bei Zielgruppen wie dem Praxissemester eingetragen. Sonst fällt es
      * aus den geprüften Daten heraus (exclude), und der Controller berechnet es.
      *
+     * Das Startdatum liegt zwischen dem 01.01.2000 und einem Jahr ab heute (vorläufig, O36).
+     * Die Grenze nach oben fängt Tippfehler im Jahr ab: Ein Start im Jahr 9999 ergäbe ein Ende
+     * im Jahr 10000, das sich nicht mehr lesen lässt, und Dashboard und Matrix stürzten ab.
+     * date_format statt date, weil date aus "20026-11-02" still den 02.11.2006 macht.
+     *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
@@ -46,12 +51,12 @@ class StoreInternRequest extends FormRequest
             'first_name' => ['required', 'string', 'max:255'],
             'last_name' => ['required', 'string', 'max:255'],
             'internship_type_id' => ['required', Rule::exists('internship_types', 'id')],
-            'start_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:2000-01-01', 'before_or_equal:+1 year',],
+            'start_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:2000-01-01', 'before_or_equal:+1 year'],
             'internship_duration_id' => ['required', Rule::exists('internship_durations', 'id')],
             'end_date' => [
                 Rule::excludeIf(fn (): bool => ! $this->selectedInternshipType()?->requires_end_date),
                 'required',
-                'date_format:Y-m-d', 
+                'date_format:Y-m-d',
                 'after_or_equal:start_date',
             ],
             'tasks' => ['nullable', 'string'],
@@ -66,8 +71,12 @@ class StoreInternRequest extends FormRequest
     /**
      * Prüfungen, die mehrere Felder zusammen betreffen.
      *
-     * Beim Praxissemester darf "bis" nicht vor dem Ende der gewählten Dauer liegen.
-     * Läuft nur, wenn die beteiligten Felder für sich schon gültig sind.
+     * Beim Praxissemester liegt "bis" frühestens am Ende der gewählten Dauer und höchstens
+     * sechs Monate nach dem Beginn (vorläufig, O36). Das geht nur hier, nicht in rules(): Eine Regel
+     * kann ein anderes Feld nennen, aber nicht damit rechnen. "+1 year" in einer Regel zählt ab heute.
+     *
+     * Läuft nur, wenn die beteiligten Felder für sich schon gültig sind, sonst würde Carbon::parse()
+     * an einer kaputten Eingabe scheitern.
      *
      * @return array<int, callable(Validator): void>
      */
@@ -117,9 +126,11 @@ class StoreInternRequest extends FormRequest
             'last_name.required' => 'Bitte den Nachnamen eingeben.',
             'last_name.max' => 'Der Nachname darf höchstens 255 Zeichen lang sein.',
             'start_date.required' => 'Bitte das Startdatum eingeben.',
-            'start_date.date' => 'Bitte ein gültiges Startdatum eingeben.',
+            'start_date.date_format' => 'Bitte ein gültiges Startdatum eingeben.',
+            'start_date.after_or_equal' => 'Das Startdatum darf nicht vor dem 01.01.2000 liegen.',
+            'start_date.before_or_equal' => 'Ein Praktikum kann höchstens ein Jahr im Voraus angelegt werden.',
             'end_date.required' => 'Bitte das Enddatum eingeben.',
-            'end_date.date' => 'Bitte ein gültiges Enddatum eingeben.',
+            'end_date.date_format' => 'Bitte ein gültiges Enddatum eingeben.',
             'end_date.after_or_equal' => 'Das Enddatum darf nicht vor dem Startdatum liegen.',
             'internship_duration_id.required' => 'Bitte die Dauer auswählen.',
             'internship_duration_id.exists' => 'Diese Dauer gibt es nicht.',

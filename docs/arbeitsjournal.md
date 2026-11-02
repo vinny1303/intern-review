@@ -307,4 +307,15 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
   - Für Enums mit `null` die Komponenten nehmen (`x-threshold`, `x-reliability`). Ein direktes `->label` stürzt bei `null` ab, und `label()` ist eine Methode.
 - **PHPDoc in `EvaluationResult` aufgeräumt:** Die Schrittlisten („Die Prüfungen in dieser Reihenfolge: 1. 2. 3.“) und die Zuordnungen Formel → Methode sind raus, weil sie nur den Code wiederholten. Es bleibt je Wert die Regel in Sätzen, die Excel-Formel zum Vergleichen und jede bewusste Abweichung von der Excel.
 - **Dabei zwei falsch zitierte Formeln gefunden:** Bei der Schwelle fehlte „Orientierung“, beim Vorschlag standen die Spaltenbuchstaben aus Dokument 10 (`$AS4`, `$AL4`), die gegenüber der Excel um eine Spalte verschoben sind. Richtig ist `$AT4` und `$AM4`. Jetzt sind alle Formeln aus der Excel selbst übernommen (Blatt Bewertungen, Zeile 4). Der Code war richtig, nur die Kommentare nicht.
-- **Stand:** 256 Tests grün, keine mehr als todo.
+- **Grenzfälle durch die Validierung:** alle Formulare mit Grenzfällen beschossen (Daten, Arrays statt Text, ungültige Noten, fremde Schlüssel, falsche Methoden, unbekannte IDs). Gefunden:
+  - Ein Start im Jahr 9999 ging durch. Das berechnete Ende im Jahr 10000 ließ sich nicht mehr lesen, und Dashboard, Matrix und Übersicht gaben für die ganze Abteilung 500.
+  - „20026-11-02“ wurde still als 02.11.2006 gespeichert.
+  - Zielgruppen ohne Noten nehmen trotzdem Noten an und zeigen Schnitte. Laut Aufgabe bleiben die leer. Noch offen.
+  - Gehalten haben: Arrays statt Text, Noten außerhalb 1–4 und n.b., der Prüfblick über die Einzelnoten, fremde und unbekannte IDs, Freigeben per GET.
+- **Zeitraum begrenzt, selbst geschrieben:** „von“ mit `date_format:Y-m-d`, ab 01.01.2000 und höchstens ein Jahr ab heute. Beim Praxissemester „bis“ höchstens sechs Monate nach „von“, im `after()`-Hook. Beides vorläufig (O36). Meldungen, PHPDoc und Tests dazu von mir.
+- **Stolpersteine:**
+  - `+1 year` in einer Regel zählt ab heute, nicht ab dem Start. Mit einem anderen Feld rechnen geht nur im `after()`-Hook.
+  - Regeln am Ende schützen nur das Praxissemester. Gegen den Absturz hilft nur die Grenze am Start, denn bei allen anderen Zielgruppen wird das Ende berechnet.
+  - `return` im `after()`-Hook heißt „nichts zu beanstanden“. Ein Fehler braucht `$validator->errors()->add()`.
+  - `addMonths()` läuft am Monatsende über (31.08. + 6 Monate = 03.03.), `addMonthsNoOverflow()` nicht.
+- **Stand:** 267 Tests grün.

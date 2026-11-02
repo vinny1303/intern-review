@@ -117,7 +117,8 @@ Die Regeln sind aus den Formeln und Kommentaren des Blatts *Bewertungen* abgelei
 
 - Die **Dauer** wird aus einer festen Liste gewählt: 1, 2, 3 oder 9 Wochen (Blatt *Listen*). 9 Wochen ist der Grundtakt des Praxissemesters.
 - **bis** = von + Dauer − 1 Tag. Beispiel: Montag, 14.09. + 2 Wochen ergibt Sonntag, 27.09.
-- Beim **Praxissemester** wird „bis“ eingetragen. Es darf nicht vor von + Dauer − 1 Tag liegen.
+- Beim **Praxissemester** wird „bis“ eingetragen. Es darf nicht vor von + Dauer − 1 Tag liegen und höchstens sechs Monate nach „von“ (O36).
+- **von** liegt zwischen dem 01.01.2000 und einem Jahr ab heute (O36). Ein Tippfehler im Jahr (9999, 20026) wird so abgelehnt, statt die Anwendung zum Absturz zu bringen oder still ein falsches Jahr zu speichern.
 
 ### Noten
 
@@ -324,6 +325,7 @@ Wegen der späteren Integration in die Plattform gilt:
 | O33 | Aktuell wird in Fachlich (Anzahl 4 im Fachlichen) das Prüfblickergebnis mit einbezogen | offen |
 | O34 | Wollen wir echt 10 Tageskarten oder wie ist das mit Wochenkarten | offen |
 | O35 | Soll Aufgaben wirklich in Matrix stehen ------ Die Aufgabe nennt Aufgabe(n) ausdrücklich als Spalte der Matrix (Abschnitt 6). Als Freitext kann sie lang werden und macht die Vergleichstabelle unübersichtlich. Muss sie in der Matrix stehen, oder reichen die Kopfdaten auf der Übersicht des Praktikanten? | offen |
+| O36 | Grenzen beim Zeitraum: Wie weit im Voraus wird ein Praktikum angelegt, und wie lang darf ein Praxissemester höchstens sein? Ohne Grenze ging ein Start im Jahr 9999 durch und legte Dashboard und Matrix lahm. | vorläufig: von ab 01.01.2000 und höchstens ein Jahr ab heute, Praxissemester höchstens sechs Monate. Mit dem Betreuer klären |
 | O36 | Maximales Enddatum heute + 6 Monate | |
 
 O13 und O14 sind nicht mehr vergeben (am 26.10. gestrichen). O8, O9, O10 und O12 sind am 28.10. gestrichen, sie werden nicht mehr gebraucht. Nummern werden nie neu vergeben, damit Verweise im Code und im Arbeitsjournal stimmen.
