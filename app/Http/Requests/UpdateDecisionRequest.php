@@ -10,7 +10,10 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 /**
- * Speichern des Abschnitts Entscheidung: Empfehlung, Begründung und Endabnahme.
+ * Speichern des Abschnitts Entscheidung: Empfehlung und Begründung.
+ *
+ * Das Datum der Endabnahme ist nicht dabei. Es setzt die Anwendung, wenn der Leiter freigibt (O26).
+ * Schickt jemand final_review_date trotzdem mit, fehlt es in validated() und wird nicht gespeichert.
  */
 class UpdateDecisionRequest extends FormRequest
 {
@@ -27,7 +30,6 @@ class UpdateDecisionRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * Eine Endabnahme braucht eine Empfehlung und liegt nicht vor dem Beginn des Praktikums.
      * Sobald eine Empfehlung gewählt ist, ist die Begründung Pflicht, auch wenn sie dem Vorschlag folgt (O5).
      *
      * @return array<string, ValidationRule|array<mixed>|string>
@@ -35,13 +37,8 @@ class UpdateDecisionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'recommendation' => ['nullable', Rule::enum(EvaluationRecommendation::class), 'required_with:final_review_date'],
+            'recommendation' => ['nullable', Rule::enum(EvaluationRecommendation::class)],
             'justification' => ['nullable', 'string', 'max:2000', 'required_with:recommendation'],
-            'final_review_date' => [
-                'nullable',
-                'date',
-                'after_or_equal:'.$this->route('intern')->start_date->toDateString(),
-            ],
         ];
     }
 
@@ -53,12 +50,9 @@ class UpdateDecisionRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'recommendation.required_with' => 'Für die Endabnahme bitte eine Empfehlung wählen.',
             'recommendation.enum' => 'Bitte eine der vorgegebenen Empfehlungen wählen.',
             'justification.required_with' => 'Bitte begründe die Empfehlung, auch wenn sie dem Vorschlag folgt.',
             'justification.max' => 'Die Begründung darf höchstens 2000 Zeichen lang sein.',
-            'final_review_date.date' => 'Bitte ein gültiges Datum eingeben.',
-            'final_review_date.after_or_equal' => 'Die Endabnahme kann nicht vor dem Beginn des Praktikums liegen.',
         ];
     }
 }

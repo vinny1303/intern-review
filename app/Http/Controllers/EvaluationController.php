@@ -20,6 +20,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
+use LogicException;
 
 /**
  * Die Bewertung eines Praktikanten: eine Übersicht und je Abschnitt eine Seite zum Ausfüllen.
@@ -152,7 +153,7 @@ class EvaluationController extends Controller
 
     /**
      * Abschnitt Entscheidung: oben, was das System ausrechnet (Auswertung, Belastbar?, Schwelle, Vorschlag),
-     * darunter Empfehlung, Begründung, Endabnahme und der Button zum Abschließen.
+     * darunter Empfehlung, Begründung und der Button zum Abschließen.
      *
      * Sind noch Kriterien offen, ist der Vorschlag vorläufig. Die Seite zeigt dann, wie viele fehlen.
      */
@@ -215,6 +216,25 @@ class EvaluationController extends Controller
         ]);
 
         return $this->backToOverview($intern, 'Bewertung abgeschlossen. Sie liegt jetzt dem Leiter zur Prüfung vor.');
+    }
+
+    /**
+     * Gibt die Bewertung frei (O26): Der Leiter macht die Endabnahme. Danach ist sie für alle gesperrt.
+     *
+     * Ablauf:
+     * 1. Prüfen, ob der Benutzer freigeben darf (InternPolicy::approve). Sonst 403.
+     * 2. Status „freigegeben“ und final_review_date auf heute setzen.
+     * 3. Zurück zur Übersicht mit „Bewertung freigegeben.“
+     *
+     * Es gibt keine Eingaben, deshalb auch keinen eigenen Request. Der Button schickt nur das Formular ab.
+     */
+    public function approve(Intern $intern): RedirectResponse
+    {
+        // Hinweise:
+        // - Berechtigung zuerst, so wie show() mit Gate::authorize('view', $intern) anfängt.
+        // - Die Bewertung gibt es hier immer schon, sie liegt ja zur Prüfung: $intern->evaluation->update([...]).
+        // - Status und Datum wie in submit(), nur mit EvaluationStatus::Approved und final_review_date.
+        throw new LogicException('Freigeben: noch nicht umgesetzt.');
     }
 
     /**

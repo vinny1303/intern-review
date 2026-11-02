@@ -37,7 +37,6 @@ class SaveDecisionTest extends TestCase
         $this->submit([
             'recommendation' => 'pursue',
             'justification' => 'Hat den Fehler selbst gefunden.',
-            'final_review_date' => '2026-09-25',
         ])
             ->assertRedirect(route('interns.evaluation.show', $this->intern))
             ->assertSessionHas('status', 'Entscheidung gespeichert.');
@@ -45,27 +44,14 @@ class SaveDecisionTest extends TestCase
         $evaluation = $this->intern->evaluation()->sole();
         $this->assertSame(EvaluationRecommendation::Pursue, $evaluation->recommendation);
         $this->assertSame('Hat den Fehler selbst gefunden.', $evaluation->justification);
-        $this->assertSame('2026-09-25', $evaluation->final_review_date->toDateString());
     }
 
-    public function test_a_recommendation_can_be_saved_without_final_review(): void
+    public function test_the_mentor_cannot_set_the_final_review_date(): void
     {
-        $this->submit(['recommendation' => 'open', 'justification' => 'Fachlich knapp, arbeitet aber sorgfältig.', 'final_review_date' => ''])
+        $this->submit(['recommendation' => 'open', 'justification' => 'Fachlich knapp, arbeitet aber sorgfältig.', 'final_review_date' => '2026-09-25'])
             ->assertSessionHasNoErrors();
-    }
 
-    public function test_the_final_review_needs_a_recommendation(): void
-    {
-        $this->submit(['recommendation' => '', 'final_review_date' => '2026-09-25'])
-            ->assertSessionHasErrors(['recommendation' => 'Für die Endabnahme bitte eine Empfehlung wählen.']);
-    }
-
-    public function test_the_final_review_cannot_be_before_the_internship_starts(): void
-    {
-        $this->submit(['recommendation' => 'pursue', 'final_review_date' => '2026-09-13'])
-            ->assertSessionHasErrors(['final_review_date' => 'Die Endabnahme kann nicht vor dem Beginn des Praktikums liegen.']);
-
-        $this->submit(['recommendation' => 'pursue', 'justification' => 'Passt.', 'final_review_date' => '2026-09-14'])->assertSessionHasNoErrors();
+        $this->assertNull($this->intern->evaluation()->sole()->final_review_date);
     }
 
     public function test_a_recommendation_needs_a_justification(): void
@@ -86,15 +72,6 @@ class SaveDecisionTest extends TestCase
         $this->actingAs($this->mentor->department->head)
             ->put(route('interns.evaluation.decision.update', $this->intern), ['recommendation' => 'pursue'])
             ->assertForbidden();
-    }
-
-    public function test_the_dashboard_shows_the_evaluation_as_finished_after_the_final_review(): void
-    {
-        $this->submit(['recommendation' => 'pursue', 'justification' => 'Passt.', 'final_review_date' => '2026-09-25']);
-
-        $this->actingAs($this->mentor)
-            ->get(route('dashboard'))
-            ->assertSee('abgeschlossen am 25.09.2026');
     }
 
     /**

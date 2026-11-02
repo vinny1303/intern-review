@@ -51,4 +51,21 @@ class InternPolicy
 
         return Response::allow();
     }
+
+    /**
+     * Darf der Benutzer die Bewertung freigeben, also die Endabnahme machen (O26)?
+     *
+     * Regel: Nur der Leiter der Abteilung des Betreuers, und nur solange die Bewertung zur Prüfung liegt.
+     * Ist der Leiter selbst der Betreuer, gibt er seine eigene Bewertung frei (O11).
+     */
+    public function approve(User $user, Intern $intern): bool
+    {
+        // Gerüst: Bis die Regel steht, darf niemand freigeben. Kein throw wie sonst, weil die Übersicht
+        // bei jedem Aufruf fragt, ob sie den Button „Freigeben“ zeigt. Sie würde sonst abstürzen.
+        // Hinweise:
+        // - Abteilung des Praktikanten = Abteilung seines Betreuers: $intern->mentor->department, ihr Leiter: ->head_id.
+        // - Zur Prüfung: $intern->evaluation?->status === EvaluationStatus::Submitted (das ?, falls es noch keine Bewertung gibt).
+        //   Dafür oben use App\Enums\EvaluationStatus; ergänzen.
+        return false;
+    }
 }

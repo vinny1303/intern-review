@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\EvaluationStatus;
 use App\Models\Department;
 use App\Models\Evaluation;
 use App\Models\Intern;
@@ -58,14 +59,16 @@ class DashboardTest extends TestCase
         $mentor = User::factory()->for(Department::factory())->create();
         Intern::factory()->for($mentor, 'mentor')->create();
         Evaluation::factory()->for(Intern::factory()->for($mentor, 'mentor'))->create();
-        Evaluation::factory()->for(Intern::factory()->for($mentor, 'mentor'))->create(['final_review_date' => '2026-09-25']);
+        Evaluation::factory()->for(Intern::factory()->for($mentor, 'mentor'))->create(['status' => EvaluationStatus::Submitted, 'submitted_at' => '2026-09-24']);
+        Evaluation::factory()->for(Intern::factory()->for($mentor, 'mentor'))->create(['status' => EvaluationStatus::Approved, 'final_review_date' => '2026-09-25']);
 
         $this->actingAs($mentor)
             ->get(route('dashboard'))
             ->assertOk()
             ->assertSee('noch nicht begonnen')
             ->assertSee('in Arbeit')
-            ->assertSee('abgeschlossen am 25.09.2026');
+            ->assertSee('zur Prüfung seit 24.09.2026')
+            ->assertSee('freigegeben am 25.09.2026');
     }
 
     public function test_the_dashboard_shows_the_period_with_its_duration(): void

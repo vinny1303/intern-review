@@ -10,6 +10,22 @@
 
     <x-intern-header :intern="$intern" />
 
+    {{-- Endabnahme (O26): nur für den Leiter, solange die Bewertung zur Prüfung liegt (InternPolicy::approve). --}}
+    @can('approve', $intern)
+        <section class="mb-6 border border-blue-200 bg-blue-50 px-4 py-3">
+            <h2 class="mt-0">Endabnahme</h2>
+            <p>Der Betreuer hat die Bewertung am {{ $intern->evaluation->submitted_at?->format('d.m.Y') }} abgeschlossen.</p>
+            <p class="mt-2"><span class="font-semibold">Empfehlung:</span> <x-recommendation :value="$intern->evaluation->recommendation" /></p>
+            <p class="mt-2"><span class="font-semibold">Begründung:</span> {{ $intern->evaluation->justification }}</p>
+            <form method="POST" action="{{ route('interns.evaluation.approve', $intern) }}">
+                @csrf
+                @method('PUT')
+                <button type="submit">Freigeben</button>
+            </form>
+            <p class="mt-2 text-gray-600">Mit der Freigabe ist die Endabnahme gemacht. Danach kann niemand mehr etwas ändern.</p>
+        </section>
+    @endcan
+
     <section class="mb-6 border border-gray-200 px-4 pb-2">
         <h2 class="mt-4">Auswertung</h2>
         <p class="text-gray-500">Rechnet sich aus den Einzelnoten und der Belegkarte. n.b. zählt nicht in den Schnitt.</p>
