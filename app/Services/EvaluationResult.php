@@ -26,8 +26,11 @@ use Illuminate\Support\Collection;
  * Die Zielgruppe entscheidet mit, welche Regeln gelten (z. B. ob es einen Eichteil gibt).
  *
  * Aufbau in der Reihenfolge, in der die Werte aufeinander aufbauen: Belegkarte, Eichteil und Prüfblick,
- * Schnitte und Zähler, Belastbar?/Schwelle/Vorschlag, zuletzt die gemeinsame Grundlage (scores()).
- * Je Abschnitt stehen erst die öffentlichen Methoden, darunter ihre Hilfsmethoden.
+ * Schnitte und Zähler, Belastbar?/Schwelle/Vorschlag/Abweichung, Abschließen, zuletzt die gemeinsame
+ * Grundlage (scores()). Je Abschnitt stehen erst die öffentlichen Methoden, darunter ihre Hilfsmethoden.
+ *
+ * Zu jedem Wert steht die Formel der Excel (Blatt Bewertungen, Zeile 4) dabei, damit man vergleichen kann.
+ * Wo wir bewusst anders rechnen, steht es ausdrücklich da.
  */
 class EvaluationResult
 {
@@ -91,14 +94,11 @@ class EvaluationResult
     /**
      * TE-Anteil: Tage mit TE ÷ Beobachtungstage, als Anteil von 0 bis 1 (0,6 heißt 60 %).
      *
-     * Vorläufig (O15) zählen die Tage mit mindestens einem TE, nicht die Striche. Sonst könnte der
-     * Anteil über 100 % liegen. Bei 0 Beobachtungstagen null (leer), damit nicht durch 0 geteilt wird.
+     * Anders als die Excel zählen vorläufig (O15) die Tage mit mindestens einem TE, nicht die Striche.
+     * Sonst könnte der Anteil über 100 % liegen. Ohne Beobachtungstage null, die Excel zeigt dort #DIV/0!.
      * Nicht gerundet, wie in der Excel. Gerundet wird erst in der Anzeige.
      *
      * In der Excel: =IF(OR($J4="",$L4=""),"",$L4/$J4)
-     * - $J4 sind die Beobachtungstage   → observationDays()
-     * - $L4 ist dort die Summe der TE-Striche, bei uns die Zahl der Tage mit TE (O15)
-     * - steht in $J4 eine 0, zeigt die Excel #DIV/0!, bei uns ist es null
      */
     public function selfTestedShare(): ?float
     {
@@ -120,16 +120,11 @@ class EvaluationResult
     }
 
     /**
-     * AN je Tag: Summe AN ÷ Beobachtungstage, auf 2 Stellen gerundet.
+     * AN je Tag: Summe der AN-Striche ÷ Beobachtungstage, auf 2 Stellen gerundet.
      *
-     * Hier zählen die Striche, nicht die Tage. Bei 0 Beobachtungstagen null (leer), damit nicht
-     * durch 0 geteilt wird.
+     * Hier zählen die Striche, nicht die Tage. Ohne Beobachtungstage null, die Excel zeigt dort #DIV/0!.
      *
      * In der Excel: =IF(OR($J4="",$M4=""),"",ROUND($M4/$J4,2))
-     * - $J4 sind die Beobachtungstage   → observationDays()
-     * - $M4 ist die Summe AN            → observationSum('needed_push_count')
-     * - ROUND(…, 2)                     → round(…, 2)
-     * - steht in $J4 eine 0, zeigt die Excel #DIV/0!, bei uns ist es null
      */
     public function neededPushPerDay(): ?float
     {
@@ -164,8 +159,6 @@ class EvaluationResult
      * Leer auch, wenn die Zielgruppe keinen Eichteil hat (z. B. Azubi-Anwärter).
      *
      * In der Excel: =IF(COUNTA($S4:$U4)=0,"",COUNTIF($S4:$U4,"ja"))
-     * - COUNTA(…)=0     → kein Feld ausgefüllt: null
-     * - COUNTIF(…,"ja") → Anzahl der Felder mit true
      */
     public function calibrationHits(): ?int
     {
@@ -260,9 +253,6 @@ class EvaluationResult
      * Ist im Bereich keine Note gesetzt, ist der Schnitt null (leer), nicht 0.
      *
      * In der Excel, z. B. Schnitt fachlich: =IFERROR(ROUND(AVERAGE($W4:$AC4),2),"")
-     * - AVERAGE($W4:$AC4) → gradesIn() holt die Noten des Bereichs, avg() bildet das Mittel
-     * - ROUND(…, 2)       → round(…, 2)
-     * - IFERROR(…, "")    → keine einzige Note im Bereich: null statt einer Zahl
      */
     public function average(CriterionArea $area): ?float
     {
@@ -278,7 +268,7 @@ class EvaluationResult
     /**
      * n.b. gesamt: Anzahl der nicht beobachteten Kriterien, ohne Bereich über alle, sonst nur in diesem Bereich.
      *
-     * In der Excel: =COUNTIF($W4:$AL4,"n.b.") für alle, z. B. =COUNTIF($AI4:$AL4,"n.b.") für persönlich
+     * In der Excel: =IF($B4="","",COUNTIF($W4:$AL4,"n.b.")), je Bereich wie in der Formel von Belastbar?
      */
     public function notObservedCount(?CriterionArea $area = null): int
     {
@@ -291,7 +281,7 @@ class EvaluationResult
     /**
      * Anzahl Noten 1 über alle Bereiche. Bei Festanstellung schließt schon eine einzige 1 die Schwelle aus.
      *
-     * In der Excel: =COUNTIF($W4:$AL4,1)
+     * In der Excel: =IF($B4="","",COUNTIF($W4:$AL4,1))
      */
     public function gradeOneCount(): int
     {
@@ -301,7 +291,9 @@ class EvaluationResult
     /**
      * Anzahl Noten 4, nur im Fachlichen. Bei Festanstellung ist mindestens eine verlangt.
      *
-     * In der Excel: =COUNTIF($W4:$AC4,4)
+     * Der Prüfblick zählt mit, wie in der Excel: Er ist eine der Spalten W bis AC (O33).
+     *
+     * In der Excel: =IF($B4="","",COUNTIF($W4:$AC4,4))
      */
     public function technicalGradeFourCount(): int
     {
@@ -337,27 +329,22 @@ class EvaluationResult
     // --- Belastbar?, Schwelle, Vorschlag, Abweichung ---
 
     /**
-     * Belastbar?: Wurde in jedem Bereich genug beobachtet?
+     * Belastbar?: Wurde in jedem Bereich genug beobachtet? (Aufgabe S. 3, 10 S. 4 und S. 7)
      *
-     * Die Prüfungen in dieser Reihenfolge (Aufgabe S. 3, 10 S. 4 und S. 7):
-     * 1. Zielgruppe ohne Noten (Schülerpraktikum, Orientierung) → entfällt
-     * 2. Noch gar nichts eingetragen, weder Note noch n.b. → null (leer)
-     * 3. Der schlechteste Bereich hat mehr n.b. als erlaubt → nicht belastbar, sonst ja
-     * Erlaubt sind beim Praxissemester 1 n.b. je Bereich, sonst 2 (internship_types.max_not_observed_per_area).
+     * Entfällt bei Zielgruppen ohne Noten. Leer, solange weder eine Note noch ein n.b. eingetragen ist.
+     * Sonst zählt der Bereich mit den meisten n.b.: Liegt er über der Grenze der Zielgruppe
+     * (max_not_observed_per_area, beim Praxissemester 1, sonst 2), ist die Bewertung nicht belastbar.
      *
-     * Abweichung von der Excel: Dort bleibt die Zelle leer, solange keine Zahl unter den Noten steht,
-     * also auch bei lauter n.b. Bei uns sind lauter n.b. „nicht belastbar“, denn n.b. ist eine Aussage.
+     * Anders als die Excel:
+     * - Die Excel erkennt die Zielgruppen am Namen, wir an is_graded und max_not_observed_per_area.
+     * - Lauter n.b. sind bei uns „nicht belastbar“, denn n.b. ist eine Aussage. Die Excel bleibt dort
+     *   leer, solange keine Zahl unter den Noten steht.
      *
      * In der Excel:
      *   =IF($B4="","",IF(OR($E4="Schülerpraktikum",$E4="Orientierung"),"entfällt",
      *    IF(COUNT($W4:$AL4)=0,"",
      *    IF(MAX(COUNTIF($W4:$AC4,"n.b."),COUNTIF($AD4:$AH4,"n.b."),COUNTIF($AI4:$AL4,"n.b."))
      *    >IF($E4="Praxissemester",1,2),"nicht belastbar","ja"))))
-     * - $E4 = Schülerpraktikum …       → $this->internshipType->is_graded ist false
-     * - COUNT(…)=0                    → $this->scores() ist leer
-     * - COUNTIF(Bereich,"n.b.")       → notObservedCount(CriterionArea::…) je Bereich
-     * - MAX(…)                        → der größte der drei Werte
-     * - > IF(Praxissemester,1,2)      → > $this->internshipType->max_not_observed_per_area
      */
     public function reliability(): ?EvaluationReliability
     {
@@ -389,21 +376,19 @@ class EvaluationResult
     }
 
     /**
-     * Schwelle: Reichen die Noten für „weiterverfolgen“? Welche Regel gilt, steht an der Zielgruppe.
+     * Schwelle: Reichen die Noten für „weiterverfolgen“? (Aufgabe S. 3, 10 S. 5)
      *
-     * Die Prüfungen in dieser Reihenfolge (Aufgabe S. 3, 10 S. 5):
-     * 1. Die Zielgruppe hat keine Schwellenregel (wird nicht benotet) → entfällt
-     * 2. Noch kein Schnitt fachlich → null (leer)
-     * 3. Je nach Regel der Zielgruppe: meetsApprenticeRule() oder meetsEmploymentRule() → erfüllt oder nicht erfüllt
+     * Welche Regel gilt, steht an der Zielgruppe (threshold_rule): Azubi-Regel oder Festanstellungs-Regel.
+     * Ohne Regel entfällt die Schwelle. Ohne Schnitt fachlich bleibt sie leer, nicht „nicht erfüllt“.
+     *
+     * Anders als die Excel: Sie erkennt die Regel am Namen der Zielgruppe, und jede Zielgruppe außer dem
+     * Azubi-Anwärter fällt in die Festanstellungs-Regel, auch eine neue. Bei uns braucht jede ihre Angabe.
      *
      * In der Excel:
-     *   =IF($E4="","",IF($E4="Schülerpraktikum","entfällt",IF($AM4="","",
+     *   =IF($E4="","",IF(OR($E4="Schülerpraktikum",$E4="Orientierung"),"entfällt",IF($AM4="","",
      *    IF($E4="Azubi-Anwärter",
      *       IF(AND($AM4>=3,COUNTIF($AD4:$AH4,1)=0),"erfüllt","nicht erfüllt"),
      *       IF(AND($AM4>=3.5,$AR4>=1,$AQ4=0,$AO4>=3),"erfüllt","nicht erfüllt")))))
-     * - $E4 = Schülerpraktikum         → $this->internshipType->threshold_rule ist null
-     * - $AM4 = ""                     → average(CriterionArea::Technical) ist null
-     * - $E4 = Azubi-Anwärter … sonst  → threshold_rule ist Apprentice oder Employment
      */
     public function threshold(): ?EvaluationThreshold
     {
@@ -435,10 +420,8 @@ class EvaluationResult
      * Schwelle erfüllt → weiterverfolgen. Nicht erfüllt: ab Schnitt fachlich 2,5 offen, darunter nicht
      * weiterverfolgen. Ist die Schwelle leer oder entfällt sie, gibt es keinen Vorschlag (null).
      *
-     * In der Excel: =IF(OR($AS4="",$AS4="entfällt"),"",IF($AS4="erfüllt","weiterverfolgen",
-     *               IF($AL4>=2.5,"offen","nicht weiterverfolgen")))
-     * - $AS4  → threshold()
-     * - $AL4  → average(CriterionArea::Technical)
+     * In der Excel: =IF(OR($AT4="",$AT4="entfällt"),"",IF($AT4="erfüllt","weiterverfolgen",
+     *               IF($AM4>=2.5,"offen","nicht weiterverfolgen")))
      */
     public function proposal(): ?EvaluationRecommendation
     {
@@ -466,10 +449,9 @@ class EvaluationResult
      * Das ist erlaubt, gehört aber in die Begründung. Nur wenn es beides gibt, kann es eine Abweichung sein:
      * Ohne Vorschlag oder ohne Empfehlung ist es keine.
      *
+     * Wo die Excel die Zelle leer lässt, ist es bei uns false.
+     *
      * In der Excel: =IF(OR($AU4="",$AV4=""),"",IF($AU4=$AV4,"","abweichend"))
-     * - $AU4  → proposal()
-     * - $AV4  → $this->evaluation?->recommendation (vom Betreuer gesetzt, gespeichert)
-     * - ""    → bei uns false
      */
     public function isDeviating(): bool
     {
@@ -488,9 +470,7 @@ class EvaluationResult
      *
      * Eine 1 im Fachlichen oder Persönlichen spielt hier keine Rolle.
      *
-     * In der Excel: AND($AM4>=3, COUNTIF($AD4:$AH4,1)=0)
-     * - $AM4                  → average(CriterionArea::Technical)
-     * - COUNTIF($AD4:$AH4,1)  → countGrade(1, CriterionArea::WorkHabits)
+     * In der Excel, Teil der Schwelle: AND($AM4>=3,COUNTIF($AD4:$AH4,1)=0)
      */
     private function meetsApprenticeRule(): bool
     {
@@ -514,12 +494,9 @@ class EvaluationResult
      *
      * Ohne Schnitt persönlich (noch keine persönliche Note oder alle n.b.) ist die Regel nicht erfüllt (O29).
      * Das muss ausdrücklich geprüft werden: In PHP ist null >= 3 zwar falsch, aber nur aus Zufall.
+     * In der Excel ist "" >= 3 sogar WAHR, dort wäre die Regel also erfüllt.
      *
-     * In der Excel: AND($AM4>=3.5, $AR4>=1, $AQ4=0, $AO4>=3)
-     * - $AM4  → average(CriterionArea::Technical)
-     * - $AR4  → technicalGradeFourCount()
-     * - $AQ4  → gradeOneCount()
-     * - $AO4  → average(CriterionArea::Personal); in der Excel ist "" >= 3 sogar WAHR (O29)
+     * In der Excel, Teil der Schwelle: AND($AM4>=3.5,$AR4>=1,$AQ4=0,$AO4>=3)
      */
     private function meetsEmploymentRule(): bool
     {
@@ -562,10 +539,8 @@ class EvaluationResult
      * Warnungen vor dem Abschließen: Was ist noch unfertig oder fraglich? Leer, wenn nichts dagegen spricht.
      *
      * Warnungen halten das Abschließen nicht auf. Der Betreuer sieht sie und kann trotzdem abschließen (O26).
-     * In dieser Reihenfolge:
-     * 1. Noch offene Kriterien: „Noch 3 von 15 Kriterien offen.“
-     * 2. Ist die Bewertung nicht belastbar, je Bereich mit zu vielen n.b. eine Warnung:
-     *    „Nicht belastbar: 3 n.b. im Bereich Persönlich, erlaubt sind 2.“
+     * Erst die offenen Kriterien („Noch 3 von 15 Kriterien offen.“), dann je Bereich mit zu vielen n.b.
+     * eine Zeile („Nicht belastbar: 3 n.b. im Bereich Persönlich, erlaubt sind 2.“). Kein Gegenstück in der Excel.
      *
      * Wie viele Kriterien offen sind, weiß der Controller, denn er kennt die Liste der Kriterien. Hier wird nur entschieden.
      *
