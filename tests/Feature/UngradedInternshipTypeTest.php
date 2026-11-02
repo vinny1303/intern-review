@@ -41,6 +41,22 @@ it('speichert bei Zielgruppen ohne Noten keine Einzelnoten', function () {
     expect(Score::count())->toBe(0);
 })->todo();
 
+it('lässt Zielgruppen mit Noten, aber ohne Eichteil, weiter Einzelnoten vergeben', function () {
+    // Azubi-Anwärter: benotet, aber ohne Eichteil. Für die Einzelnoten zählt is_graded, nicht has_calibration.
+    $apprentice = Intern::factory()
+        ->for($this->mentor, 'mentor')
+        ->for(InternshipType::factory()->withoutCalibration()->create())
+        ->create();
+
+    $this->actingAs($this->mentor)
+        ->get(route('interns.evaluation.scores', $apprentice))
+        ->assertOk();
+
+    $this->actingAs($this->mentor)
+        ->put(route('interns.evaluation.scores.update', $apprentice), ['scores' => [Criterion::gradable()->first()->id => '3']])
+        ->assertRedirect(route('interns.evaluation.show', $apprentice));
+})->todo();
+
 it('zeigt auf der Übersicht bei den Einzelnoten „entfällt“ und keinen Link', function () {
     $this->actingAs($this->mentor)
         ->get(route('interns.evaluation.show', $this->intern))
