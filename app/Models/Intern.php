@@ -64,7 +64,7 @@ class Intern extends Model
     #[Scope]
     protected function visibleTo(Builder $query, User $user): void
     {
-        $department = $user->ledDepartment; // the department I lead, or null
+        $department = $user->ledDepartment; // die Abteilung die ich leite, oder null
 
         $query->where(function (Builder $query) use ($user, $department): void {
             $query->where('mentor_id', $user->id);
