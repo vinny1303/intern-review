@@ -321,9 +321,8 @@ Wegen der späteren Integration in die Plattform gilt:
 | O30 | Zählt ein Fehler, den der Praktikant erst nach der Abgabe des Eichteils findet, noch für den Prüfblick? Oder ist das ein SF („Fehler selbst gefunden“) auf der Belegkarte? Laut Maske wird der Eichteil mit Datum und „Dauer bis Abgabe“ erfasst. Soll es erfasst werden? | offen |
 | O31 | Folgt die Nummer der Tageskarte (T1, T2, …) dem Datum oder der Reihenfolge des Anlegens? | vorläufig: Reihenfolge des Anlegens (kleinste freie Nummer). offen |
 | O32 | Was bedeutet die Empfehlung „offen“ in der Praxis, und was passiert danach mit dem Praktikanten (z. B. ein zweites Gespräch, später neu entscheiden)? Die Unterlagen nennen nur die Regel für den Vorschlag: Schwelle nicht erfüllt, fachlich aber mindestens 2,5 (10, S. 5). Das kann bei jeder Zielgruppe mit Noten vorkommen. | offen. Die Seite Entscheidung erklärt „offen“ vorläufig als Grenzfall ohne klares Ja oder Nein |
-
-| O33 | Aktuell wird in Fachlich (Anzahl 4 im Fachlichen) das Prüfblickergebnis mit einbezogen | |
-| O34 | Wollen wir echt 10 Tageskarten oder wie ist das mit Wochenkarten | |
+| O33 | Aktuell wird in Fachlich (Anzahl 4 im Fachlichen) das Prüfblickergebnis mit einbezogen | offen |
+| O34 | Wollen wir echt 10 Tageskarten oder wie ist das mit Wochenkarten | offen |
 
 O13 und O14 sind nicht mehr vergeben (am 26.10. gestrichen). O8, O9, O10 und O12 sind am 28.10. gestrichen, sie werden nicht mehr gebraucht. Nummern werden nie neu vergeben, damit Verweise im Code und im Arbeitsjournal stimmen.
 

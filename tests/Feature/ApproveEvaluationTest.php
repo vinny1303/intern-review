@@ -9,8 +9,7 @@ use App\Models\User;
 
 /*
  * Freigeben (O26): Der Leiter macht die Endabnahme einer Bewertung, die zur Prüfung liegt.
- * Noch als todo markiert, was InternPolicy::approve oder EvaluationController::approve braucht:
- * Sind beide fertig, ->todo() entfernen.
+ * Noch als todo markiert, was EvaluationController::approve braucht: Ist es fertig, ->todo() entfernen.
  */
 
 beforeEach(function () {
@@ -31,14 +30,14 @@ beforeEach(function () {
 
 it('lässt den Leiter eine Bewertung zur Prüfung freigeben', function () {
     expect($this->head->can('approve', $this->intern))->toBeTrue();
-})->todo();
+});
 
 it('lässt den Leiter seine eigene Bewertung freigeben, wenn er selbst Betreuer ist (O11)', function () {
     $ownIntern = Intern::factory()->for($this->head, 'mentor')->create();
     Evaluation::factory()->for($ownIntern)->create(['status' => EvaluationStatus::Submitted]);
 
     expect($this->head->can('approve', $ownIntern))->toBeTrue();
-})->todo();
+});
 
 it('lässt nur freigeben, was zur Prüfung liegt', function (EvaluationStatus $status) {
     $this->evaluation->update(['status' => $status]);
@@ -89,7 +88,7 @@ it('zeigt dem Leiter auf der Übersicht Empfehlung, Begründung und „Freigeben
     $this->actingAs($this->head)
         ->get(route('interns.evaluation.show', $this->intern))
         ->assertSeeInOrder(['Endabnahme', 'weiterverfolgen', 'Findet Fehler selbst. Fragt nach, wenn er hängt.', 'Freigeben']);
-})->todo();
+});
 
 it('zeigt dem Betreuer keinen Button „Freigeben“', function () {
     $this->actingAs($this->mentor)

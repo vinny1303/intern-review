@@ -2,9 +2,9 @@
 
 namespace App\Policies;
 
+use App\Enums\EvaluationStatus;
 use App\Models\Intern;
 use App\Models\User;
-use App\Enums\EvaluationStatus;
 use Illuminate\Auth\Access\Response;
 
 /**
