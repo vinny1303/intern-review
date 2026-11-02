@@ -19,11 +19,12 @@
                     <th>bis</th>
                     <th>Zielgruppe</th>
                     <th>Dauer</th>
-                    <th>Aufgabe(n)</th>
                     @foreach (App\Enums\CriterionArea::cases() as $area)
                         <th>{{ $area->label() }}</th>
                     @endforeach
+                    <th>Schwelle</th>
                     <th>Empfehlung</th>
+                    <th>Belastbar?</th>
                     @if ($showMentorColumn)
                         <th>Betreuer</th>
                     @endif
@@ -39,11 +40,12 @@
                         <td>{{ $intern->end_date->format('d.m.Y') }}</td>
                         <td>{{ $intern->internshipType->name }}</td>
                         <td>{{ $intern->internshipDuration->label }}</td>
-                        <td>{{ $intern->tasks ?: '–' }}</td>
+                        <td><x-threshold :value="$result->threshold()" /></td>
                         @foreach (App\Enums\CriterionArea::cases() as $area)
                             <td><x-average :value="$result->average($area)" /></td>
                         @endforeach
                         <td><x-recommendation :value="$intern->evaluation?->recommendation" /></td>
+                        <td><x-reliability :value="$result->reliability()" /></td>
                         @if ($showMentorColumn)
                             <td>{{ $intern->mentor->name }}</td>
                         @endif

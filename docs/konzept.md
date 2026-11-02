@@ -323,6 +323,7 @@ Wegen der späteren Integration in die Plattform gilt:
 | O32 | Was bedeutet die Empfehlung „offen“ in der Praxis, und was passiert danach mit dem Praktikanten (z. B. ein zweites Gespräch, später neu entscheiden)? Die Unterlagen nennen nur die Regel für den Vorschlag: Schwelle nicht erfüllt, fachlich aber mindestens 2,5 (10, S. 5). Das kann bei jeder Zielgruppe mit Noten vorkommen. | offen. Die Seite Entscheidung erklärt „offen“ vorläufig als Grenzfall ohne klares Ja oder Nein |
 | O33 | Aktuell wird in Fachlich (Anzahl 4 im Fachlichen) das Prüfblickergebnis mit einbezogen | offen |
 | O34 | Wollen wir echt 10 Tageskarten oder wie ist das mit Wochenkarten | offen |
+| O35 | Aufgabe(n) aus der Matrix Ansicht entfernen | |
 
 O13 und O14 sind nicht mehr vergeben (am 26.10. gestrichen). O8, O9, O10 und O12 sind am 28.10. gestrichen, sie werden nicht mehr gebraucht. Nummern werden nie neu vergeben, damit Verweise im Code und im Arbeitsjournal stimmen.
 
@@ -330,3 +331,11 @@ O13 und O14 sind nicht mehr vergeben (am 26.10. gestrichen). O8, O9, O10 und O12
 
 1. Die offenen Punkte klären
 2. Funktionen umsetzen: Login → Praktikanten → Bewertungsformular → Berechnungen → Übersicht
+
+im service sind auch noch schritte in phpdocs
+
+kannst du vielleicht mir ein paar fragen stellen wie dinge an welcher stelle funktionieren vielleicht auch in fällen wo ich nicht so genau navhgesehen habe und um zu zeigen dass ich weiß was läuft
+
+can you check if ther eare any edge cases that go through validation and break something 
+
+sollte der status auch in der Matrix stehen
