@@ -318,4 +318,11 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
   - Regeln am Ende schützen nur das Praxissemester. Gegen den Absturz hilft nur die Grenze am Start, denn bei allen anderen Zielgruppen wird das Ende berechnet.
   - `return` im `after()`-Hook heißt „nichts zu beanstanden“. Ein Fehler braucht `$validator->errors()->add()`.
   - `addMonths()` läuft am Monatsende über (31.08. + 6 Monate = 03.03.), `addMonthsNoOverflow()` nicht.
-- **Stand:** 267 Tests grün.
+- **Zielgruppen ohne Noten, angefangen:** Selbst geschrieben sind die Zeile Einzelnoten auf der Übersicht („entfällt für diese Zielgruppe“, ohne Link) und die Absicherung in `scores()`: Bei `! is_graded` eine leere Liste, so bleiben alle Schnitte leer und alle Zähler 0, auch wenn noch Noten gespeichert sind (Härtefall: Zielgruppe nachträglich geändert). Tests dazu von mir, noch als todo.
+- **Noch offen, für morgen zuerst:** In `editScores()` und `updateScores()` steht `ensureCalibrationApplies()` statt einer eigenen Prüfung auf `is_graded`. Dadurch bekommt der Azubi-Anwärter (Noten ja, Eichteil nein) auf der Seite Einzelnoten zurzeit eine 404. Kein vorhandener Test hat das bemerkt. Ein neuer Test prüft jetzt „Noten ja, Eichteil nein“ (noch todo).
+- **Belastbar? „ja“ ohne Farbe ist gewollt:** Die Excel färbt in der Spalte Belastbar? nur „nicht belastbar“ (bedingte Formatierung, nachgesehen), die Aufgabe sagt „nicht belastbar fällt ins Auge“.
+- **Stolpersteine:**
+  - `is_graded()` mit Klammern sucht eine Methode, die es nicht gibt. Spalten und Beziehungen ohne Klammern, Methoden mit.
+  - `internShipType` mit großem S funktioniert nur zufällig, weil PHP bei Methodennamen Groß- und Kleinschreibung nicht unterscheidet. Laravel lädt die Zielgruppe dann aber ein zweites Mal.
+  - `ensureCalibrationApplies()` prüft den Eichteil (`has_calibration`), nicht die Noten (`is_graded`). Die beiden fallen nur beim Schülerpraktikum zusammen.
+- **Stand:** 272 Tests, 267 grün, 5 als todo (Zielgruppen ohne Noten).
