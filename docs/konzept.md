@@ -338,5 +338,12 @@ O13 und O14 sind nicht mehr vergeben (am 26.10. gestrichen). O8, O9, O10 und O12
 
 kannst du vielleicht mir ein paar fragen stellen wie dinge an welcher stelle funktionieren vielleicht auch in fällen wo ich nicht so genau navhgesehen habe und um zu zeigen dass ich weiß was läuft
 
-sag
-sollte der status auch in der Matrix stehen
+
+
+Zielgruppen ohne Noten: Sie nehmen trotzdem Noten an und zeigen Schnitte. Lösung wäre 404 auf der Seite Einzelnoten, wie beim Eichteil.
+- wer hat keinen Eichteil
+- dort versuchen auch eichtiel zu kommen per URL
+- dann einzelnoten entsprechend anpassen
+
+Tageskarte in der Zukunft: Soll das eine Regel werden, oder ein offener Punkt?
+

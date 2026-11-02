@@ -589,15 +589,20 @@ class EvaluationResult
 
     // --- Gemeinsame Grundlage: alle Noten, mit denen gerechnet wird ---
 
-    /**
-     * Alle Noten, mit denen gerechnet wird: die gespeicherten Einzelnoten und dazu der berechnete
+    /** Alle Noten, mit denen gerechnet wird: die gespeicherten Einzelnoten und dazu der berechnete
      * Prüfblick, solange er nicht von Hand überschrieben ist. So zählen Schnitt fachlich und die
      * Zähler den Prüfblick mit, wie in der Excel, ohne dass sie ihn kennen müssen.
      *
+     * Bei Zielgruppen ohne Noten keine, auch wenn noch welche gespeichert sind
+     * (Härtefall: Zielgruppe nachträglich geändert). Dann bleiben alle Schnitte leer und alle Zähler 0.
      * @return Collection<int, Score>
      */
     private function scores(): Collection
     {
+        if (! $this->internshipType->is_graded) {
+            return new Collection;
+        }
+
         $calibrationGrade = $this->calibrationGrade();
 
         if ($calibrationGrade === null || $this->calibrationGradeIsOverridden()) {
