@@ -277,7 +277,8 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
 ### 02.11.2026: Abschließen, die eigenen Methoden geprüft
 
 - **Gepusht:** `submissionWarnings()` und `submit()`. Alle 5 Tests der Warnungen laufen, dazu „bei Warnungen nicht abschließen“.
-- **Noch offen in `submit()`:** Die Bedingung fragt nicht, ob der Betreuer bestätigt hat. „Trotzdem abschließen“ landet deshalb wieder bei der Warnung. Die Meldung am Ende ist über zwei Zeilen umgebrochen, der Umbruch steht so im Text. Die zwei Tests dazu bleiben todo, bis das korrigiert ist.
+- **`submit()` korrigiert:** Die Bedingung fragt jetzt auch, ob der Betreuer bestätigt hat (`$request->boolean('confirmed')`). Vorher landete „Trotzdem abschließen“ wieder bei der Warnung. Die Meldung am Ende stand über zwei Zeilen, der Umbruch war Teil des Texts. Jetzt steht sie in einer Zeile. Alle 6 Tests zum Abschließen laufen. Im Browser durchgeklickt: Fehler ohne Begründung, Warnung mit erhaltener Eingabe, Trotzdem abschließen, „zur Prüfung seit 02.11.2026“, danach gesperrt.
+- **Schritt A (Abschließen durch den Betreuer) ist damit fertig.**
 - **Feld „Endabnahme am“ von der Seite Entscheidung genommen** (Schritt B, erster Teil). Das Datum setzt die Anwendung beim Freigeben. Request und Tests folgen mit Schritt B.
 - **Pint** hat zwei unbenutzte Importe im Controller entfernt. Einer davon war eine Testklasse (`Tests\Feature\EvaluationPagesTest`), die die Entwicklungsumgebung von selbst eingefügt hatte. Anwendungscode importiert nie Testklassen. Sie gehören nur zur Entwicklung (`autoload-dev` in `composer.json`).
-- **Stand:** 231 Tests grün, 8 als todo (6 Abweichung, 2 Abschließen).
+- **Stand:** 233 Tests grün, 6 als todo (Abweichung).

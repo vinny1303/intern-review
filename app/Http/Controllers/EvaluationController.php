@@ -214,7 +214,7 @@ class EvaluationController extends Controller
             'submitted_at' => today(),
         ]);
 
-        return $this->backToOverview($intern, 'Bewertung abgeschlossen. Sie liegt jetzt dem Leiter zur Prüfung vor');
+        return $this->backToOverview($intern, 'Bewertung abgeschlossen. Sie liegt jetzt dem Leiter zur Prüfung vor.');
     }
 
     /**

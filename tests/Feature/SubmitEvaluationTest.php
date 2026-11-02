@@ -13,7 +13,6 @@ use Database\Seeders\CriterionSeeder;
 /*
  * Bewertung abschließen (O26): Der Betreuer gibt die Bewertung zur Prüfung an den Leiter.
  * Gibt es Warnungen, schließt sie erst nach „Trotzdem abschließen“ ab.
- * Noch als todo markiert: die zwei Tests, die in submit() noch eine Korrektur brauchen.
  */
 
 beforeEach(function () {
@@ -40,7 +39,7 @@ it('schließt die Bewertung ab und setzt das Datum', function () {
         ->and($this->evaluation->submitted_at->toDateString())->toBe('2026-10-30')
         ->and($this->evaluation->recommendation)->toBe(EvaluationRecommendation::Pursue)
         ->and($this->evaluation->justification)->toBe($this->decision['justification']);
-})->todo();
+});
 
 it('schließt bei Warnungen nicht ab, sondern zeigt sie mit den Eingaben wieder', function () {
     $this->actingAs($this->mentor)
@@ -60,7 +59,7 @@ it('schließt trotz Warnungen ab, wenn der Betreuer bestätigt', function () {
         ->assertRedirect(route('interns.evaluation.show', $this->intern));
 
     expect($this->evaluation->refresh()->status)->toBe(EvaluationStatus::Submitted);
-})->todo();
+});
 
 it('verlangt zum Abschließen Empfehlung und Begründung', function () {
     $this->actingAs($this->mentor)
