@@ -279,5 +279,5 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
 - **Gepusht:** `submissionWarnings()` und `submit()`. Alle 5 Tests der Warnungen laufen, dazu „bei Warnungen nicht abschließen“.
 - **Noch offen in `submit()`:** Die Bedingung fragt nicht, ob der Betreuer bestätigt hat. „Trotzdem abschließen“ landet deshalb wieder bei der Warnung. Die Meldung am Ende ist über zwei Zeilen umgebrochen, der Umbruch steht so im Text. Die zwei Tests dazu bleiben todo, bis das korrigiert ist.
 - **Feld „Endabnahme am“ von der Seite Entscheidung genommen** (Schritt B, erster Teil). Das Datum setzt die Anwendung beim Freigeben. Request und Tests folgen mit Schritt B.
-- **Pint** hat zwei unbenutzte Importe im Controller entfernt. Einer davon war eine Testklasse (`Tests\Feature\EvaluationPagesTest`), die die Entwicklungsumgebung von selbst eingefügt hatte. Anwendungscode importiert nie Testklassen, auf dem Server gibt es den Ordner `tests` nicht.
+- **Pint** hat zwei unbenutzte Importe im Controller entfernt. Einer davon war eine Testklasse (`Tests\Feature\EvaluationPagesTest`), die die Entwicklungsumgebung von selbst eingefügt hatte. Anwendungscode importiert nie Testklassen. Sie gehören nur zur Entwicklung (`autoload-dev` in `composer.json`).
 - **Stand:** 231 Tests grün, 8 als todo (6 Abweichung, 2 Abschließen).
