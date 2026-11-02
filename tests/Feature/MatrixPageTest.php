@@ -2,6 +2,7 @@
 
 use App\Enums\CriterionArea;
 use App\Enums\EvaluationRecommendation;
+use App\Enums\EvaluationStatus;
 use App\Models\Criterion;
 use App\Models\Department;
 use App\Models\Evaluation;
@@ -10,8 +11,9 @@ use App\Models\Score;
 use App\Models\User;
 
 /*
- * Die Matrix (Anfang von Roadmap-Schritt 11): alle Praktikanten, die man sehen darf,
- * nebeneinander, mit Schnitten und Empfehlung in den Farben der Excel.
+ * Die Matrix (Roadmap-Schritt 11): alle Praktikanten, die man sehen darf, nebeneinander,
+ * mit Schnitten, Schwelle, Empfehlung und Belastbar? in den Farben der Excel.
+ * Schwelle und Belastbar? erst, wenn der Betreuer abgeschlossen hat (O26).
  */
 
 beforeEach(function () {
@@ -77,4 +79,30 @@ it('zeigt einen Strich ohne Noten und die Empfehlung in Farbe', function () {
         ->get(route('matrix'))
         ->assertSee('text-gray-400">–', false)
         ->assertSee('bg-yellow-100 text-yellow-800">offen', false);
+});
+
+it('zeigt Schwelle und Belastbar? nach dem Abschließen, in der Reihenfolge der Excel', function (EvaluationStatus $status) {
+    $this->seed();
+    // Die Beispielzeile aus der Excel: Schwelle erfüllt, Empfehlung weiterverfolgen, Belastbar? ja
+    $intern = Intern::where('last_name', 'Praktikant')->sole();
+    $intern->evaluation->update(['status' => $status]);
+
+    $this->actingAs($intern->mentor)
+        ->get(route('matrix'))
+        ->assertSeeInOrder(['<th>Persönlich</th>', '<th>Schwelle</th>', '<th>Empfehlung</th>', '<th>Belastbar?</th>'], false)
+        ->assertSeeInOrder(['Beispiel Praktikant', '3,17', '3,20', '3,67', 'erfüllt', 'weiterverfolgen', 'ja']);
+})->with([
+    'zur Prüfung' => EvaluationStatus::Submitted,
+    'freigegeben' => EvaluationStatus::Approved,
+]);
+
+it('zeigt Schwelle und Belastbar? als Strich, solange die Bewertung in Arbeit ist', function () {
+    $this->seed();
+    $intern = Intern::where('last_name', 'Praktikant')->sole();
+    $intern->evaluation->update(['status' => EvaluationStatus::InProgress]);
+
+    $this->actingAs($intern->mentor)
+        ->get(route('matrix'))
+        ->assertSeeInOrder(['Beispiel Praktikant', '3,67', 'text-gray-400">–', 'weiterverfolgen', 'text-gray-400">–'], false)
+        ->assertDontSee('erfüllt');
 });

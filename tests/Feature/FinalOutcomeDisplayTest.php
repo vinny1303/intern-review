@@ -7,7 +7,6 @@ use App\Models\User;
 
 /*
  * Anzeige nach dem Abschließen (O26): Übersicht und Kasten „Endabnahme“ des Leiters.
- * Noch als todo markiert, was EvaluationResult::isFinal braucht: Ist es fertig, ->todo() entfernen.
  */
 
 beforeEach(function () {
@@ -22,7 +21,7 @@ it('zeigt auf der Übersicht nach dem Abschließen Belastbar?, Schwelle, Vorschl
     $this->actingAs($this->intern->mentor)
         ->get(route('interns.evaluation.show', $this->intern))
         ->assertSeeInOrder(['Belastbar?', 'ja', 'Schwelle', 'erfüllt', 'Vorschlag:', 'weiterverfolgen', 'Empfehlung:', 'offen', 'abweichend']);
-})->todo();
+});
 
 it('zeigt auf der Übersicht in Arbeit noch kein Ergebnis', function () {
     $this->intern->evaluation->update(['status' => EvaluationStatus::InProgress]);

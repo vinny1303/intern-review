@@ -610,7 +610,6 @@ it('warnt bei Zielgruppen ohne Noten nicht wegen Belastbar?', function () {
 
 /*
  * Endgültig (O26): Erst nach dem Abschließen zeigen Matrix und Übersicht Belastbar?, Schwelle und Vorschlag.
- * Noch als todo markiert: Ist isFinal() fertig, ->todo() entfernen, dann läuft der Test.
  */
 
 it('ist endgültig, sobald der Betreuer abgeschlossen hat', function (EvaluationStatus $status) {
@@ -620,7 +619,7 @@ it('ist endgültig, sobald der Betreuer abgeschlossen hat', function (Evaluation
 })->with([
     'zur Prüfung' => EvaluationStatus::Submitted,
     'freigegeben' => EvaluationStatus::Approved,
-])->todo();
+]);
 
 it('ist in Arbeit nicht endgültig', function () {
     $result = new EvaluationResult(Evaluation::factory()->make(), InternshipType::factory()->make());
