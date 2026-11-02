@@ -22,6 +22,9 @@ class InternSeeder extends Seeder
      * Die Praktikanten verteilen sich so auf Betreuer und Abteilungen, dass sich
      * die Sichtbarkeit von Hand prüfen lässt. Erwartet, dass Zielgruppen, Dauern,
      * Kriterien und die Test-Benutzer bereits angelegt sind. "bis" ergibt sich aus von + Dauer.
+     *
+     * Anna, Ben und Clara liegen um die laufende Woche herum. So gibt es nach migrate:fresh --seed immer
+     * laufende Praktika, und Tageskarten lassen sich bis heute anlegen. Die Beispielzeile behält die Daten der Excel.
      */
     public function run(): void
     {
@@ -30,12 +33,13 @@ class InternSeeder extends Seeder
         $azubi = InternshipType::where('name', 'Azubi-Anwärter')->sole();
         $permanent = InternshipType::where('name', 'Festanstellung / Dual-Studium')->sole();
         $twoWeeks = InternshipDuration::where('weeks', 2)->sole();
+        $thisMonday = Carbon::today()->startOfWeek(Carbon::MONDAY);
 
         Intern::factory()
             ->for(User::where('email', 'betreuer@example.com')->sole(), 'mentor')
             ->for($permanent)
             ->for($twoWeeks)
-            ->create(['first_name' => 'Anna', 'last_name' => 'Beispiel', 'start_date' => '2026-10-19']);
+            ->create(['first_name' => 'Anna', 'last_name' => 'Beispiel', 'start_date' => $thisMonday]);
 
         $ben = Intern::factory()
             ->for(User::where('email', 'betreuer2@example.com')->sole(), 'mentor')
@@ -46,9 +50,9 @@ class InternSeeder extends Seeder
                 'found_error_edge_case' => false,
                 'found_error_illogical' => false,
             ]), 'evaluation')
-            ->create(['first_name' => 'Ben', 'last_name' => 'Beispiel', 'start_date' => '2026-10-12']);
+            ->create(['first_name' => 'Ben', 'last_name' => 'Beispiel', 'start_date' => $thisMonday->copy()->subWeek()]);
 
-        // Ben ist mitten im Praktikum: 6 Tageskarten
+        // Ben ist in der zweiten Woche: 6 Tageskarten, die letzte am Montag dieser Woche, also nie in der Zukunft
         $this->createDailyCards($ben->evaluation, [
             [0, 0, 2, 0, 0, 0, 'Brauchte Hilfe beim Einrichten der Umgebung.'],
             [1, 0, 1, 0, 0, 0, 'Hat gefragt, wofür die Migrationen gut sind.'],
@@ -62,7 +66,7 @@ class InternSeeder extends Seeder
             ->for(User::where('email', 'betreuer.vertrieb@example.com')->sole(), 'mentor')
             ->for($permanent)
             ->for($twoWeeks)
-            ->create(['first_name' => 'Clara', 'last_name' => 'Beispiel', 'start_date' => '2026-10-19']);
+            ->create(['first_name' => 'Clara', 'last_name' => 'Beispiel', 'start_date' => $thisMonday]);
     }
 
     /**

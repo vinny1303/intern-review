@@ -281,4 +281,5 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
 - **Schritt A (Abschließen durch den Betreuer) ist damit fertig.**
 - **Feld „Endabnahme am“ von der Seite Entscheidung genommen** (Schritt B, erster Teil). Das Datum setzt die Anwendung beim Freigeben. Request und Tests folgen mit Schritt B.
 - **Pint** hat zwei unbenutzte Importe im Controller entfernt. Einer davon war eine Testklasse (`Tests\Feature\EvaluationPagesTest`), die die Entwicklungsumgebung von selbst eingefügt hatte. Anwendungscode importiert nie Testklassen. Sie gehören nur zur Entwicklung (`autoload-dev` in `composer.json`).
+- **Beispieldaten in die laufende Woche:** Die festen Daten im Seeder waren abgelaufen. Seit dem 02.11. ließ sich bei keinem Praktikanten mehr eine Tageskarte für heute anlegen, weil das Datum im Praktikum liegen muss. Jetzt beginnen Anna und Clara am Montag der laufenden Woche, Ben eine Woche früher (6 Tageskarten, die letzte am Montag). Die Beispielzeile behält die Daten der Excel, weil die Tests sie mit der Excel vergleichen.
 - **Stand:** 233 Tests grün, 6 als todo (Abweichung).
