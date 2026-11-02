@@ -3,6 +3,7 @@
 use App\Enums\CriterionArea;
 use App\Enums\EvaluationRecommendation;
 use App\Enums\EvaluationReliability;
+use App\Enums\EvaluationStatus;
 use App\Enums\EvaluationThreshold;
 use App\Enums\InternshipTypeThresholdRule;
 use App\Models\Criterion;
@@ -605,6 +606,30 @@ it('warnt bei Zielgruppen ohne Noten nicht wegen Belastbar?', function () {
     );
 
     expect($result->submissionWarnings(0, 15))->toBe([]);
+});
+
+/*
+ * Endgültig (O26): Erst nach dem Abschließen zeigen Matrix und Übersicht Belastbar?, Schwelle und Vorschlag.
+ * Noch als todo markiert: Ist isFinal() fertig, ->todo() entfernen, dann läuft der Test.
+ */
+
+it('ist endgültig, sobald der Betreuer abgeschlossen hat', function (EvaluationStatus $status) {
+    $result = new EvaluationResult(Evaluation::factory()->make(['status' => $status]), InternshipType::factory()->make());
+
+    expect($result->isFinal())->toBeTrue();
+})->with([
+    'zur Prüfung' => EvaluationStatus::Submitted,
+    'freigegeben' => EvaluationStatus::Approved,
+])->todo();
+
+it('ist in Arbeit nicht endgültig', function () {
+    $result = new EvaluationResult(Evaluation::factory()->make(), InternshipType::factory()->make());
+
+    expect($result->isFinal())->toBeFalse();
+});
+
+it('ist ohne Bewertung nicht endgültig', function () {
+    expect((new EvaluationResult(null, InternshipType::factory()->make()))->isFinal())->toBeFalse();
 });
 
 /**

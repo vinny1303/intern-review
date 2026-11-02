@@ -600,6 +600,23 @@ class EvaluationResult
         return $warnings;
     }
 
+    /**
+     * Ist das Ergebnis endgültig? Erst dann zeigen Matrix und Übersicht Belastbar?, Schwelle, Vorschlag und „abweichend“.
+     *
+     * Endgültig ist es, sobald der Betreuer abgeschlossen hat: zur Prüfung oder freigegeben (O26).
+     * Vorher wäre „ja“ oder „erfüllt“ oft verfrüht, weil noch Kriterien offen sein können.
+     * Die Seite Entscheidung zeigt die Werte trotzdem vorher, als Vorschau für den Betreuer.
+     */
+    public function isFinal(): bool
+    {
+        // Gerüst: Bis die Regel steht, ist nichts endgültig, Matrix und Übersicht zeigen also einen Strich.
+        // Kein throw, weil Matrix und Übersicht die Methode bei jedem Aufruf fragen.
+        // Hinweise:
+        // - Die Bedingung gibt es schon als Evaluation::isLocked().
+        // - Ohne Bewertung ($this->evaluation ist null) ist nichts endgültig.
+        return false;
+    }
+
     // --- Gemeinsame Grundlage: alle Noten, mit denen gerechnet wird ---
 
     /**

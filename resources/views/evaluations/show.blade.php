@@ -15,7 +15,11 @@
         <section class="mb-6 border border-blue-200 bg-blue-50 px-4 py-3">
             <h2 class="mt-0">Endabnahme</h2>
             <p>Der Betreuer hat die Bewertung am {{ $intern->evaluation->submitted_at?->format('d.m.Y') }} abgeschlossen.</p>
-            <p class="mt-2"><span class="font-semibold">Empfehlung:</span> <x-recommendation :value="$intern->evaluation->recommendation" /></p>
+            <p class="mt-2"><span class="font-semibold">Vorschlag:</span> <x-recommendation :value="$result->proposal()" /></p>
+            <p class="mt-2">
+                <span class="font-semibold">Empfehlung:</span> <x-recommendation :value="$intern->evaluation->recommendation" />
+                <x-deviation :value="$result->isDeviating()" />
+            </p>
             <p class="mt-2"><span class="font-semibold">Begründung:</span> {{ $intern->evaluation->justification }}</p>
             <form method="POST" action="{{ route('interns.evaluation.approve', $intern) }}">
                 @csrf
@@ -29,8 +33,21 @@
     <section class="mb-6 border border-gray-200 px-4 pb-2">
         <h2 class="mt-4">Auswertung</h2>
         <p class="text-gray-500">Rechnet sich aus den Einzelnoten und der Belegkarte. n.b. zählt nicht in den Schnitt.</p>
-        <x-evaluation-summary :intern="$intern" :result="$result" />
-        <p class="text-gray-500">Belastbar?, Schwelle und den Vorschlag zeigt die Seite Entscheidung.</p>
+        <x-evaluation-summary :intern="$intern" :result="$result" :with-outcome="$result->isFinal()" />
+
+        {{-- Erst wenn der Betreuer abgeschlossen hat (EvaluationResult::isFinal), vorher wäre es oft verfrüht. --}}
+        @if ($result->isFinal())
+            <p class="mt-4">
+                <span class="font-semibold">Vorschlag:</span> <x-recommendation :value="$result->proposal()" />
+                · <span class="font-semibold">Empfehlung:</span> <x-recommendation :value="$intern->evaluation->recommendation" />
+                <x-deviation :value="$result->isDeviating()" />
+            </p>
+        @else
+            <p class="text-gray-500">
+                Belastbar?, Schwelle und Vorschlag stehen hier, sobald der Betreuer abgeschlossen hat.
+                Bis dahin sieht er sie als Vorschau auf der Seite Entscheidung.
+            </p>
+        @endif
     </section>
 
     <h2>Abschnitte</h2>
