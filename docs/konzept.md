@@ -186,7 +186,7 @@ Beim Praxissemester ist eine erfüllte Schwelle eine Übernahmeempfehlung, keine
 
 **Welche Schwellenregel gilt,** steht an der Zielgruppe (`threshold_rule`): Azubi-Regel beim Azubi-Anwärter, Festanstellungs-Regel bei Festanstellung und Praxissemester, keine bei Zielgruppen ohne Noten. Der Code prüft nie den Namen. So fällt eine neue Zielgruppe nicht aus Versehen in einen Zweig, wie es in der Excel passieren kann (10, S. 6). Die Grenzwerte 3, 3,5 und 2,5 stehen als Konstanten in `EvaluationResult`.
 
-**Anzeige von Belastbar?:** Es steht in der Matrix, zeigt aber einen Strich, solange der Betreuer die Bewertung nicht abgeschlossen hat (O26). Vorher wäre „ja“ oft verfrüht, weil noch offene Kriterien nicht als n.b. zählen. Gerechnet wird trotzdem immer, gespeichert wird nichts.
+**Anzeige von Belastbar?:** Es steht in der Matrix, zeigt aber einen Strich, solange der Betreuer die Bewertung nicht abgeschlossen hat (O26). Vorher wäre „ja“ oft verfrüht, weil noch offene Kriterien nicht als n.b. zählen. Gerechnet wird trotzdem immer, gespeichert wird nichts. Dasselbe gilt für die Schwelle in der Matrix und für Belastbar?, Schwelle, Vorschlag und „abweichend“ auf der Übersicht. Ob das Ergebnis endgültig ist, entscheidet an einer Stelle `EvaluationResult::isFinal()`. Die Seite Entscheidung zeigt die Werte schon vorher, als Vorschau für den Betreuer.
 
 ### Entscheidung
 
@@ -323,6 +323,7 @@ Wegen der späteren Integration in die Plattform gilt:
 | O32 | Was bedeutet die Empfehlung „offen“ in der Praxis, und was passiert danach mit dem Praktikanten (z. B. ein zweites Gespräch, später neu entscheiden)? Die Unterlagen nennen nur die Regel für den Vorschlag: Schwelle nicht erfüllt, fachlich aber mindestens 2,5 (10, S. 5). Das kann bei jeder Zielgruppe mit Noten vorkommen. | offen. Die Seite Entscheidung erklärt „offen“ vorläufig als Grenzfall ohne klares Ja oder Nein |
 | O33 | Aktuell wird in Fachlich (Anzahl 4 im Fachlichen) das Prüfblickergebnis mit einbezogen | offen |
 | O34 | Wollen wir echt 10 Tageskarten oder wie ist das mit Wochenkarten | offen |
+| O35 | Die Aufgabe nennt Aufgabe(n) ausdrücklich als Spalte der Matrix (Abschnitt 6). Als Freitext kann sie lang werden und macht die Vergleichstabelle unübersichtlich. Muss sie in der Matrix stehen, oder reichen die Kopfdaten auf der Übersicht des Praktikanten? | vorläufig: nicht in der Matrix, nur in den Kopfdaten. Mit dem Betreuer klären |
 
 O13 und O14 sind nicht mehr vergeben (am 26.10. gestrichen). O8, O9, O10 und O12 sind am 28.10. gestrichen, sie werden nicht mehr gebraucht. Nummern werden nie neu vergeben, damit Verweise im Code und im Arbeitsjournal stimmen.
 

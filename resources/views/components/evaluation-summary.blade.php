@@ -2,7 +2,8 @@
 
 {{--
     Die Auswertung eines Bogens als Liste: Schnitte, Zähler, Prüfblick, Belegkarte.
-    Mit with-outcome zusätzlich Belastbar? und Schwelle (auf der Seite Entscheidung).
+    Mit with-outcome zusätzlich Belastbar? und Schwelle: auf der Seite Entscheidung immer,
+    auf der Übersicht erst, wenn das Ergebnis endgültig ist (EvaluationResult::isFinal).
 --}}
 <dl class="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1.5">
     @foreach (App\Enums\CriterionArea::cases() as $area)
