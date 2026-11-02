@@ -11,6 +11,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
+/**
+ * Praktikanten anlegen (F2). Das darf nur der Abteilungsleiter (InternPolicy::create).
+ */
 class InternController extends Controller
 {
     /**

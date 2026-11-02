@@ -14,6 +14,9 @@ use Illuminate\View\View;
  *
  * Die Liste der Karten zeigt die Seite Belegkarte (EvaluationController::showObservations).
  * Eine Karte aus der Adresse gehört immer zu diesem Praktikanten, sonst gibt es 404 (scopeBindings in routes/web.php).
+ *
+ * Wer bearbeiten darf, regelt InternPolicy::evaluate: in create, edit und destroy über Gate::authorize,
+ * in store und update über authorize() in SaveDailyCardRequest.
  */
 class DailyCardController extends Controller
 {

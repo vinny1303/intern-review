@@ -9,7 +9,6 @@ use App\Models\User;
 
 /*
  * Freigeben (O26): Der Leiter macht die Endabnahme einer Bewertung, die zur Prüfung liegt.
- * Noch als todo markiert, was EvaluationController::approve braucht: Ist es fertig, ->todo() entfernen.
  */
 
 beforeEach(function () {
@@ -72,7 +71,7 @@ it('gibt die Bewertung frei und setzt das Datum der Endabnahme', function () {
     $this->evaluation->refresh();
     expect($this->evaluation->status)->toBe(EvaluationStatus::Approved)
         ->and($this->evaluation->final_review_date->toDateString())->toBe('2026-11-03');
-})->todo();
+});
 
 it('verweigert dem Betreuer das Freigeben', function () {
     $this->actingAs($this->mentor)
@@ -80,7 +79,7 @@ it('verweigert dem Betreuer das Freigeben', function () {
         ->assertForbidden();
 
     expect($this->evaluation->refresh()->status)->toBe(EvaluationStatus::Submitted);
-})->todo();
+});
 
 // --- Anzeige auf der Übersicht ---
 

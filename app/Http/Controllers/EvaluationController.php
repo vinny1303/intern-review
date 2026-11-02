@@ -14,7 +14,6 @@ use App\Models\DailyCard;
 use App\Models\Evaluation;
 use App\Models\Intern;
 use App\Models\Score;
-use App\Policies\InternPolicy;
 use App\Services\EvaluationResult;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
@@ -28,11 +27,18 @@ use Illuminate\View\View;
  * Jeder Abschnitt hat eine edit-Methode (Formular anzeigen) und eine update-Methode (speichern).
  * Ausnahme ist die Belegkarte: Sie listet die Tageskarten, die der DailyCardController einzeln speichert.
  * Die Bewertung wird beim ersten Speichern automatisch angelegt.
+ *
+ * Dazu der Ablauf (O26): submit() (Betreuer schließt ab) und approve() (Leiter gibt frei).
+ *
+ * Wer bearbeiten darf, regelt InternPolicy::evaluate. Die Anzeige-Methoden fragen sie über Gate::authorize
+ * (in sectionView), die Speicher-Methoden über authorize() in ihrem Request.
  */
 class EvaluationController extends Controller
 {
     /**
      * Übersicht: Kopfdaten, Auswertung und Stand der einzelnen Abschnitte.
+     *
+     * Liegt die Bewertung zur Prüfung, sieht der Leiter dort auch die Endabnahme mit „Freigeben“ (InternPolicy::approve).
      */
     public function show(Intern $intern): View
     {
@@ -170,7 +176,7 @@ class EvaluationController extends Controller
     }
 
     /**
-     * Speichert den Abschnitt Entscheidung.
+     * Speichert den Abschnitt Entscheidung. Das ist noch kein Abschließen, dafür gibt es submit().
      */
     public function updateDecision(UpdateDecisionRequest $request, Intern $intern): RedirectResponse
     {
@@ -180,35 +186,28 @@ class EvaluationController extends Controller
     }
 
     /**
-     * Schließt die Bewertung ab (O26): Der Betreuer gibt sie zur Prüfung an den Leiter. Danach ist sie für ihn gesperrt.
+     * Schließt die Bewertung ab: Der Betreuer gibt sie zur Prüfung an den Leiter (O26). Danach ist sie für ihn gesperrt.
      *
-     * Ablauf:
-     * 1. Warnungen holen: EvaluationResult::submissionWarnings() mit den offenen und allen benotbaren Kriterien.
-     * 2. Gibt es Warnungen und hat der Betreuer nicht bestätigt: zurück zur Entscheidung, mit seinen Eingaben
-     *    und den Warnungen unter „submissionWarnings“. Die Seite zeigt sie dann mit „Trotzdem abschließen“.
-     * 3. Sonst Empfehlung und Begründung speichern, Status „zur Prüfung“ und submitted_at auf heute setzen.
-     * 4. Zurück zur Übersicht mit „Bewertung abgeschlossen. Sie liegt jetzt dem Leiter zur Prüfung vor.“
-     *
-     * Dass Empfehlung und Begründung da sind und die Bewertung noch in Arbeit ist, hat SubmitEvaluationRequest schon geprüft.
+     * Gibt es Warnungen (EvaluationResult::submissionWarnings), geht es erst zurück zur Seite Entscheidung.
+     * Abgeschlossen wird dann über „Trotzdem abschließen“, das confirmed mitschickt.
+     * Empfehlung und Begründung prüft vorher SubmitEvaluationRequest.
      */
     public function submit(SubmitEvaluationRequest $request, Intern $intern): RedirectResponse
     {
         $intern->load(['internshipType', 'evaluation.scores.criterion', 'evaluation.dailyCards']);
 
-        // mögliche Warnungen holen
         $submissionWarnings = $intern->evaluationResult()->submissionWarnings(
             $this->openCriteriaCount($intern),
             $this->gradableCriteria()->count(),
         );
 
-        // falls Warnungen aufgetreten sind
-        if ($submissionWarnings !== [] && (! $request->boolean('confirmed'))) {
+        // erst warnen, außer er hat schon bestätigt
+        if ($submissionWarnings !== [] && ! $request->boolean('confirmed')) {
             return redirect()->route('interns.evaluation.decision', $intern)
                 ->withInput()
                 ->with('submissionWarnings', $submissionWarnings);
         }
 
-        // Submission in der Datenbank speichern
         $this->evaluationFor($intern)->update([
             ...$request->validated(),
             'status' => EvaluationStatus::Submitted,
@@ -219,25 +218,21 @@ class EvaluationController extends Controller
     }
 
     /**
-     * Gibt die Bewertung frei (O26): Der Leiter macht die Endabnahme. Danach ist sie für alle gesperrt.
+     * Gibt die Bewertung frei: Der Leiter macht die Endabnahme (O26). Danach ist sie für alle gesperrt.
      *
-     * Ablauf:
-     * 1. Prüfen, ob der Benutzer freigeben darf (InternPolicy::approve). Sonst 403.
-     * 2. Status „freigegeben“ und final_review_date auf heute setzen.
-     * 3. Zurück zur Übersicht mit „Bewertung freigegeben.“
-     *
-     * Es gibt keine Eingaben, deshalb auch keinen eigenen Request. Der Button schickt nur das Formular ab.
+     * Wer freigeben darf, regelt InternPolicy::approve. Das Datum setzt die Anwendung.
+     * Es gibt keine Eingaben, deshalb auch keinen eigenen Request.
      */
     public function approve(Intern $intern): RedirectResponse
     {
         Gate::authorize('approve', $intern);
 
         $intern->evaluation->update([
-            'final_review_date' => today(),
             'status' => EvaluationStatus::Approved,
+            'final_review_date' => today(),
         ]);
 
-        return $this->backToOverview($intern, 'Bewertung freigegeben');
+        return $this->backToOverview($intern, 'Bewertung freigegeben.');
     }
 
     /**
@@ -367,9 +362,7 @@ class EvaluationController extends Controller
     }
 
     /**
-     * Stand der Einzelnoten, z. B. "15 von 15 Kriterien bewertet, davon 1× n.b.".
-     *
-     * Ein überschriebener Prüfblick zählt nicht mit. Er ist keines der Kriterien, die von Hand bewertet werden.
+     * Stand der Einzelnoten, z. B. "15 von 15 Kriterien bewertet, davon 1× n.b.". Zählt nur manualScores().
      */
     private function scoresStatus(?Evaluation $evaluation): string
     {

@@ -25,6 +25,8 @@ class LoginController extends Controller
 
     /**
      * Meldet den Benutzer an.
+     *
+     * Gegen zu viele Versuche hilft throttle:5,1 an der Route (routes/web.php): höchstens 5 je Minute.
      */
     public function store(Request $request): RedirectResponse
     {

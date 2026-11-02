@@ -282,4 +282,15 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
 - **Feld „Endabnahme am“ von der Seite Entscheidung genommen** (Schritt B, erster Teil). Das Datum setzt die Anwendung beim Freigeben. Request und Tests folgen mit Schritt B.
 - **Pint** hat zwei unbenutzte Importe im Controller entfernt. Einer davon war eine Testklasse (`Tests\Feature\EvaluationPagesTest`), die die Entwicklungsumgebung von selbst eingefügt hatte. Anwendungscode importiert nie Testklassen. Sie gehören nur zur Entwicklung (`autoload-dev` in `composer.json`).
 - **Beispieldaten in die laufende Woche:** Die festen Daten im Seeder waren abgelaufen. Seit dem 02.11. ließ sich bei keinem Praktikanten mehr eine Tageskarte für heute anlegen, weil das Datum im Praktikum liegen muss. Jetzt beginnen Anna und Clara am Montag der laufenden Woche, Ben eine Woche früher (6 Tageskarten, die letzte am Montag). Die Beispielzeile behält die Daten der Excel, weil die Tests sie mit der Excel vergleichen.
-- **Stand:** 233 Tests grün, 6 als todo (Abweichung).
+- **Schritt B, Freigeben durch den Leiter:** Auf der Übersicht sieht der Leiter, solange die Bewertung zur Prüfung liegt, den Kasten „Endabnahme“ mit Empfehlung, Begründung und „Freigeben“. Die Anwendung setzt Status „freigegeben“ und `final_review_date`. Das Feld „Endabnahme am“ ist aus dem Request genommen, der Betreuer kann das Datum nicht mehr setzen. Drei Tests zur alten Regel sind dafür entfallen, ein neuer prüft, dass das Datum ignoriert wird.
+- **Selbst geschrieben:** `InternPolicy::approve()` (Leiter der Abteilung des Betreuers und Bewertung zur Prüfung) und `EvaluationController::approve()`. Die Policy wird zweimal gefragt: in der View, ob der Button erscheint, und im Controller, ob die Anfrage erlaubt ist. Nur der Controller schützt wirklich.
+- **Schritt B ist damit fertig.**
+- **Stolpersteine:**
+  - `mentor_id` ist eine Zahl, `mentor` das Objekt. An einer Zahl gibt es kein `->department_id`.
+  - Dieselbe Abteilung reicht nicht, der Benutzer muss sie leiten. Sonst dürfte jeder Betreuer der Abteilung freigeben.
+  - `ledDepartment` ist bei Nicht-Leitern `null`. Mit `?->` allein gilt dann `null !== null` als gleich, deshalb zuerst `isDepartmentHead()` prüfen.
+  - `$intern->evaluation?->status`: Ohne Bewertung wäre `evaluation` `null`, und die Übersicht stürzte ab.
+  - `=` statt `=>` im Array ergibt „Expression is not writable“: Man kann nichts in einen festen Text schreiben.
+  - Der Editor fügt manchmal von selbst Importe ein (`InternPolicy`, eine Testklasse). Pint entfernt unbenutzte.
+- **Kommentare in den Controllern aufgeräumt:** Der PHPDoc sagt, wozu eine Methode da ist und was man dem Code nicht ansieht (wo die Regel steht, was danach passiert). Die Schrittlisten aus den Gerüsten sind raus, weil sie nur den Code wiederholten. Neu ist der Hinweis, wo die Berechtigung geprüft wird (Gate oder Request).
+- **Stand:** 240 Tests grün, 6 als todo (Abweichung).
