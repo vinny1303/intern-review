@@ -40,12 +40,14 @@
                         <td>{{ $intern->end_date->format('d.m.Y') }}</td>
                         <td>{{ $intern->internshipType->name }}</td>
                         <td>{{ $intern->internshipDuration->label }}</td>
-                        <td><x-threshold :value="$result->threshold()" /></td>
                         @foreach (App\Enums\CriterionArea::cases() as $area)
                             <td><x-average :value="$result->average($area)" /></td>
                         @endforeach
+                        <td><x-threshold :value="$result->isFinal() ? $result->threshold()
+                            : null" /></td>
                         <td><x-recommendation :value="$intern->evaluation?->recommendation" /></td>
-                        <td><x-reliability :value="$result->reliability()" /></td>
+                        <td><x-reliability :value="$result->isFinal() ? $result->reliability()
+                            : null" /></td>
                         @if ($showMentorColumn)
                             <td>{{ $intern->mentor->name }}</td>
                         @endif
