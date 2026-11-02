@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\CriterionArea;
 use App\Enums\EvaluationRecommendation;
 use App\Enums\EvaluationStatus;
+use App\Http\Requests\SubmitEvaluationRequest;
 use App\Http\Requests\UpdateCalibrationRequest;
 use App\Http\Requests\UpdateDecisionRequest;
 use App\Http\Requests\UpdateScoresRequest;
@@ -19,6 +20,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
+use LogicException;
+use Tests\Feature\EvaluationPagesTest;
 
 /**
  * Die Bewertung eines Praktikanten: eine Übersicht und je Abschnitt eine Seite zum Ausfüllen.
@@ -151,7 +154,7 @@ class EvaluationController extends Controller
 
     /**
      * Abschnitt Entscheidung: oben, was das System ausrechnet (Auswertung, Belastbar?, Schwelle, Vorschlag),
-     * darunter Empfehlung, Begründung und Endabnahme.
+     * darunter Empfehlung, Begründung, Endabnahme und der Button zum Abschließen.
      *
      * Sind noch Kriterien offen, ist der Vorschlag vorläufig. Die Seite zeigt dann, wie viele fehlen.
      */
@@ -159,16 +162,11 @@ class EvaluationController extends Controller
     {
         $intern->load(['internshipType', 'evaluation.scores.criterion', 'evaluation.dailyCards']);
 
-        $gradableCriteriaCount = $this->gradableCriteria()->count();
-        $openCriteriaCount = $intern->internshipType->is_graded
-            ? $gradableCriteriaCount - $this->manualScores($intern->evaluation)->count()
-            : 0;
-
         return $this->sectionView('evaluations.decision', $intern, [
             'recommendations' => EvaluationRecommendation::cases(),
             'result' => $intern->evaluationResult(),
-            'gradableCriteriaCount' => $gradableCriteriaCount,
-            'openCriteriaCount' => $openCriteriaCount,
+            'gradableCriteriaCount' => $this->gradableCriteria()->count(),
+            'openCriteriaCount' => $this->openCriteriaCount($intern),
         ]);
     }
 
@@ -180,6 +178,46 @@ class EvaluationController extends Controller
         $this->evaluationFor($intern)->update($request->validated());
 
         return $this->backToOverview($intern, 'Entscheidung gespeichert.');
+    }
+
+    /**
+     * Schließt die Bewertung ab (O26): Der Betreuer gibt sie zur Prüfung an den Leiter. Danach ist sie für ihn gesperrt.
+     *
+     * Ablauf:
+     * 1. Warnungen holen: EvaluationResult::submissionWarnings() mit den offenen und allen benotbaren Kriterien.
+     * 2. Gibt es Warnungen und hat der Betreuer nicht bestätigt: zurück zur Entscheidung, mit seinen Eingaben
+     *    und den Warnungen unter „submissionWarnings“. Die Seite zeigt sie dann mit „Trotzdem abschließen“.
+     * 3. Sonst Empfehlung und Begründung speichern, Status „zur Prüfung“ und submitted_at auf heute setzen.
+     * 4. Zurück zur Übersicht mit „Bewertung abgeschlossen. Sie liegt jetzt dem Leiter zur Prüfung vor.“
+     *
+     * Dass Empfehlung und Begründung da sind und die Bewertung noch in Arbeit ist, hat SubmitEvaluationRequest schon geprüft.
+     */
+    public function submit(SubmitEvaluationRequest $request, Intern $intern): RedirectResponse
+    {
+        $intern->load(['internshipType', 'evaluation.scores.criterion', 'evaluation.dailyCards']);
+
+        // mögliche Warnungen holen
+        $submissionWarnings = $intern->evaluationResult()->submissionWarnings(
+            $this->openCriteriaCount($intern),
+            $this->gradableCriteria()->count(),
+        );
+
+        // falls Warnungen aufgetreten sind
+        if ($submissionWarnings !== []) {
+            return redirect()->route("interns.evaluation.decision", $intern)
+                ->withInput()
+                ->with("submissionWarnings" , $submissionWarnings);
+        }
+
+        // Submission in der Datenbank speichern
+        $this->evaluationFor($intern)->update([
+            ...$request->validated(),
+            "status" => EvaluationStatus::Submitted,
+            "submitted_at" => today(),
+        ]);
+
+        return $this->backToOverview($intern,"Bewertung abgeschlossen. Sie liegt jetzt
+            dem Leiter zur Prüfung vor");
     }
 
     /**
@@ -337,6 +375,18 @@ class EvaluationController extends Controller
     private function manualScores(?Evaluation $evaluation): Collection
     {
         return ($evaluation?->scores ?? new Collection)->reject(fn (Score $score): bool => $score->criterion->is_calculated);
+    }
+
+    /**
+     * Wie viele benotbare Kriterien noch keine Note und kein n.b. haben. Bei Zielgruppen ohne Noten ist nichts offen.
+     */
+    private function openCriteriaCount(Intern $intern): int
+    {
+        if (! $intern->internshipType->is_graded) {
+            return 0;
+        }
+
+        return $this->gradableCriteria()->count() - $this->manualScores($intern->evaluation)->count();
     }
 
     /**
