@@ -324,6 +324,7 @@ Wegen der späteren Integration in die Plattform gilt:
 | O33 | Aktuell wird in Fachlich (Anzahl 4 im Fachlichen) das Prüfblickergebnis mit einbezogen | offen |
 | O34 | Wollen wir echt 10 Tageskarten oder wie ist das mit Wochenkarten | offen |
 | O35 | Soll Aufgaben wirklich in Matrix stehen ------ Die Aufgabe nennt Aufgabe(n) ausdrücklich als Spalte der Matrix (Abschnitt 6). Als Freitext kann sie lang werden und macht die Vergleichstabelle unübersichtlich. Muss sie in der Matrix stehen, oder reichen die Kopfdaten auf der Übersicht des Praktikanten? | offen |
+| O36 | Maximales Enddatum heute + 6 Monate | |
 
 O13 und O14 sind nicht mehr vergeben (am 26.10. gestrichen). O8, O9, O10 und O12 sind am 28.10. gestrichen, sie werden nicht mehr gebraucht. Nummern werden nie neu vergeben, damit Verweise im Code und im Arbeitsjournal stimmen.
 
@@ -332,10 +333,8 @@ O13 und O14 sind nicht mehr vergeben (am 26.10. gestrichen). O8, O9, O10 und O12
 1. Die offenen Punkte klären
 2. Funktionen umsetzen: Login → Praktikanten → Bewertungsformular → Berechnungen → Übersicht
 
-im service sind auch noch schritte in phpdocs
 
 kannst du vielleicht mir ein paar fragen stellen wie dinge an welcher stelle funktionieren vielleicht auch in fällen wo ich nicht so genau navhgesehen habe und um zu zeigen dass ich weiß was läuft
 
-can you check if ther eare any edge cases that go through validation and break something 
-
+sag
 sollte der status auch in der Matrix stehen

@@ -90,6 +90,16 @@ class StoreInternRequest extends FormRequest
                         "Das Enddatum darf nicht vor dem Ende der Dauer liegen (frühestens {$earliestEndDate->format('d.m.Y')}).",
                     );
                 }
+
+                $latestEndDate = Carbon::parse($this->input('start_date'))->addMonthsNoOverflow(6)
+                    ->subDay();
+
+                if (Carbon::parse($this->input('end_date'))->gt($latestEndDate)) {
+                    $validator->errors()->add(
+                        'end_date',
+                        "Ein Praktikum dauert höchstens sechs Monate (spätestens {$latestEndDate->format('d.m.Y')}).",
+                    );
+                }
             },
         ];
     }
