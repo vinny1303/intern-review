@@ -20,8 +20,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
-use LogicException;
-use Tests\Feature\EvaluationPagesTest;
 
 /**
  * Die Bewertung eines Praktikanten: eine Übersicht und je Abschnitt eine Seite zum Ausfüllen.
@@ -49,11 +47,8 @@ class EvaluationController extends Controller
             'result' => $result,
             'workflowStatus' => $this->workflowStatus($evaluation),
             'sections' => [
-                [
-                    'title' => 'Eichteil und Prüfblick',
-                    'status' => $this->calibrationStatus($intern, $result),
-                    'route' => $intern->internshipType->has_calibration ? 'interns.evaluation.calibration' : null,
-                ],
+                [ 'title' => 'Eichteil und Prüfblick', 'status' => $this->calibrationStatus($intern, $result),
+                'route' => $intern->internshipType->has_calibration ? 'interns.evaluation.calibration' : null ],
                 ['title' => 'Belegkarte', 'status' => $this->observationsStatus($intern), 'route' => 'interns.evaluation.observations'],
                 ['title' => 'Einzelnoten', 'status' => $this->scoresStatus($evaluation), 'route' => 'interns.evaluation.scores'],
                 ['title' => 'Entscheidung', 'status' => $this->decisionStatus($evaluation), 'route' => 'interns.evaluation.decision'],
@@ -204,20 +199,20 @@ class EvaluationController extends Controller
 
         // falls Warnungen aufgetreten sind
         if ($submissionWarnings !== []) {
-            return redirect()->route("interns.evaluation.decision", $intern)
+            return redirect()->route('interns.evaluation.decision', $intern)
                 ->withInput()
-                ->with("submissionWarnings" , $submissionWarnings);
+                ->with('submissionWarnings', $submissionWarnings);
         }
 
         // Submission in der Datenbank speichern
         $this->evaluationFor($intern)->update([
             ...$request->validated(),
-            "status" => EvaluationStatus::Submitted,
-            "submitted_at" => today(),
+            'status' => EvaluationStatus::Submitted,
+            'submitted_at' => today(),
         ]);
 
-        return $this->backToOverview($intern,"Bewertung abgeschlossen. Sie liegt jetzt
-            dem Leiter zur Prüfung vor");
+        return $this->backToOverview($intern, 'Bewertung abgeschlossen. Sie liegt jetzt
+            dem Leiter zur Prüfung vor');
     }
 
     /**
