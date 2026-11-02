@@ -195,7 +195,7 @@ Beim Praxissemester ist eine erfüllte Schwelle eine Übernahmeempfehlung, keine
 - **Begründung:** Pflicht, sobald eine Empfehlung gewählt ist, auch wenn sie dem Vorschlag folgt (O5). Zwei Sätze, einer zur Substanz, einer zum Verhalten (08, S. 6).
 - **Abweichung**: Die Empfehlung unterscheidet sich vom Vorschlag. Das ist erlaubt, muss aber in der Begründung erklärt werden.
 - **Ablauf (O26):** in Arbeit → zur Prüfung (Betreuer hat abgeschlossen, für ihn gesperrt) → freigegeben (Leiter, Endabnahme, für alle gesperrt). Beide Daten setzt die Anwendung beim Klick. Die Übersicht zeigt den Stand.
-- **Endabnahme am**: Datum der Freigabe
+- **Endabnahme am**: Datum der Freigabe. Der Leiter gibt auf der Übersicht frei. Dort sieht er Empfehlung und Begründung des Betreuers. Ein Feld zum Eintragen gibt es nicht.
 
 ---
 
