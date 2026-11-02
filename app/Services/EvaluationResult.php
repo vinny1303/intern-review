@@ -569,12 +569,12 @@ class EvaluationResult
     public function submissionWarnings(int $openCriteriaCount, int $gradableCriteriaCount): array
     {
         $warnings = [];
-        
+
         // wurden nicht alle Noten gesetzt
         if ($openCriteriaCount > 0) {
             $warnings[] = "Noch {$openCriteriaCount} von {$gradableCriteriaCount} Kriterien offen.";
         }
-    
+
         // Prüfung ob Belastbar?
         // wenn nicht belastbar heißt ein Bereich hat zu viele n.b Einträge
         if ($this->reliability() === EvaluationReliability::NotReliable) {

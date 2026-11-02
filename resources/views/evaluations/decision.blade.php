@@ -80,6 +80,5 @@
         <p class="mt-2 text-gray-500">
             Abschließen gibt die Bewertung zur Prüfung an den Leiter. Danach kannst du nichts mehr ändern.
         </p>
-
     </form>
 </x-layout>

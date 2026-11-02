@@ -13,7 +13,7 @@ use Database\Seeders\CriterionSeeder;
 /*
  * Bewertung abschließen (O26): Der Betreuer gibt die Bewertung zur Prüfung an den Leiter.
  * Gibt es Warnungen, schließt sie erst nach „Trotzdem abschließen“ ab.
- * Noch als todo markiert, was EvaluationController::submit braucht: Ist es fertig, ->todo() entfernen.
+ * Noch als todo markiert: die zwei Tests, die in submit() noch eine Korrektur brauchen.
  */
 
 beforeEach(function () {
@@ -52,7 +52,7 @@ it('schließt bei Warnungen nicht ab, sondern zeigt sie mit den Eingaben wieder'
     $this->evaluation->refresh();
     expect($this->evaluation->status)->toBe(EvaluationStatus::InProgress)
         ->and($this->evaluation->recommendation)->toBeNull();
-})->todo();
+});
 
 it('schließt trotz Warnungen ab, wenn der Betreuer bestätigt', function () {
     $this->actingAs($this->mentor)
