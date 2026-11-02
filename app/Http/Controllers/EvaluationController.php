@@ -14,13 +14,13 @@ use App\Models\DailyCard;
 use App\Models\Evaluation;
 use App\Models\Intern;
 use App\Models\Score;
+use App\Policies\InternPolicy;
 use App\Services\EvaluationResult;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
-use LogicException;
 
 /**
  * Die Bewertung eines Praktikanten: eine Übersicht und je Abschnitt eine Seite zum Ausfüllen.
@@ -230,11 +230,14 @@ class EvaluationController extends Controller
      */
     public function approve(Intern $intern): RedirectResponse
     {
-        // Hinweise:
-        // - Berechtigung zuerst, so wie show() mit Gate::authorize('view', $intern) anfängt.
-        // - Die Bewertung gibt es hier immer schon, sie liegt ja zur Prüfung: $intern->evaluation->update([...]).
-        // - Status und Datum wie in submit(), nur mit EvaluationStatus::Approved und final_review_date.
-        throw new LogicException('Freigeben: noch nicht umgesetzt.');
+        Gate::authorize('approve', $intern);
+
+        $intern->evaluation->update([
+            'final_review_date' => today(),
+            'status' => EvaluationStatus::Approved,
+        ]);
+
+        return $this->backToOverview($intern, 'Bewertung freigegeben');
     }
 
     /**
