@@ -32,8 +32,8 @@ class StoreInternRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * Der Betreuer muss zur Abteilung gehören, die der angemeldete Benutzer leitet,
-     * darf aber nicht der Leiter selbst sein (offener Punkt O12).
+     * Der Betreuer muss zur Abteilung gehören, die der angemeldete Benutzer leitet.
+     * Das kann auch der Leiter selbst sein (O11).
      *
      * "bis" wird nur bei Zielgruppen wie dem Praxissemester eingetragen. Sonst fällt es
      * aus den geprüften Daten heraus (exclude), und der Controller berechnet es.
@@ -58,9 +58,7 @@ class StoreInternRequest extends FormRequest
             'tool' => ['nullable', 'string', 'max:255'],
             'mentor_id' => [
                 'required',
-                Rule::exists('users', 'id')
-                    ->where('department_id', $this->user()->ledDepartment?->id)
-                    ->whereNot('id', $this->user()->id),
+                Rule::exists('users', 'id')->where('department_id', $this->user()->ledDepartment?->id),
             ],
         ];
     }

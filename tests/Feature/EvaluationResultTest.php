@@ -513,7 +513,6 @@ it('rechnet den Vorschlag der Beispielzeile aus der Excel nach', function () {
 
 /*
  * Abweichung (Roadmap-Schritt 10; Aufgabe S. 3, 10 S. 5).
- * Noch als todo markiert: Ist isDeviating() fertig, ->todo() entfernen, dann laufen die Tests.
  */
 
 it('ist abweichend, wenn Empfehlung und Vorschlag verschieden sind', function () {
@@ -525,7 +524,7 @@ it('ist abweichend, wenn Empfehlung und Vorschlag verschieden sind', function ()
     );
 
     expect($result->isDeviating())->toBeTrue();
-})->todo();
+});
 
 it('ist nicht abweichend, wenn die Empfehlung dem Vorschlag folgt', function () {
     $result = evaluationResultWithGrades(
@@ -535,7 +534,7 @@ it('ist nicht abweichend, wenn die Empfehlung dem Vorschlag folgt', function () 
     );
 
     expect($result->isDeviating())->toBeFalse();
-})->todo();
+});
 
 it('ist nicht abweichend, solange Vorschlag oder Empfehlung fehlt', function (array $gradesByArea, ?EvaluationRecommendation $recommendation) {
     $result = evaluationResultWithGrades(
@@ -548,11 +547,11 @@ it('ist nicht abweichend, solange Vorschlag oder Empfehlung fehlt', function (ar
 })->with([
     'noch kein Vorschlag' => [[CriterionArea::Personal->value => [4]], EvaluationRecommendation::DoNotPursue],
     'noch keine Empfehlung' => [[CriterionArea::Technical->value => [3, 3]], null],
-])->todo();
+]);
 
 it('ist ohne Bewertung nicht abweichend', function () {
     expect((new EvaluationResult(null, InternshipType::factory()->make()))->isDeviating())->toBeFalse();
-})->todo();
+});
 
 it('rechnet die Abweichung der Beispielzeile aus der Excel nach', function () {
     $this->seed();
@@ -560,7 +559,7 @@ it('rechnet die Abweichung der Beispielzeile aus der Excel nach', function () {
 
     // In der Excel: Empfehlung weiterverfolgen = Vorschlag weiterverfolgen, also keine Abweichung
     expect($intern->evaluationResult()->isDeviating())->toBeFalse();
-})->todo();
+});
 
 /*
  * Warnungen vor dem Abschließen (O26).

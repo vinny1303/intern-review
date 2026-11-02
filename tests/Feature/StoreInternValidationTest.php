@@ -75,10 +75,10 @@ class StoreInternValidationTest extends TestCase
             ->assertSessionHasErrors('mentor_id');
     }
 
-    public function test_the_head_cannot_choose_themselves_as_mentor(): void
+    public function test_the_head_can_choose_themselves_as_mentor(): void
     {
         $this->submit($this->validInput(['mentor_id' => $this->department->head->id]))
-            ->assertSessionHasErrors('mentor_id');
+            ->assertSessionDoesntHaveErrors('mentor_id');
     }
 
     /**

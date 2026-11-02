@@ -29,7 +29,7 @@ class InternFormTest extends TestCase
         $response->assertSee('action="'.route('interns.store').'"', false);
     }
 
-    public function test_the_mentor_list_shows_only_members_of_the_own_department_without_the_head(): void
+    public function test_the_mentor_list_shows_the_members_of_the_own_department_including_the_head(): void
     {
         $department = Department::factory()->create();
         $department->head->update(['name' => 'Leonie Leiterin']);
@@ -39,8 +39,8 @@ class InternFormTest extends TestCase
         $this->actingAs($department->head)
             ->get(route('interns.create'))
             ->assertSee('Bettina Betreuerin')
-            ->assertDontSee('Fremder Betreuer')
-            ->assertDontSee('Leonie Leiterin');
+            ->assertSee('Leonie Leiterin')
+            ->assertDontSee('Fremder Betreuer');
     }
 
     public function test_the_form_lists_the_internship_types(): void

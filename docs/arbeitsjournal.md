@@ -21,7 +21,7 @@ Vorgabe aus der Praxisaufgabe (Stand 20.10.2026): Ein Schritt nach dem anderen, 
 | 7 | Belegkarte, Tageskarte | Summen und die beiden Kennzahlen stimmen | ✔ Tageskarten anlegen, ändern, löschen. Summen, TE-Anteil und AN je Tag stimmen bei der Beispielzeile mit der Excel überein. Es fehlen noch „Auszählung nicht belastbar unter 4 Beobachtungstagen“ (O20, O21) und die Wochenkarten (Schritt 14). |
 | 8 | Eichteil und Prüfblick | Leerer Eichteil lässt Prüfblick leer | ✔ Treffer und Prüfblick in `EvaluationResult`, Eichteil nur bei Zielgruppen mit Eichteil. |
 | 9 | Belastbar?, Schwelle, Vorschlag | Ein Durchlauf je Zielgruppe stimmt mit 10 überein | ✔ gerechnet: Belastbar?, Schwelle und Vorschlag (`reliability()`, `threshold()`, `proposal()`). Bei der Beispielzeile wie in der Excel: ja, erfüllt, weiterverfolgen. Die Anzeige kommt mit O26. |
-| 10 | Empfehlung und Abweichung | „abweichend“ erscheint, wenn es soll | teilweise: Die Empfehlung wird mit Begründung gespeichert, der Vorschlag steht auf der Seite Entscheidung darüber. `isDeviating()` ist als Gerüst da. |
+| 10 | Empfehlung und Abweichung | „abweichend“ erscheint, wenn es soll | teilweise: Die Empfehlung wird mit Begründung gespeichert, der Vorschlag steht auf der Seite Entscheidung darüber. `isDeviating()` ist gerechnet, bei der Beispielzeile wie in der Excel keine Abweichung. Die Anzeige „abweichend“ kommt mit der Anzeige nach dem Abschließen (O26). |
 | 11 | Matrixansicht mit Hervorhebung | Alle Praktikanten stehen nebeneinander | teilweise: eigene Seite `/matrix` mit Schnitten und Empfehlung in Farbe. Schwelle und Belastbar? fehlen noch, sie erscheinen erst nach dem Abschließen (O26). |
 | 12 | Policy | Zweiter Testnutzer kommt nicht an fremde Bögen | im Code und in den Tests ✔. Im Browser noch nachsehen: als `betreuer2@example.com` einen fremden Bogen aufrufen. |
 | 13 | Härtefälle oben durchgehen | Keiner führt zu einer weißen Seite | offen |
@@ -293,4 +293,6 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
   - `=` statt `=>` im Array ergibt „Expression is not writable“: Man kann nichts in einen festen Text schreiben.
   - Der Editor fügt manchmal von selbst Importe ein (`InternPolicy`, eine Testklasse). Pint entfernt unbenutzte.
 - **Kommentare in den Controllern aufgeräumt:** Der PHPDoc sagt, wozu eine Methode da ist und was man dem Code nicht ansieht (wo die Regel steht, was danach passiert). Die Schrittlisten aus den Gerüsten sind raus, weil sie nur den Code wiederholten. Neu ist der Hinweis, wo die Berechtigung geprüft wird (Gate oder Request).
-- **Stand:** 240 Tests grün, 6 als todo (Abweichung).
+- **Abweichung** (`isDeviating()`, Roadmap 10): Gibt es Vorschlag und Empfehlung und sind sie verschieden, ist die Bewertung abweichend. Fehlt eines von beiden, ist sie es nicht, wie in der Excel (dort leer). Diesmal nicht selbst geschrieben, sondern auf Wunsch eingefügt. Die 6 Tests dazu laufen.
+- **Leiter als Betreuer (O11):** Beim Anlegen eines Praktikanten steht jetzt auch der Leiter selbst zur Auswahl. Ausgeschlossen war er wegen O12, das am 28.10. gestrichen wurde. Die zwei Tests zur alten Regel prüfen jetzt das Gegenteil.
+- **Stand:** 246 Tests grün, keine mehr als todo.

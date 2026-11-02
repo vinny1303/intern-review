@@ -19,7 +19,7 @@ class InternController extends Controller
     /**
      * Zeigt das Formular "Praktikant anlegen".
      *
-     * Zur Auswahl stehen alle Mitglieder der eigenen Abteilung außer dem Leiter selbst.
+     * Zur Auswahl stehen alle Mitglieder der eigenen Abteilung, auch der Leiter selbst (O11).
      */
     public function create(Request $request): View
     {
@@ -28,7 +28,7 @@ class InternController extends Controller
         $head = $request->user();
 
         return view('interns.create', [
-            'mentors' => $head->ledDepartment->members()->whereKeyNot($head->id)->orderBy('name')->get(),
+            'mentors' => $head->ledDepartment->members()->orderBy('name')->get(),
             'internshipTypes' => InternshipType::orderBy('name')->get(),
             'internshipDurations' => InternshipDuration::orderBy('weeks')->get(),
         ]);

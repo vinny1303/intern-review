@@ -13,7 +13,6 @@ use App\Models\Evaluation;
 use App\Models\InternshipType;
 use App\Models\Score;
 use Illuminate\Support\Collection;
-use LogicException;
 
 /**
  * Die Auswertung eines Bogens (Konzept, Kapitel 5, Auswertung).
@@ -474,8 +473,14 @@ class EvaluationResult
      */
     public function isDeviating(): bool
     {
-        // Hinweis: erst prüfen, ob es beides gibt, dann vergleichen. Enum-Fälle lassen sich mit === und !== vergleichen.
-        throw new LogicException('Abweichung: noch nicht umgesetzt.');
+        $proposal = $this->proposal();
+        $recommendation = $this->evaluation?->recommendation;
+
+        if ($proposal === null || $recommendation === null) {
+            return false;
+        }
+
+        return $recommendation !== $proposal;
     }
 
     /**
