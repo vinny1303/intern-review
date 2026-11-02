@@ -4,7 +4,6 @@
     <h1>Matrix</h1>
     <p class="text-gray-500">
         Alle Praktikanten im Vergleich. Die Werte rechnen sich bei jedem Aufruf aus den Bögen.
-        Schwelle und Belastbar? folgen.
     </p>
 
     @if ($interns->isEmpty())
