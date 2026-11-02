@@ -564,20 +564,19 @@ it('rechnet die Abweichung der Beispielzeile aus der Excel nach', function () {
 
 /*
  * Warnungen vor dem Abschließen (O26).
- * Noch als todo markiert: Ist submissionWarnings() fertig, ->todo() entfernen, dann laufen die Tests.
  */
 
 it('warnt vor dem Abschließen nicht, wenn alles bewertet und belastbar ist', function () {
     $result = evaluationResultWithGrades([CriterionArea::Technical->value => [3, 3]]);
 
     expect($result->submissionWarnings(0, 15))->toBe([]);
-})->todo();
+});
 
 it('warnt bei noch offenen Kriterien', function () {
     $result = evaluationResultWithGrades([CriterionArea::Technical->value => [3, 3]]);
 
     expect($result->submissionWarnings(3, 15))->toBe(['Noch 3 von 15 Kriterien offen.']);
-})->todo();
+});
 
 it('warnt je Bereich mit zu vielen n.b., aber nicht bei Bereichen innerhalb der Grenze', function () {
     $result = evaluationResultWithGrades([
@@ -586,7 +585,7 @@ it('warnt je Bereich mit zu vielen n.b., aber nicht bei Bereichen innerhalb der 
     ]);
 
     expect($result->submissionWarnings(0, 15))->toBe(['Nicht belastbar: 3 n.b. im Bereich Persönlich, erlaubt sind 2.']);
-})->todo();
+});
 
 it('sammelt mehrere Warnungen, offene Kriterien zuerst', function () {
     $result = evaluationResultWithGrades(
@@ -598,7 +597,7 @@ it('sammelt mehrere Warnungen, offene Kriterien zuerst', function () {
         'Noch 2 von 15 Kriterien offen.',
         'Nicht belastbar: 2 n.b. im Bereich Sachlich, erlaubt sind 1.',
     ]);
-})->todo();
+});
 
 it('warnt bei Zielgruppen ohne Noten nicht wegen Belastbar?', function () {
     $result = evaluationResultWithGrades(
@@ -607,7 +606,7 @@ it('warnt bei Zielgruppen ohne Noten nicht wegen Belastbar?', function () {
     );
 
     expect($result->submissionWarnings(0, 15))->toBe([]);
-})->todo();
+});
 
 /**
  * Die Auswertung einer Bewertung mit den angegebenen Noten je Bereich. "n.b." heißt nicht beobachtet.
