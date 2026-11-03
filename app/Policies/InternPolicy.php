@@ -54,6 +54,24 @@ class InternPolicy
     }
 
     /**
+     * Darf der Benutzer die Kopfdaten des Praktikanten bearbeiten (F2)?
+     *
+     * Regel: Nur der Leiter der Abteilung des Betreuers, wie beim Anlegen (O2), und nur solange die
+     * Bewertung in Arbeit ist. Ist sie abgeschlossen, ist auch der Praktikant gesperrt (O7).
+     * Ohne Bewertung ist noch nichts abgeschlossen, dann darf er bearbeiten.
+     */
+    public function update(User $user, Intern $intern): bool
+    {
+        // Gerüst: Bis die Regel steht, darf niemand bearbeiten. Kein throw, weil die Übersicht
+        // bei jedem Aufruf fragt, ob sie den Link „Bearbeiten“ zeigt.
+        // Hinweise:
+        // - Der Anfang ist derselbe wie in approve(): Leitet der Benutzer die Abteilung des Betreuers?
+        // - Gesperrt ist es, sobald die Bewertung abgeschlossen ist. Dafür gibt es Evaluation::isLocked().
+        //   Ohne Bewertung ist $intern->evaluation null, dann ist nichts gesperrt.
+        return false;
+    }
+
+    /**
      * Darf der Benutzer die Bewertung freigeben, also die Endabnahme machen (O26)?
      *
      * Regel: Nur der Leiter der Abteilung des Betreuers, und nur solange die Bewertung zur Prüfung liegt.

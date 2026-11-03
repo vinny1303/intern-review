@@ -99,13 +99,17 @@ Es gibt keine Rollen-Spalte. Die Rolle ergibt sich aus den Daten:
 |---|---|---|
 | Praktikant anlegen und Betreuer zuweisen | – | ✔ für die eigene Abteilung |
 | Praktikant ansehen | eigene | alle der Abteilung |
-| Kopfdaten bearbeiten | eigene | offen |
+| Kopfdaten bearbeiten | – | alle der Abteilung, solange die Bewertung in Arbeit ist (O7) |
 | Bewertung erfassen und bearbeiten | eigene | nur ansehen (O3), außer er ist selbst Betreuer |
 | Bewertung abschließen (Bewertungsvorschlag) | eigene (O26) | – |
 | Freigeben (Endabnahme) | – | alle der Abteilung (O26) |
 | Übersicht (Matrix) | eigene | alle der Abteilung |
 
 Beim Anlegen wählt der Abteilungsleiter den Betreuer aus den Mitgliedern seiner Abteilung (siehe O11).
+
+Beim **Bearbeiten der Kopfdaten** gelten dieselben Regeln wie beim Anlegen. Dazu:
+- Liegen vorhandene Tageskarten außerhalb des neuen Zeitraums, oder gibt es mehr Karten, als die neue Dauer erlaubt, wird nicht gespeichert. Die Meldung nennt die Karten. Ändern oder löschen kann sie nur der Betreuer.
+- Die Zielgruppe darf sich auch ändern, wenn schon Noten gesetzt sind (Härtefall der Aufgabe). Gerechnet wird immer mit der aktuellen Zielgruppe. Hat sie keine Noten, bleiben die Schnitte leer, die Noten bleiben aber gespeichert.
 
 ---
 

@@ -145,7 +145,7 @@ class StoreInternRequest extends FormRequest
     /**
      * Die im Formular gewählte Zielgruppe, oder null, wenn keine gültige gewählt ist.
      */
-    private function selectedInternshipType(): ?InternshipType
+    protected function selectedInternshipType(): ?InternshipType
     {
         return InternshipType::find($this->input('internship_type_id'));
     }

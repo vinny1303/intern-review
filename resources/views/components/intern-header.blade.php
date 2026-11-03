@@ -7,7 +7,13 @@
     </p>
 @else
     <section class="mb-6 border border-gray-200 px-4 pb-2">
-        <h2 class="mt-4">Kopfdaten</h2>
+        <h2 class="mt-4">
+            Kopfdaten
+            {{-- Nur der Leiter, solange die Bewertung in Arbeit ist (InternPolicy::update) --}}
+            @can('update', $intern)
+                <a href="{{ route('interns.edit', $intern) }}" class="ml-2 text-base font-normal">Bearbeiten</a>
+            @endcan
+        </h2>
         <dl class="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1.5">
             <dt class="font-semibold">Praktikumsart</dt>
             <dd>{{ $intern->internshipType->name }}</dd>

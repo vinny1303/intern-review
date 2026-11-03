@@ -20,6 +20,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/matrix', MatrixController::class)->name('matrix');
     Route::get('/interns/create', [InternController::class, 'create'])->name('interns.create');
     Route::post('/interns', [InternController::class, 'store'])->name('interns.store');
+    Route::get('/interns/{intern}/edit', [InternController::class, 'edit'])->name('interns.edit');
+    Route::put('/interns/{intern}', [InternController::class, 'update'])->name('interns.update');
 
     Route::prefix('/interns/{intern}/evaluation')->name('interns.evaluation.')->controller(EvaluationController::class)->group(function () {
         Route::get('/', 'show')->name('show');
