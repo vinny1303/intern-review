@@ -327,7 +327,7 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
   - `ensureCalibrationApplies()` prüft den Eichteil (`has_calibration`), nicht die Noten (`is_graded`). Die beiden fallen nur beim Schülerpraktikum zusammen.
 - **Stand:** 272 Tests, 267 grün, 5 als todo (Zielgruppen ohne Noten).
 
-### 03.11.2026: Zielgruppen ohne Noten fertig, O37
+### 03.11.2026: Zielgruppen ohne Noten, Kopfdaten bearbeiten (F2), O37
 
 - **Zielgruppen ohne Noten fertig:** Die Seite Einzelnoten prüft jetzt mit `ensureGradingApplies()` (selbst geschrieben) auf `is_graded`, die Seite Eichteil weiter mit `ensureCalibrationApplies()` auf `has_calibration`. Jede Seite hat genau die Prüfung, die zu ihr passt. Beim Schülerpraktikum gibt es keine Einzelnoten (404), die Übersicht zeigt „entfällt“, und die Schnitte bleiben leer, auch wenn noch Noten gespeichert sind. Der Azubi-Anwärter (Noten ja, Eichteil nein) hat seine Einzelnoten wieder.
 - **Stolperstein:** Zwei Prüfungen hintereinander heißen „und“. Mit Eichteil- und Noten-Prüfung auf der Seite Einzelnoten kam bei drei von vier Zielgruppen zufällig das Richtige heraus, nur beim Azubi-Anwärter nicht. Den Fall deckt jetzt ein eigener Test ab.
