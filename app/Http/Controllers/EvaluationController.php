@@ -78,6 +78,7 @@ class EvaluationController extends Controller
     {
         Gate::authorize('evaluate', $intern);
         $this->ensureCalibrationApplies($intern);
+        $this->ensureGradingApplies($intern);
 
         $result = $intern->evaluationResult();
         $override = $result->calibrationOverride();
@@ -100,6 +101,7 @@ class EvaluationController extends Controller
     public function updateCalibration(UpdateCalibrationRequest $request, Intern $intern): RedirectResponse
     {
         $this->ensureCalibrationApplies($intern);
+        $this->ensureGradingApplies($intern);
 
         DB::transaction(function () use ($request, $intern): void {
             $evaluation = $this->evaluationFor($intern);
@@ -155,7 +157,6 @@ class EvaluationController extends Controller
     public function updateScores(UpdateScoresRequest $request, Intern $intern): RedirectResponse
     {
         $this->ensureCalibrationApplies($intern);
-        $this->ensureGradingApplies($intern);
 
         $evaluation = $this->evaluationFor($intern);
 
