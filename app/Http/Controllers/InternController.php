@@ -13,7 +13,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
-use LogicException;
 
 /**
  * Praktikanten anlegen und ihre Kopfdaten bearbeiten (F2). Das darf nur der Abteilungsleiter
@@ -73,17 +72,23 @@ class InternController extends Controller
      */
     public function update(UpdateInternRequest $request, Intern $intern): RedirectResponse
     {
-        // Hinweise:
-        // - Neue Werte übernehmen: $intern->fill($request->validated()).
-        // - Danach Zielgruppe und Dauer frisch laden: $intern->load(['internshipType', 'internshipDuration']).
-        //   Sonst rechnest du womöglich mit den alten.
-        // - "bis": In store() steht $intern->end_date ??= …, das heißt "nur ausrechnen, wenn noch leer".
-        //   Hier ist das alte "bis" aber schon da. Ohne requires_end_date also immer neu ausrechnen.
-        // - Meldung: „Kopfdaten gespeichert.“ Hat die Zielgruppe keine Noten (is_graded), es gibt aber
-        //   schon Einzelnoten ($intern->evaluation?->scores()->exists()), kommt dazu:
-        //   „ Diese Zielgruppe hat keine Noten, die eingetragenen Einzelnoten zählen nicht mehr.“
-        // - Zurück zur Übersicht des Praktikanten: route('interns.evaluation.show', $intern), mit ->with('status', …).
-        throw new LogicException('Kopfdaten speichern: noch nicht umgesetzt.');
+        $intern->fill($request->validated());
+        $intern->load(['internshipType', 'internshipDuration']);
+
+        $message = 'Kopfdaten gesichert.';
+
+        if (! $intern->internshipType->requires_end_date) {
+            $intern->end_date = $intern->internshipDuration->lastDayFrom($intern->start_date);
+        }
+
+        $intern->save();
+
+        if (! $intern->internshipType->is_graded &&
+            $intern->evaluation?->scores()->exists()) {
+            $message = $message.' Diese Zielgruppe hat keine Noten, die eingetragenen Einzelnoten zählen nicht mehr.';
+        }
+
+        return redirect()->route('interns.evaluation.show', $intern)->with('status', $message);
     }
 
     /**

@@ -62,13 +62,17 @@ class InternPolicy
      */
     public function update(User $user, Intern $intern): bool
     {
-        // Gerüst: Bis die Regel steht, darf niemand bearbeiten. Kein throw, weil die Übersicht
-        // bei jedem Aufruf fragt, ob sie den Link „Bearbeiten“ zeigt.
-        // Hinweise:
-        // - Der Anfang ist derselbe wie in approve(): Leitet der Benutzer die Abteilung des Betreuers?
-        // - Gesperrt ist es, sobald die Bewertung abgeschlossen ist. Dafür gibt es Evaluation::isLocked().
-        //   Ohne Bewertung ist $intern->evaluation null, dann ist nichts gesperrt.
-        return false;
+
+        if (! $user->isDepartmentHead() || $intern->mentor->department_id !== 
+            $user->ledDepartment->id) {
+            return false;
+        }
+
+        if (! $user->evaluations->status !== EvaluationStatus::InProgress) {
+            return false;
+        }
+
+        return true;
     }
 
     /**
