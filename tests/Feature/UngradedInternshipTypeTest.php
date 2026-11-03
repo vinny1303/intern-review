@@ -13,7 +13,6 @@ use Database\Seeders\CriterionSeeder;
 /*
  * Zielgruppen ohne Noten (Schülerpraktikum, Orientierung): Es gibt keine Einzelnoten,
  * die Bereichsschnitte bleiben leer (Aufgabe, Härtefälle). Erkannt an internship_types.is_graded.
- * Noch als todo markiert: Ist ensureGraded() im Controller und die Absicherung in EvaluationResult fertig, ->todo() entfernen.
  */
 
 beforeEach(function () {
@@ -29,7 +28,7 @@ it('gibt es die Seite Einzelnoten bei Zielgruppen ohne Noten nicht', function ()
     $this->actingAs($this->mentor)
         ->get(route('interns.evaluation.scores', $this->intern))
         ->assertNotFound();
-})->todo();
+});
 
 it('speichert bei Zielgruppen ohne Noten keine Einzelnoten', function () {
     $criterion = Criterion::gradable()->first();
@@ -39,7 +38,7 @@ it('speichert bei Zielgruppen ohne Noten keine Einzelnoten', function () {
         ->assertNotFound();
 
     expect(Score::count())->toBe(0);
-})->todo();
+});
 
 it('lässt Zielgruppen mit Noten, aber ohne Eichteil, weiter Einzelnoten vergeben', function () {
     // Azubi-Anwärter: benotet, aber ohne Eichteil. Für die Einzelnoten zählt is_graded, nicht has_calibration.
@@ -55,14 +54,14 @@ it('lässt Zielgruppen mit Noten, aber ohne Eichteil, weiter Einzelnoten vergebe
     $this->actingAs($this->mentor)
         ->put(route('interns.evaluation.scores.update', $apprentice), ['scores' => [Criterion::gradable()->first()->id => '3']])
         ->assertRedirect(route('interns.evaluation.show', $apprentice));
-})->todo();
+});
 
 it('zeigt auf der Übersicht bei den Einzelnoten „entfällt“ und keinen Link', function () {
     $this->actingAs($this->mentor)
         ->get(route('interns.evaluation.show', $this->intern))
         ->assertSeeInOrder(['Einzelnoten', 'entfällt für diese Zielgruppe'])
         ->assertDontSee(route('interns.evaluation.scores', $this->intern));
-})->todo();
+});
 
 it('lässt die Schnitte leer, auch wenn noch Noten gespeichert sind', function () {
     // Härtefall der Aufgabe: Die Zielgruppe wird nachträglich geändert, nachdem Noten gesetzt sind.
@@ -81,4 +80,4 @@ it('lässt die Schnitte leer, auch wenn noch Noten gespeichert sind', function (
         ->get(route('matrix'))
         ->assertSee('Ohne Noten')
         ->assertDontSee('4,00');
-})->todo();
+});

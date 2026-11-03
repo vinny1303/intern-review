@@ -326,3 +326,12 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
   - `internShipType` mit großem S funktioniert nur zufällig, weil PHP bei Methodennamen Groß- und Kleinschreibung nicht unterscheidet. Laravel lädt die Zielgruppe dann aber ein zweites Mal.
   - `ensureCalibrationApplies()` prüft den Eichteil (`has_calibration`), nicht die Noten (`is_graded`). Die beiden fallen nur beim Schülerpraktikum zusammen.
 - **Stand:** 272 Tests, 267 grün, 5 als todo (Zielgruppen ohne Noten).
+
+### 03.11.2026: Zielgruppen ohne Noten fertig, O37
+
+- **Zielgruppen ohne Noten fertig:** Die Seite Einzelnoten prüft jetzt mit `ensureGradingApplies()` (selbst geschrieben) auf `is_graded`, die Seite Eichteil weiter mit `ensureCalibrationApplies()` auf `has_calibration`. Jede Seite hat genau die Prüfung, die zu ihr passt. Beim Schülerpraktikum gibt es keine Einzelnoten (404), die Übersicht zeigt „entfällt“, und die Schnitte bleiben leer, auch wenn noch Noten gespeichert sind. Der Azubi-Anwärter (Noten ja, Eichteil nein) hat seine Einzelnoten wieder.
+- **Stolperstein:** Zwei Prüfungen hintereinander heißen „und“. Mit Eichteil- und Noten-Prüfung auf der Seite Einzelnoten kam bei drei von vier Zielgruppen zufällig das Richtige heraus, nur beim Azubi-Anwärter nicht. Den Fall deckt jetzt ein eigener Test ab.
+- **Tageskarten in der Zukunft** als offener Punkt O37 für den Betreuer: Zurzeit geht jeder Tag im Praktikum, auch morgen. Vorschlag: nur bis heute, nachtragen bleibt möglich. Je Tag gibt es schon jetzt höchstens eine Karte.
+- **O36 war doppelt vergeben** (zwei Zeilen zur selben Frage). Zusammengelegt.
+- **Stand:** 272 Tests grün, keine mehr als todo.
+

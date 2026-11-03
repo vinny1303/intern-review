@@ -62,8 +62,8 @@ class EvaluationController extends Controller
                 ['title' => 'Belegkarte', 'status' => $this->observationsStatus($intern), 'route' => 'interns.evaluation.observations'],
                 [
                     'title' => 'Einzelnoten',
-                    'status' => $intern->internShipType->is_graded ? $this->scoresStatus($evaluation) : 'entfällt für diese Zielgruppe',
-                    'route' => $intern->internShipType->is_graded ? 'interns.evaluation.scores' : null,
+                    'status' => $intern->internshipType->is_graded ? $this->scoresStatus($evaluation) : 'entfällt für diese Zielgruppe',
+                    'route' => $intern->internshipType->is_graded ? 'interns.evaluation.scores' : null,
                 ],
                 ['title' => 'Entscheidung', 'status' => $this->decisionStatus($evaluation), 'route' => 'interns.evaluation.decision'],
             ],
@@ -78,7 +78,7 @@ class EvaluationController extends Controller
     {
         Gate::authorize('evaluate', $intern);
         $this->ensureCalibrationApplies($intern);
-    
+
         $result = $intern->evaluationResult();
         $override = $result->calibrationOverride();
 
@@ -137,7 +137,7 @@ class EvaluationController extends Controller
     public function editScores(Intern $intern): View
     {
         Gate::authorize('evaluate', $intern);
-        $this->ensureCalibrationApplies($intern);
+        $this->ensureGradingApplies($intern);
 
         return $this->sectionView('evaluations.scores', $intern, [
             'criteriaByArea' => $this->gradableCriteria()->groupBy(fn (Criterion $criterion) => $criterion->area->value),
@@ -291,6 +291,9 @@ class EvaluationController extends Controller
         abort_unless($intern->internshipType->has_calibration, 404);
     }
 
+    /**
+     * Einzelnoten gibt es nur bei Zielgruppen mit Noten. Bei Schülerpraktikum und Orientierung gibt es die Seite nicht.
+     */
     private function ensureGradingApplies(Intern $intern): void
     {
         abort_unless($intern->internshipType->is_graded, 404);
