@@ -72,12 +72,13 @@ class EvaluationPagesTest extends TestCase
     {
         $head = $this->department->head;
 
-        $this->actingAs($head)
+        // Die Kopfdaten darf er bearbeiten (F2), die Abschnitte der Bewertung nicht (O3).
+        $overview = $this->actingAs($head)
             ->get(route('interns.evaluation.show', $this->intern))
-            ->assertOk()
-            ->assertDontSee('Bearbeiten');
+            ->assertOk();
 
         foreach (self::SECTION_ROUTES as $route) {
+            $overview->assertDontSee(route($route, $this->intern));
             $this->actingAs($head)->get(route($route, $this->intern))->assertForbidden();
         }
     }

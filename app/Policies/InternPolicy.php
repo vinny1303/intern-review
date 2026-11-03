@@ -62,13 +62,12 @@ class InternPolicy
      */
     public function update(User $user, Intern $intern): bool
     {
-
-        if (! $user->isDepartmentHead() || $intern->mentor->department_id !== 
+        if (! $user->isDepartmentHead() || $intern->mentor->department_id !==
             $user->ledDepartment->id) {
             return false;
         }
 
-        if (! $user->evaluations->status !== EvaluationStatus::InProgress) {
+        if ($intern->evaluation?->isLocked()) {
             return false;
         }
 
