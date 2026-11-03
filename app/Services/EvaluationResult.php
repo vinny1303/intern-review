@@ -595,6 +595,7 @@ class EvaluationResult
      *
      * Bei Zielgruppen ohne Noten keine, auch wenn noch welche gespeichert sind
      * (Härtefall: Zielgruppe nachträglich geändert). Dann bleiben alle Schnitte leer und alle Zähler 0.
+     *
      * @return Collection<int, Score>
      */
     private function scores(): Collection

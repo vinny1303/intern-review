@@ -61,9 +61,9 @@ class EvaluationController extends Controller
                 ],
                 ['title' => 'Belegkarte', 'status' => $this->observationsStatus($intern), 'route' => 'interns.evaluation.observations'],
                 [
-                    'title' => 'Einzelnoten', 
-                    'status' => $intern->internShipType->is_graded ? $this->scoresStatus($evaluation) : "entfällt für diese Zielgruppe", 
-                    'route' => $intern->internShipType->is_graded ? 'interns.evaluation.scores' : null
+                    'title' => 'Einzelnoten',
+                    'status' => $intern->internShipType->is_graded ? $this->scoresStatus($evaluation) : 'entfällt für diese Zielgruppe',
+                    'route' => $intern->internShipType->is_graded ? 'interns.evaluation.scores' : null,
                 ],
                 ['title' => 'Entscheidung', 'status' => $this->decisionStatus($evaluation), 'route' => 'interns.evaluation.decision'],
             ],
@@ -136,7 +136,7 @@ class EvaluationController extends Controller
      */
     public function editScores(Intern $intern): View
     {
-        Gate::authorize("evaluate", $intern);
+        Gate::authorize('evaluate', $intern);
         $this->ensureCalibrationApplies($intern);
         $this->ensureGradingApplies($intern);
 
@@ -156,7 +156,7 @@ class EvaluationController extends Controller
     {
         $this->ensureCalibrationApplies($intern);
         $this->ensureGradingApplies($intern);
-        
+
         $evaluation = $this->evaluationFor($intern);
 
         DB::transaction(function () use ($request, $evaluation): void {
