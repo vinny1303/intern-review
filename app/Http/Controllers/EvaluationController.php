@@ -138,6 +138,7 @@ class EvaluationController extends Controller
     {
         Gate::authorize("evaluate", $intern);
         $this->ensureCalibrationApplies($intern);
+        $this->ensureGradingApplies($intern);
 
         return $this->sectionView('evaluations.scores', $intern, [
             'criteriaByArea' => $this->gradableCriteria()->groupBy(fn (Criterion $criterion) => $criterion->area->value),
@@ -154,6 +155,8 @@ class EvaluationController extends Controller
     public function updateScores(UpdateScoresRequest $request, Intern $intern): RedirectResponse
     {
         $this->ensureCalibrationApplies($intern);
+        $this->ensureGradingApplies($intern);
+        
         $evaluation = $this->evaluationFor($intern);
 
         DB::transaction(function () use ($request, $evaluation): void {
@@ -288,6 +291,11 @@ class EvaluationController extends Controller
     private function ensureCalibrationApplies(Intern $intern): void
     {
         abort_unless($intern->internshipType->has_calibration, 404);
+    }
+
+    private function ensureGradingApplies(Intern $intern): void
+    {
+        abort_unless($intern->internshipType->is_graded, 404);
     }
 
     /**
