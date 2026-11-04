@@ -124,12 +124,12 @@ class EvaluationPagesTest extends TestCase
             ->assertSee('Empfehlung: weiterverfolgen · Endabnahme am 25.09.2026');
     }
 
-    public function test_the_decision_page_does_not_confuse_no_decision_with_the_recommendation_open(): void
+    public function test_the_decision_page_offers_open_as_not_yet_decided(): void
     {
         $this->actingAs($this->mentor)
             ->get(route('interns.evaluation.decision', $this->intern))
-            ->assertSee('<option value="">noch nicht entschieden</option>', false)
-            ->assertSeeInOrder(['weiterverfolgen', 'offen', 'nicht weiterverfolgen']);
+            ->assertSeeInOrder(['<option value="">offen</option>', 'value="pursue"', 'value="do_not_pursue"'], false)
+            ->assertDontSee('value="open"', false);
     }
 
     public function test_the_scores_page_lists_the_gradable_criteria_by_area(): void

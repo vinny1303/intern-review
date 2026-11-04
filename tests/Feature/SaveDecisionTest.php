@@ -48,7 +48,7 @@ class SaveDecisionTest extends TestCase
 
     public function test_the_mentor_cannot_set_the_final_review_date(): void
     {
-        $this->submit(['recommendation' => 'open', 'justification' => 'Fachlich knapp, arbeitet aber sorgfältig.', 'final_review_date' => '2026-09-25'])
+        $this->submit(['recommendation' => 'do_not_pursue', 'justification' => 'Fachlich zu knapp, arbeitet aber sorgfältig.', 'final_review_date' => '2026-09-25'])
             ->assertSessionHasNoErrors();
 
         $this->assertNull($this->intern->evaluation()->sole()->final_review_date);
@@ -62,9 +62,20 @@ class SaveDecisionTest extends TestCase
         $this->submit(['recommendation' => '', 'justification' => ''])->assertSessionHasNoErrors();
     }
 
-    public function test_only_the_three_recommendations_are_accepted(): void
+    public function test_open_is_saved_as_not_yet_decided(): void
     {
-        $this->submit(['recommendation' => 'maybe'])->assertSessionHasErrors('recommendation');
+        $this->submit(['recommendation' => 'pursue', 'justification' => 'Hat den Fehler selbst gefunden.']);
+        $this->submit(['recommendation' => '', 'justification' => 'Hat den Fehler selbst gefunden.'])->assertSessionHasNoErrors();
+
+        $this->assertNull($this->intern->evaluation()->sole()->recommendation);
+    }
+
+    public function test_only_pursue_and_do_not_pursue_are_accepted(): void
+    {
+        foreach (['maybe', 'open'] as $recommendation) {
+            $this->submit(['recommendation' => $recommendation, 'justification' => 'Hat den Fehler selbst gefunden.'])
+                ->assertSessionHasErrors(['recommendation' => 'Bitte eine der vorgegebenen Empfehlungen wählen.']);
+        }
     }
 
     public function test_only_the_mentor_can_save(): void

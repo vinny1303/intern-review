@@ -73,12 +73,12 @@ it('färbt die Schnitte wie die Excel', function (array $grades, string $expecte
 it('zeigt einen Strich ohne Noten und die Empfehlung in Farbe', function () {
     Evaluation::factory()
         ->for(Intern::factory()->for($this->mentor, 'mentor'))
-        ->create(['recommendation' => EvaluationRecommendation::Open]);
+        ->create(['recommendation' => EvaluationRecommendation::DoNotPursue]);
 
     $this->actingAs($this->mentor)
         ->get(route('matrix'))
         ->assertSee('text-gray-400">–', false)
-        ->assertSee('bg-yellow-100 text-yellow-800">offen', false);
+        ->assertSee('bg-red-100 text-red-800">nicht weiterverfolgen', false);
 });
 
 it('zeigt Schwelle und Belastbar? nach dem Abschließen, in der Reihenfolge der Excel', function (EvaluationStatus $status) {

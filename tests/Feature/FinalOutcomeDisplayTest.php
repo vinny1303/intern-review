@@ -12,15 +12,15 @@ use App\Models\User;
 beforeEach(function () {
     $this->seed();
     // Die Beispielzeile aus der Excel: Belastbar? ja, Schwelle erfüllt, Vorschlag weiterverfolgen.
-    // Mit der Empfehlung „offen“ weicht sie vom Vorschlag ab.
+    // Mit der Empfehlung „nicht weiterverfolgen“ weicht sie vom Vorschlag ab.
     $this->intern = Intern::where('last_name', 'Praktikant')->sole();
-    $this->intern->evaluation->update(['recommendation' => EvaluationRecommendation::Open]);
+    $this->intern->evaluation->update(['recommendation' => EvaluationRecommendation::DoNotPursue]);
 });
 
 it('zeigt auf der Übersicht nach dem Abschließen Belastbar?, Schwelle, Vorschlag und „abweichend“', function () {
     $this->actingAs($this->intern->mentor)
         ->get(route('interns.evaluation.show', $this->intern))
-        ->assertSeeInOrder(['Belastbar?', 'ja', 'Schwelle', 'erfüllt', 'Vorschlag:', 'weiterverfolgen', 'Empfehlung:', 'offen', 'abweichend']);
+        ->assertSeeInOrder(['Belastbar?', 'ja', 'Schwelle', 'erfüllt', 'Vorschlag:', 'weiterverfolgen', 'Empfehlung:', 'nicht weiterverfolgen', 'abweichend']);
 });
 
 it('zeigt auf der Übersicht in Arbeit noch kein Ergebnis', function () {
@@ -38,5 +38,5 @@ it('zeigt dem Leiter im Kasten „Endabnahme“ den Vorschlag und „abweichend�
 
     $this->actingAs(User::where('email', 'leiter@example.com')->sole())
         ->get(route('interns.evaluation.show', $this->intern))
-        ->assertSeeInOrder(['Endabnahme', 'Vorschlag:', 'weiterverfolgen', 'Empfehlung:', 'offen', 'abweichend', 'Freigeben']);
+        ->assertSeeInOrder(['Endabnahme', 'Vorschlag:', 'weiterverfolgen', 'Empfehlung:', 'nicht weiterverfolgen', 'abweichend', 'Freigeben']);
 });

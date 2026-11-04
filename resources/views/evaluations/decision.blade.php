@@ -38,7 +38,7 @@
         </p>
         <ul class="mt-2 list-disc pl-5 text-gray-500">
             <li><span class="font-medium">weiterverfolgen:</span> Die Schwelle ist erfüllt.</li>
-            <li><span class="font-medium">offen:</span> Die Schwelle ist nicht erfüllt, fachlich ist es aber mindestens 2,5. Ein Grenzfall ohne klares Ja oder Nein.</li>
+            <li><span class="font-medium">offen:</span> Die Schwelle ist nicht erfüllt, fachlich ist es aber mindestens 2,5. Ein Grenzfall ohne klares Ja oder Nein, hier entscheidest du.</li>
             <li><span class="font-medium">nicht weiterverfolgen:</span> Die Schwelle ist nicht erfüllt, und fachlich liegt es unter 2,5.</li>
         </ul>
         <p class="text-gray-500">Der Vorschlag ist keine Entscheidung. Die Empfehlung setzt du, auch wenn sie abweicht.</p>
@@ -52,7 +52,7 @@
 
         <label for="recommendation">Empfehlung</label>
         <select id="recommendation" name="recommendation">
-            <option value="">noch nicht entschieden</option>
+            <option value="">offen</option>
             @foreach ($recommendations as $recommendation)
                 <option value="{{ $recommendation->value }}" @selected(old('recommendation', $evaluation?->recommendation?->value) === $recommendation->value)>
                     {{ $recommendation->label() }}
@@ -62,6 +62,7 @@
         @error('recommendation')
             <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
         @enderror
+        <p class="text-gray-500">„offen“ heißt noch nicht entschieden. Zum Abschließen wählst du weiterverfolgen oder nicht weiterverfolgen.</p>
 
         <label for="justification">Begründung</label>
         <textarea id="justification" name="justification" rows="3">{{ old('justification', $evaluation?->justification) }}</textarea>

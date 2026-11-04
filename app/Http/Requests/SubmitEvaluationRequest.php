@@ -12,7 +12,8 @@ use Illuminate\Validation\Rule;
 /**
  * Abschließen der Bewertung durch den Betreuer (O26): Empfehlung und Begründung speichern, dann zur Prüfung an den Leiter.
  *
- * Anders als beim Speichern sind Empfehlung und Begründung hier Pflicht.
+ * Anders als beim Speichern sind Empfehlung und Begründung hier Pflicht. „offen“ reicht nicht,
+ * denn es heißt noch nicht entschieden (O32).
  * "confirmed" kommt vom Button „Trotzdem abschließen“ und wird nicht geprüft, nur gelesen ($request->boolean('confirmed')).
  */
 class SubmitEvaluationRequest extends FormRequest
@@ -36,7 +37,7 @@ class SubmitEvaluationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'recommendation' => ['required', Rule::enum(EvaluationRecommendation::class)],
+            'recommendation' => ['required', Rule::enum(EvaluationRecommendation::class)->only(EvaluationRecommendation::decisions())],
             'justification' => ['required', 'string', 'max:2000'],
         ];
     }
@@ -49,7 +50,7 @@ class SubmitEvaluationRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'recommendation.required' => 'Zum Abschließen bitte eine Empfehlung wählen.',
+            'recommendation.required' => 'Zum Abschließen bitte entscheiden: weiterverfolgen oder nicht weiterverfolgen.',
             'recommendation.enum' => 'Bitte eine der vorgegebenen Empfehlungen wählen.',
             'justification.required' => 'Zum Abschließen bitte die Empfehlung begründen.',
             'justification.max' => 'Die Begründung darf höchstens 2000 Zeichen lang sein.',

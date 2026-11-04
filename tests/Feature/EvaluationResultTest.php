@@ -516,11 +516,11 @@ it('rechnet den Vorschlag der Beispielzeile aus der Excel nach', function () {
  */
 
 it('ist abweichend, wenn Empfehlung und Vorschlag verschieden sind', function () {
-    // Vorschlag weiterverfolgen (Azubi, fachlich 3), Empfehlung offen
+    // Vorschlag weiterverfolgen (Azubi, fachlich 3), Empfehlung nicht weiterverfolgen
     $result = evaluationResultWithGrades(
         [CriterionArea::Technical->value => [3, 3]],
         internshipType: internshipTypeWithThresholdRule(InternshipTypeThresholdRule::Apprentice),
-        recommendation: EvaluationRecommendation::Open,
+        recommendation: EvaluationRecommendation::DoNotPursue,
     );
 
     expect($result->isDeviating())->toBeTrue();

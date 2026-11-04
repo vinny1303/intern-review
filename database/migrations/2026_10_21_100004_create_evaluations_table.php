@@ -26,8 +26,8 @@ return new class extends Migration
             $table->boolean('found_error_edge_case')->nullable();
             $table->boolean('found_error_illogical')->nullable();
 
-            // Entscheidung
-            $table->enum('recommendation', ['pursue', 'open', 'do_not_pursue'])->nullable();
+            // Entscheidung. „offen“ heißt noch nicht entschieden, dann bleibt recommendation leer (O32)
+            $table->enum('recommendation', ['pursue', 'do_not_pursue'])->nullable();
             $table->text('justification')->nullable();
             $table->date('final_review_date')->nullable();
 

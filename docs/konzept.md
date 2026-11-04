@@ -196,7 +196,7 @@ Beim Praxissemester ist eine erfüllte Schwelle eine Übernahmeempfehlung, keine
 ### Entscheidung
 
 - **Seite Entscheidung:** Oben steht, was das System ausrechnet: die Auswertung, Belastbar?, die Schwelle mit ihrer Regel und hervorgehoben der Vorschlag. Sind noch Kriterien offen, steht dort „vorläufig, noch x von 15 Kriterien offen“. Darunter wählt der Betreuer seine Empfehlung. So sieht er den Vorschlag, bevor er entscheidet.
-- Die **Empfehlung** (weiterverfolgen, offen, nicht weiterverfolgen) setzt der Betreuer von Hand. Der Vorschlag ist keine Entscheidung.
+- Die **Empfehlung** (weiterverfolgen, offen, nicht weiterverfolgen) setzt der Betreuer von Hand. Der Vorschlag ist keine Entscheidung. „offen“ heißt als Empfehlung noch nicht entschieden und wird nicht gespeichert, die Empfehlung bleibt leer. Zum Abschließen muss der Betreuer weiterverfolgen oder nicht weiterverfolgen wählen (O32).
 - **Begründung:** Pflicht, sobald eine Empfehlung gewählt ist, auch wenn sie dem Vorschlag folgt (O5). Zwei Sätze, einer zur Substanz, einer zum Verhalten (08, S. 6).
 - **Abweichung**: Die Empfehlung unterscheidet sich vom Vorschlag. Das ist erlaubt, muss aber in der Begründung erklärt werden.
 - **Ablauf (O26):** in Arbeit → zur Prüfung (Betreuer hat abgeschlossen, für ihn gesperrt) → freigegeben (Leiter, Endabnahme, für alle gesperrt). Beide Daten setzt die Anwendung beim Klick. Die Übersicht zeigt den Stand.
@@ -246,7 +246,7 @@ Festgelegte Werte (Enums in `app/Enums`). Enums heißen nach Model und Attribut,
 | Bereich sachlich | `CriterionArea::WorkHabits` | `work_habits` |
 | Bereich persönlich | `CriterionArea::Personal` | `personal` |
 | Empfehlung weiterverfolgen | `EvaluationRecommendation::Pursue` | `pursue` |
-| Empfehlung offen | `EvaluationRecommendation::Open` | `open` |
+| Vorschlag offen (nur berechnet; als Empfehlung bleibt „offen“ leer, O32) | `EvaluationRecommendation::Open` | – |
 | Empfehlung nicht weiterverfolgen | `EvaluationRecommendation::DoNotPursue` | `do_not_pursue` |
 | Stand in Arbeit | `EvaluationStatus::InProgress` | `in_progress` |
 | Stand zur Prüfung | `EvaluationStatus::Submitted` | `submitted` |
@@ -325,7 +325,7 @@ Wegen der späteren Integration in die Plattform gilt:
 | O29 |Was zeigt die Schwelle bei Festanstellung / Dual-Studium und Praxissemester, wenn es keinen Schnitt persönlich gibt? Die Regel verlangt persönlich ≥ 3 (Aufgabe S. 3, 08 S. 6). Fall 1: Bogen ist noch nicht fertig Fall 2: alle persönlich sind tatsächlich n.b | offen, bei nur n.b dann auch Schwelle nicht erreicht oder eine Anmerkung |
 | O30 | Zählt ein Fehler, den der Praktikant erst nach der Abgabe des Eichteils findet, noch für den Prüfblick? Oder ist das ein SF („Fehler selbst gefunden“) auf der Belegkarte? Laut Maske wird der Eichteil mit Datum und „Dauer bis Abgabe“ erfasst. Soll es erfasst werden? | offen |
 | O31 | Folgt die Nummer der Tageskarte (T1, T2, …) dem Datum oder der Reihenfolge des Anlegens? | entschieden (am 04.11. geändert): Die Nummer folgt dem Datum und wird nicht gespeichert. Sie ist der Platz der Karte in der Liste nach Datum. Wird ein Tag nachgetragen oder eine Karte gelöscht, verschieben sich die späteren Nummern. Vorher galt die Reihenfolge des Anlegens, dabei konnten Nummer und Datum auseinanderlaufen |
-| O32 | Was bedeutet die Empfehlung „offen“ in der Praxis, und was passiert danach mit dem Praktikanten (z. B. ein zweites Gespräch, später neu entscheiden)? Die Unterlagen nennen nur die Regel für den Vorschlag: Schwelle nicht erfüllt, fachlich aber mindestens 2,5 (10, S. 5). Das kann bei jeder Zielgruppe mit Noten vorkommen. | offen. Die Seite Entscheidung erklärt „offen“ vorläufig als Grenzfall ohne klares Ja oder Nein |
+| O32 | Was bedeutet die Empfehlung „offen“ in der Praxis, und was passiert danach mit dem Praktikanten (z. B. ein zweites Gespräch, später neu entscheiden)? Die Unterlagen nennen nur die Regel für den Vorschlag: Schwelle nicht erfüllt, fachlich aber mindestens 2,5 (10, S. 5). Das kann bei jeder Zielgruppe mit Noten vorkommen. | entschieden (04.11.): „offen“ heißt noch nicht entschieden. Als Empfehlung ist es der leere Wert und wird nicht gespeichert, zum Abschließen braucht es weiterverfolgen oder nicht weiterverfolgen. Als Vorschlag bleibt „offen“ der Grenzfall, in dem der Betreuer entscheidet. Folgt er dann einer Seite, steht wie in der Aufgabe „abweichend“. So umgesetzt |
 | O33 | Aktuell wird in Fachlich (Anzahl 4 im Fachlichen) das Prüfblickergebnis mit einbezogen | geklärt durch die Unterlagen: Der Prüfblick ist eines der sieben fachlichen Kriterien, und „Anzahl Noten 4 im Fachlichen“ zählt „nur die sieben fachlichen“ (Aufgabe; 10, Fachlich W–AC; 08, „sechs statt sieben“ ohne Prüfblick). So umgesetzt. Folge: Ein Prüfblick 4 allein erfüllt „mindestens eine 4 im Fachlichen“ |
 | O34 | Wollen wir echt 10 Tageskarten oder wie ist das mit Wochenkarten | offen |
 | O35 | Soll Aufgaben wirklich in Matrix stehen ------ Die Aufgabe nennt Aufgabe(n) ausdrücklich als Spalte der Matrix (Abschnitt 6). Als Freitext kann sie lang werden und macht die Vergleichstabelle unübersichtlich. Muss sie in der Matrix stehen, oder reichen die Kopfdaten auf der Übersicht des Praktikanten? | offen |

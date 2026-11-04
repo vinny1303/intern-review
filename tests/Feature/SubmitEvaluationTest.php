@@ -65,9 +65,17 @@ it('verlangt zum Abschließen Empfehlung und Begründung', function () {
     $this->actingAs($this->mentor)
         ->put(route('interns.evaluation.submit', $this->intern), ['recommendation' => '', 'justification' => '', 'confirmed' => '1'])
         ->assertSessionHasErrors([
-            'recommendation' => 'Zum Abschließen bitte eine Empfehlung wählen.',
+            'recommendation' => 'Zum Abschließen bitte entscheiden: weiterverfolgen oder nicht weiterverfolgen.',
             'justification' => 'Zum Abschließen bitte die Empfehlung begründen.',
         ]);
+
+    expect($this->evaluation->refresh()->status)->toBe(EvaluationStatus::InProgress);
+});
+
+it('schließt mit „open“ nicht ab, das heißt noch nicht entschieden', function () {
+    $this->actingAs($this->mentor)
+        ->put(route('interns.evaluation.submit', $this->intern), [...$this->decision, 'recommendation' => 'open', 'confirmed' => '1'])
+        ->assertSessionHasErrors('recommendation');
 
     expect($this->evaluation->refresh()->status)->toBe(EvaluationStatus::InProgress);
 });

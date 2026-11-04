@@ -31,13 +31,14 @@ class UpdateDecisionRequest extends FormRequest
      * Get the validation rules that apply to the request.
      *
      * Sobald eine Empfehlung gewählt ist, ist die Begründung Pflicht, auch wenn sie dem Vorschlag folgt (O5).
+     * „offen“ kommt als leerer Wert an und wird als null gespeichert, "open" selbst wird nicht angenommen (O32).
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
-            'recommendation' => ['nullable', Rule::enum(EvaluationRecommendation::class)],
+            'recommendation' => ['nullable', Rule::enum(EvaluationRecommendation::class)->only(EvaluationRecommendation::decisions())],
             'justification' => ['nullable', 'string', 'max:2000', 'required_with:recommendation'],
         ];
     }

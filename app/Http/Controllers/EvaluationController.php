@@ -177,7 +177,7 @@ class EvaluationController extends Controller
         $intern->load(['internshipType', 'evaluation.scores.criterion', 'evaluation.dailyCards']);
 
         return $this->sectionView('evaluations.decision', $intern, [
-            'recommendations' => EvaluationRecommendation::cases(),
+            'recommendations' => EvaluationRecommendation::decisions(),
             'result' => $intern->evaluationResult(),
             'gradableCriteriaCount' => $this->gradableCriteria()->count(),
             'openCriteriaCount' => $this->openCriteriaCount($intern),
