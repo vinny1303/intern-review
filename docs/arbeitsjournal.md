@@ -14,7 +14,7 @@ Vorgabe aus der Praxisaufgabe (Stand 20.10.2026): Ein Schritt nach dem anderen, 
 |---|---|---|---|
 | 1 | Projekt aufsetzen, Datenbank einrichten | Startseite ist im Browser | ✔ |
 | 2 | Anmeldung, zwei Rollen | Du kannst dich an- und abmelden | ✔ |
-| 3 | Stammdaten Zielgruppen und Dauern | Beide erscheinen als Auswahl | ✔ Zielgruppen (3 von 5) und Dauern (1, 2, 3, 9 Wochen). Im Browser noch nachsehen. |
+| 3 | Stammdaten Zielgruppen und Dauern | Beide erscheinen als Auswahl | ✔ Zielgruppen (3 von 5) und Dauern (1, 2, 3, 9 Wochen). Im Browser geprüft (04.11.): beide stehen im Formular zur Auswahl. |
 | 4 | Praktikant anlegen, Liste, Detailansicht | Ein Praktikant lässt sich anlegen und wiederfinden | ✔ Anlegen und Bearbeiten der Kopfdaten (F2). |
 | 5 | Noten erfassen | Sechzehn Kriterien lassen sich setzen, n.b. eingeschlossen | ✔ 15 von Hand, der Prüfblick rechnet sich und lässt sich überschreiben. |
 | 6 | Die drei Schnitte | n.b. verändert den Schnitt nicht | ✔ `EvaluationResult::average()`, sichtbar auf der Bogen-Übersicht und in der Matrix. Der Prüfblick fehlt noch (Schritt 8). |
@@ -23,8 +23,8 @@ Vorgabe aus der Praxisaufgabe (Stand 20.10.2026): Ein Schritt nach dem anderen, 
 | 9 | Belastbar?, Schwelle, Vorschlag | Ein Durchlauf je Zielgruppe stimmt mit 10 überein | ✔ gerechnet: Belastbar?, Schwelle und Vorschlag (`reliability()`, `threshold()`, `proposal()`). Bei der Beispielzeile wie in der Excel: ja, erfüllt, weiterverfolgen. Angezeigt auf der Seite Entscheidung als Vorschau, in Matrix und Übersicht nach dem Abschließen (O26). |
 | 10 | Empfehlung und Abweichung | „abweichend“ erscheint, wenn es soll | ✔ Die Empfehlung wird mit Begründung gespeichert, der Vorschlag steht auf der Seite Entscheidung darüber. „abweichend“ (`isDeviating()`) erscheint nach dem Abschließen auf der Übersicht und im Kasten des Leiters. Bei der Beispielzeile wie in der Excel keine Abweichung. |
 | 11 | Matrixansicht mit Hervorhebung | Alle Praktikanten stehen nebeneinander | ✔ eigene Seite `/matrix` mit Schnitten, Schwelle, Empfehlung und Belastbar? in den Farben der Excel. Schwelle und Belastbar? stehen erst nach dem Abschließen da, vorher ein Strich (O26). Aufgabe(n) vorläufig nicht (O35). |
-| 12 | Policy | Zweiter Testnutzer kommt nicht an fremde Bögen | im Code und in den Tests ✔. Im Browser noch nachsehen: als `betreuer2@example.com` einen fremden Bogen aufrufen. |
-| 13 | Härtefälle oben durchgehen | Keiner führt zu einer weißen Seite | offen |
+| 12 | Policy | Zweiter Testnutzer kommt nicht an fremde Bögen | ✔ im Code und in den Tests. Im Browser geprüft (04.11.): `betreuer2@example.com` bekommt bei einem fremden Bogen „Kein Zugriff“, der Leiter Vertrieb ebenso. |
+| 13 | Härtefälle oben durchgehen | Keiner führt zu einer weißen Seite | ✔ alle neun im Browser durchgegangen, keine weiße Seite, kein Serverfehler. Verhalten und Tests je Fall im Konzept (Kapitel 5, Härtefälle). Fall 6 ist seit O28 bewusst anders. |
 | 14 | Wochenkarte Praxissemester | W3–W9 mit Reviewbefunden lassen sich führen | offen. Das Praxissemester ist als Zielgruppe angelegt. |
 | 15 | Zwei Pest-Tests | Beide laufen grün und prüfen etwas Sinnvolles | ✔ `ForeignEvaluationAccessTest` (fremder Bogen) und `InternPeriodTest` (Zeitraum). Weitere folgen mit den Berechnungen. |
 | 16 | README | Ein Kollege könnte das Projekt damit aufsetzen | offen |
@@ -368,4 +368,7 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
 - **Härtefall 8 (Roadmap 13), Zielgruppe nachträglich geändert:** Neuer Test für den Wechsel von einer Zielgruppe mit Festanstellungs-Regel zu einer mit Azubi-Regel. Überall 3 ist vorher „nicht erfüllt“ mit Vorschlag offen, nachher „erfüllt“ mit weiterverfolgen. Gerechnet wird also gleich mit der neuen Zielgruppe, die Noten bleiben. Im Browser prüfe ich es noch selbst.
 - **Härtefall 8 im Browser geprüft:** Nach jedem Wechsel der Zielgruppe rechnet die Seite Entscheidung sofort mit der neuen Schwellenregel, die Noten bleiben. Nach dem Abschließen fehlt dem Leiter der Link „Bearbeiten“, `/edit` direkt ergibt 403. Dabei aufgefallen: Die 403-Seite war Laravels englische Standardseite, fast weiß und ohne Weg zurück.
 - **Eigene Fehlerseiten** (`resources/views/errors/403.blade.php`, `404.blade.php`), selbst geschrieben: im Layout der App, auf Deutsch, mit Link zur Übersicht. Die 403-Seite zeigt den Grund aus der Policy, wenn es einen gibt (z. B. „abgeschlossen“), sonst einen allgemeinen Text mit den üblichen Gründen. Die 404-Seite zeigt nie die technische Meldung („No query results for model …“). Die Zeile für den Grund habe ich ergänzt, ohne sie fehlte die Meldung „abgeschlossen“ und 10 Tests in `EvaluationLockTest` wurden rot. Tests dazu in `ErrorPagesTest`.
+- **Härtefälle 1 bis 9 im Browser durchgegangen (Roadmap 13 ✔):** mit frischen Daten und allen fünf Testnutzern. Kein Fall führt zu einer weißen Seite oder einem Serverfehler. Für Fall 5 habe ich in der Testkopie ein Schülerpraktikum angelegt, im Seeder gibt es keins. Die Tabelle steht jetzt im Konzept (Kapitel 5, Härtefälle). Dabei aufgefallen:
+  - Seit O28 zählt der Prüfblick auch beim Azubi-Anwärter. Ben mit sechsmal 3 und Prüfblick 2 kommt auf fachlich 2,86 und erfüllt die Azubi-Regel nicht mehr. Vor O28 wären es 3,00 gewesen.
+  - Ein Schülerpraktikum ließ sich mit „weiterverfolgen“ abschließen. Laut 08 und 10 gibt es dort aber keine Empfehlung, sondern einen Kurzbogen. Neuer offener Punkt O39.
 - **Stand:** 300 Tests grün.
