@@ -38,7 +38,7 @@ class StoreInternRequest extends FormRequest
      * "bis" wird nur bei Zielgruppen wie dem Praxissemester eingetragen. Sonst fällt es
      * aus den geprüften Daten heraus (exclude), und der Controller berechnet es.
      *
-     * Das Startdatum liegt zwischen dem 01.01.2000 und einem Jahr ab heute (vorläufig, O36).
+     * Das Startdatum liegt zwischen dem 01.01.2000 und einem Jahr ab heute (O36).
      * Die Grenze nach oben fängt Tippfehler im Jahr ab: Ein Start im Jahr 9999 ergäbe ein Ende
      * im Jahr 10000, das sich nicht mehr lesen lässt, und Dashboard und Matrix stürzten ab.
      * date_format statt date, weil date aus "20026-11-02" still den 02.11.2006 macht.
@@ -72,7 +72,7 @@ class StoreInternRequest extends FormRequest
      * Prüfungen, die mehrere Felder zusammen betreffen.
      *
      * Beim Praxissemester liegt "bis" frühestens am Ende der gewählten Dauer und höchstens
-     * sechs Monate nach dem Beginn (vorläufig, O36). Das geht nur hier, nicht in rules(): Eine Regel
+     * sechs Monate nach dem Beginn (O36). Das geht nur hier, nicht in rules(): Eine Regel
      * kann ein anderes Feld nennen, aber nicht damit rechnen. "+1 year" in einer Regel zählt ab heute.
      *
      * Läuft nur, wenn die beteiligten Felder für sich schon gültig sind, sonst würde Carbon::parse()
