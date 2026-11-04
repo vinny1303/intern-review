@@ -171,9 +171,8 @@ it('rechnet die Beispielzeile aus der Excel nach', function () {
 
     $result = $intern->evaluationResult();
 
-    // Fachlich ohne Prüfblick, weil der Azubi-Anwärter keinen Eichteil hat.
-    // Die Excel rechnet den Prüfblick 3 trotzdem mit ein und kommt auf 3,14 (offener Punkt O27).
-    expect($result->average(CriterionArea::Technical))->toBe(3.17)
+    // Fachlich mit dem Prüfblick 3 aus dem Eichteil (2 von 3 Fehlern), wie in der Excel (O27, O28)
+    expect($result->average(CriterionArea::Technical))->toBe(3.14)
         ->and($result->average(CriterionArea::WorkHabits))->toBe(3.2)
         ->and($result->average(CriterionArea::Personal))->toBe(3.67)
         ->and($result->notObservedCount())->toBe(1)
@@ -190,7 +189,7 @@ it('zeigt Schnitte und Zähler auf der Bogen-Übersicht', function () {
         ->assertOk()
         ->assertSeeInOrder([
             'Auswertung',
-            'Schnitt Fachlich', '3,17', 'Schnitt Sachlich', '3,20', 'Schnitt Persönlich', '3,67',
+            'Schnitt Fachlich', '3,14', 'Schnitt Sachlich', '3,20', 'Schnitt Persönlich', '3,67',
             'n.b. gesamt', '1', 'Noten 1', '0', 'Noten 4 im Fachlichen', '1',
             'Beobachtungstage', '10', 'TE-Anteil', '60 %', 'AN je Tag', '0,10',
         ]);

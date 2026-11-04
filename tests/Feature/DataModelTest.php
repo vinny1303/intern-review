@@ -168,7 +168,7 @@ class DataModelTest extends TestCase
         );
         $this->assertSame(['Praxissemester'], InternshipType::where('requires_end_date', true)->pluck('name')->all());
         $this->assertEqualsCanonicalizing(
-            ['Festanstellung / Dual-Studium', 'Praxissemester'],
+            ['Azubi-Anwärter', 'Festanstellung / Dual-Studium', 'Praxissemester'],
             InternshipType::where('has_calibration', true)->pluck('name')->all(),
         );
         $this->assertSame(1, InternshipType::where('name', 'Praxissemester')->sole()->max_not_observed_per_area);

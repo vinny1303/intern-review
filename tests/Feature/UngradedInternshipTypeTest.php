@@ -41,7 +41,7 @@ it('speichert bei Zielgruppen ohne Noten keine Einzelnoten', function () {
 });
 
 it('lässt Zielgruppen mit Noten, aber ohne Eichteil, weiter Einzelnoten vergeben', function () {
-    // Azubi-Anwärter: benotet, aber ohne Eichteil. Für die Einzelnoten zählt is_graded, nicht has_calibration.
+    // Benotet, aber ohne Eichteil. Für die Einzelnoten zählt is_graded, nicht has_calibration.
     $apprentice = Intern::factory()
         ->for($this->mentor, 'mentor')
         ->for(InternshipType::factory()->withoutCalibration()->create())

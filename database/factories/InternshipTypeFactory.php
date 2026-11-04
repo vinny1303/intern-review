@@ -43,7 +43,8 @@ class InternshipTypeFactory extends Factory
     }
 
     /**
-     * Zielgruppe ohne Eichteil, z. B. Azubi-Anwärter. Der Prüfblick bleibt dann leer.
+     * Zielgruppe mit Noten, aber ohne Eichteil. Der Prüfblick bleibt dann leer.
+     * Unter den angelegten Zielgruppen gibt es das seit O28 nicht mehr, die Regel soll trotzdem stimmen.
      */
     public function withoutCalibration(): static
     {

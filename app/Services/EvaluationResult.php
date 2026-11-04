@@ -159,7 +159,7 @@ class EvaluationResult
      *
      * Leer, solange keines der drei Felder ausgefüllt ist. Ein nicht durchgeführter Eichteil ist
      * keine Aussage, also nicht 0 Treffer. Ist erst ein Teil ausgefüllt, zählt das Ausgefüllte.
-     * Leer auch, wenn die Zielgruppe keinen Eichteil hat (z. B. Azubi-Anwärter).
+     * Leer auch, wenn die Zielgruppe keinen Eichteil hat (Schülerpraktikum, Orientierung, O28).
      *
      * In der Excel: =IF(COUNTA($S4:$U4)=0,"",COUNTIF($S4:$U4,"ja"))
      */

@@ -90,7 +90,7 @@ it('zeigt Schwelle und Belastbar? nach dem Abschließen, in der Reihenfolge der 
     $this->actingAs($intern->mentor)
         ->get(route('matrix'))
         ->assertSeeInOrder(['<th>Persönlich</th>', '<th>Schwelle</th>', '<th>Empfehlung</th>', '<th>Belastbar?</th>'], false)
-        ->assertSeeInOrder(['Beispiel Praktikant', '3,17', '3,20', '3,67', 'erfüllt', 'weiterverfolgen', 'ja']);
+        ->assertSeeInOrder(['Beispiel Praktikant', '3,14', '3,20', '3,67', 'erfüllt', 'weiterverfolgen', 'ja']);
 })->with([
     'zur Prüfung' => EvaluationStatus::Submitted,
     'freigegeben' => EvaluationStatus::Approved,

@@ -20,13 +20,13 @@ it('zeigt oben, was das System ausrechnet, mit Belastbar?, Schwelle und Vorschla
     // Die Beispielzeile ist freigegeben und damit gesperrt. Zum Ansehen der Seite wieder in Arbeit.
     $intern->evaluation->update(['status' => EvaluationStatus::InProgress]);
 
-    // In der Excel: fachlich 3,14 (O27, bei uns 3,17), Belastbar? ja, Schwelle erfüllt, Vorschlag weiterverfolgen
+    // Wie in der Excel: fachlich 3,14 (O27), Belastbar? ja, Schwelle erfüllt, Vorschlag weiterverfolgen
     $this->actingAs($intern->mentor)
         ->get(route('interns.evaluation.decision', $intern))
         ->assertOk()
         ->assertSeeInOrder([
             'Was das System ausrechnet',
-            'Schnitt Fachlich', '3,17',
+            'Schnitt Fachlich', '3,14',
             'Belastbar?', 'ja',
             'Schwelle', 'erfüllt', 'Azubi-Regel',
             'Vorschlag:', 'weiterverfolgen',
