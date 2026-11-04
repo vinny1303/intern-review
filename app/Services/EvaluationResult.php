@@ -81,6 +81,7 @@ class EvaluationResult
 
     /**
      * Summe eines Kürzels über alle Tageskarten, z. B. observationSum('needed_push_count') für AN.
+     * Jedes Kürzel wird je Tag nur angekreuzt (O15), die Summe ist also die Zahl der Tage, an denen es vorkam.
      *
      * Erlaubt sind die Spalten aus DailyCard::COUNT_FIELDS. Ohne Karten 0.
      *
@@ -94,7 +95,7 @@ class EvaluationResult
     /**
      * TE-Anteil: Tage mit TE ÷ Beobachtungstage, als Anteil von 0 bis 1 (0,6 heißt 60 %).
      *
-     * TE wird je Tag nur angekreuzt (O15), die Summe TE ist also die Zahl der Tage mit TE. Damit stimmen die
+     * TE wird wie jedes Kürzel je Tag nur angekreuzt (O15), die Summe TE ist also die Zahl der Tage mit TE. Damit stimmen die
      * Formel der Excel und die Regel der Maske („TE über der Hälfte der Tage → 4“) überein, und der Anteil
      * bleibt bei höchstens 100 %. Ohne Beobachtungstage null, die Excel zeigt dort #DIV/0!.
      * Nicht gerundet, wie in der Excel. Gerundet wird erst in der Anzeige.
@@ -121,9 +122,10 @@ class EvaluationResult
     }
 
     /**
-     * AN je Tag: Summe der AN-Striche ÷ Beobachtungstage, auf 2 Stellen gerundet.
+     * AN je Tag: Summe AN ÷ Beobachtungstage, auf 2 Stellen gerundet.
      *
-     * Hier zählen die Striche, nicht die Tage. Ohne Beobachtungstage null, die Excel zeigt dort #DIV/0!.
+     * AN wird je Tag nur angekreuzt (O15), es sind also die Tage mit AN, höchstens 1,00 (jeden Tag).
+     * Ohne Beobachtungstage null, die Excel zeigt dort #DIV/0!.
      *
      * In der Excel: =IF(OR($J4="",$M4=""),"",ROUND($M4/$J4,2))
      */

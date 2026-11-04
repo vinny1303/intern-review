@@ -213,14 +213,14 @@ it('hat ohne Bewertung 0 Beobachtungstage', function () {
     expect($result->observationDays())->toBe(0);
 });
 
-it('summiert ein Kürzel über alle Tageskarten', function () {
+it('zählt je Kürzel die Tage, an denen es angekreuzt ist', function () {
     $result = evaluationResultWithDailyCards([
-        ['needed_push_count' => 2, 'asked_unprompted_count' => 1],
+        ['needed_push_count' => 1, 'asked_unprompted_count' => 1],
         ['needed_push_count' => 1],
         [],
     ]);
 
-    expect($result->observationSum('needed_push_count'))->toBe(3)
+    expect($result->observationSum('needed_push_count'))->toBe(2)
         ->and($result->observationSum('asked_unprompted_count'))->toBe(1)
         ->and($result->observationSum('extra_initiative_count'))->toBe(0);
 });
@@ -233,10 +233,10 @@ it('hat ohne Tageskarten bei jedem Kürzel die Summe 0', function () {
     }
 });
 
-it('zählt beim TE-Anteil die Tage mit TE, nicht die Striche', function () {
-    // 2 von 4 Tagen mit TE. Mit den Strichen wären es 3 ÷ 4.
+it('teilt beim TE-Anteil die Tage mit TE durch die Beobachtungstage', function () {
+    // 2 von 4 Tagen mit TE
     $result = evaluationResultWithDailyCards([
-        ['self_tested_count' => 2],
+        ['self_tested_count' => 1],
         [],
         ['self_tested_count' => 1],
         [],
@@ -255,10 +255,10 @@ it('lässt den TE-Anteil ohne Beobachtungstage leer', function () {
     expect(evaluationResultWithDailyCards([])->selfTestedShare())->toBeNull();
 });
 
-it('teilt bei AN je Tag die Striche durch die Beobachtungstage', function () {
-    $result = evaluationResultWithDailyCards([['needed_push_count' => 2], ['needed_push_count' => 1], [], []]);
+it('teilt bei AN je Tag die Tage mit AN durch die Beobachtungstage', function () {
+    $result = evaluationResultWithDailyCards([['needed_push_count' => 1], ['needed_push_count' => 1], [], []]);
 
-    expect($result->neededPushPerDay())->toBe(0.75);
+    expect($result->neededPushPerDay())->toBe(0.5);
 });
 
 it('rundet AN je Tag auf zwei Stellen', function () {
@@ -683,7 +683,7 @@ function evaluationResultWithGrades(
 /**
  * Die Auswertung einer Bewertung mit den angegebenen Tageskarten T1, T2, …
  *
- * Je Karte nur die Zählfelder, die nicht 0 sind, z. B. ['self_tested_count' => 2]. Alle anderen sind 0.
+ * Je Karte nur die angekreuzten Kürzel, z. B. ['self_tested_count' => 1]. Alle anderen sind 0.
  *
  * @param  list<array<string, int>>  $dailyCards
  */

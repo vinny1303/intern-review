@@ -33,14 +33,14 @@ it('listet die Tageskarten nach Tag und bietet eine neue an', function () {
 it('zeigt unter den Tageskarten die Summen und die Auszählung', function () {
     $evaluation = Evaluation::factory()->for($this->intern)->create();
     DailyCard::factory()->for($evaluation)->withoutObservations()
-        ->create(['day_number' => 1, 'observed_on' => '2026-10-19', 'self_tested_count' => 1, 'needed_push_count' => 2]);
+        ->create(['day_number' => 1, 'observed_on' => '2026-10-19', 'self_tested_count' => 1, 'needed_push_count' => 1]);
     DailyCard::factory()->for($evaluation)->withoutObservations()
         ->create(['day_number' => 2, 'observed_on' => '2026-10-20', 'needed_push_count' => 1]);
 
     $this->actingAs($this->mentor)
         ->get(route('interns.evaluation.observations', $this->intern))
-        ->assertSeeInOrder(['Summe', '0', '1', '3', '0', '0', '0'])
-        ->assertSeeInOrder(['Auszählung', 'Beobachtungstage', '2', 'TE-Anteil', '50 %', 'AN je Tag', '1,50']);
+        ->assertSeeInOrder(['Summe', '0', '1', '2', '0', '0', '0'])
+        ->assertSeeInOrder(['Auszählung', 'Beobachtungstage', '2', 'TE-Anteil', '50 %', 'AN je Tag', '1,00']);
 });
 
 it('zeigt ohne Tageskarten 0 Beobachtungstage und leere Anteile', function () {
@@ -54,8 +54,7 @@ it('legt die erste Tageskarte samt Bogen an und zählt leere Felder als 0', func
     $this->actingAs($this->mentor)
         ->post(route('interns.evaluation.daily-cards.store', $this->intern), [
             'observed_on' => '2026-10-19',
-            'asked_unprompted_count' => '2',
-            'self_tested_count' => '',
+            'asked_unprompted_count' => '1',
             'note' => 'Hat von sich aus nachgefragt.',
         ])
         ->assertRedirect(route('interns.evaluation.observations', $this->intern))
@@ -65,7 +64,7 @@ it('legt die erste Tageskarte samt Bogen an und zählt leere Felder als 0', func
 
     expect($dailyCard->day_number)->toBe(1)
         ->and($dailyCard->observed_on->toDateString())->toBe('2026-10-19')
-        ->and($dailyCard->asked_unprompted_count)->toBe(2)
+        ->and($dailyCard->asked_unprompted_count)->toBe(1)
         ->and($dailyCard->self_tested_count)->toBe(0)
         ->and($dailyCard->needed_push_count)->toBe(0);
 });
@@ -112,17 +111,19 @@ it('nimmt Tageskarten für heute und frühere Tage an, aber nicht für die Zukun
     expect(DailyCard::count())->toBe(2);
 });
 
-it('kreuzt TE je Tag nur an, statt es zu zählen (O15)', function () {
+it('kreuzt jedes Kürzel je Tag nur an, statt es zu zählen (O15)', function () {
     $this->travelTo('2026-10-21');
     $url = route('interns.evaluation.daily-cards.store', $this->intern);
 
     $this->actingAs($this->mentor)
         ->get(route('interns.evaluation.daily-cards.create', $this->intern))
-        ->assertSee('type="checkbox" name="self_tested_count" value="1"', false);
+        ->assertSee('type="checkbox" name="self_tested_count" value="1"', false)
+        ->assertSee('type="checkbox" name="needed_push_count" value="1"', false)
+        ->assertDontSee('type="number"', false);
 
     $this->actingAs($this->mentor)
-        ->post($url, ['observed_on' => '2026-10-19', 'self_tested_count' => '2'])
-        ->assertSessionHasErrors(['self_tested_count' => 'TE wird je Tag nur angekreuzt, nicht gezählt.']);
+        ->post($url, ['observed_on' => '2026-10-19', 'needed_push_count' => '2'])
+        ->assertSessionHasErrors(['needed_push_count' => 'Jedes Kürzel wird je Tag nur angekreuzt, nicht gezählt.']);
 
     // angekreuzt ist 1, nicht angekreuzt wird gar nicht mitgeschickt und ist 0, also nein
     $this->actingAs($this->mentor)->post($url, ['observed_on' => '2026-10-19', 'self_tested_count' => '1'])->assertSessionHasNoErrors();
@@ -145,7 +146,7 @@ it('lässt je Datum nur eine Tageskarte zu', function () {
         ->assertSessionHasNoErrors();
 });
 
-it('lehnt negative und nicht ganze Zahlen ab', function () {
+it('nimmt je Kürzel nur angekreuzt oder nicht an', function () {
     $this->actingAs($this->mentor)
         ->post(route('interns.evaluation.daily-cards.store', $this->intern), [
             'observed_on' => '2026-10-19',
@@ -153,8 +154,8 @@ it('lehnt negative und nicht ganze Zahlen ab', function () {
             'talked_to_colleagues_count' => '1.5',
         ])
         ->assertSessionHasErrors([
-            'needed_push_count' => 'Der Wert darf nicht negativ sein.',
-            'talked_to_colleagues_count' => 'Bitte eine ganze Zahl eintragen.',
+            'needed_push_count' => 'Jedes Kürzel wird je Tag nur angekreuzt, nicht gezählt.',
+            'talked_to_colleagues_count' => 'Jedes Kürzel wird je Tag nur angekreuzt, nicht gezählt.',
         ]);
 });
 

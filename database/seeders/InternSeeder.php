@@ -54,7 +54,7 @@ class InternSeeder extends Seeder
 
         // Ben ist in der zweiten Woche: 6 Tageskarten, die letzte am Montag dieser Woche, also nie in der Zukunft
         $this->createDailyCards($ben->evaluation, [
-            [0, 0, 2, 0, 0, 0, 'Brauchte Hilfe beim Einrichten der Umgebung.'],
+            [0, 0, 1, 0, 0, 0, 'Brauchte Hilfe beim Einrichten der Umgebung.'],
             [1, 0, 1, 0, 0, 0, 'Hat gefragt, wofür die Migrationen gut sind.'],
             [0, 1, 1, 1, 0, 0, null],
             [0, 0, 0, 1, 1, 0, 'Hat einen Tippfehler im Formular selbst gefunden.'],

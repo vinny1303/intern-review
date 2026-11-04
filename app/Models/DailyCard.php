@@ -26,24 +26,25 @@ class DailyCard extends Model
     use HasFactory;
 
     /**
-     * Die sechs Zählspalten mit Kürzel, Bedeutung und Höchstwert je Tag, in der Reihenfolge der Belegkarte.
+     * Die sechs Kürzel mit Bedeutung, in der Reihenfolge der Belegkarte.
      *
-     * Die meisten Kürzel zählen Striche, Mehrfachnennung erlaubt. TE wird je Tag nur angekreuzt (O15):
-     * Höchstwert 1, also ja oder nein. Formular, Prüfung und Liste richten sich nach "max".
+     * Jedes Kürzel wird je Tag nur angekreuzt, nicht gezählt (O15): 1 heißt „kam an diesem Tag vor“, 0 heißt nein.
+     * Die Spalten heißen weiter *_count, sie zählen die Kreuze des Tages, also 0 oder 1. Damit ist die Summe
+     * eines Kürzels über alle Karten die Zahl der Tage, an denen es vorkam.
      *
-     * @var array<string, array{code: string, meaning: string, max: int}>
+     * @var array<string, array{code: string, meaning: string}>
      */
     public const COUNT_FIELDS = [
-        'asked_unprompted_count' => ['code' => 'NF', 'meaning' => 'von selbst nachgefragt', 'max' => 255],
-        'self_tested_count' => ['code' => 'TE', 'meaning' => 'vor der Fertigmeldung selbst getestet, Sonderfall benannt', 'max' => 1],
-        'needed_push_count' => ['code' => 'AN', 'meaning' => 'musste angeschoben werden', 'max' => 255],
-        'talked_to_colleagues_count' => ['code' => 'KO', 'meaning' => 'fachlich mit Kollegen geredet', 'max' => 255],
-        'found_own_errors_count' => ['code' => 'SF', 'meaning' => 'Fehler selbst gefunden, ohne Hinweis', 'max' => 255],
-        'extra_initiative_count' => ['code' => 'EI', 'meaning' => 'ergänzt oder verbessert, ohne dass es dran stand', 'max' => 255],
+        'asked_unprompted_count' => ['code' => 'NF', 'meaning' => 'von selbst nachgefragt'],
+        'self_tested_count' => ['code' => 'TE', 'meaning' => 'vor der Fertigmeldung selbst getestet, Sonderfall benannt'],
+        'needed_push_count' => ['code' => 'AN', 'meaning' => 'musste angeschoben werden'],
+        'talked_to_colleagues_count' => ['code' => 'KO', 'meaning' => 'fachlich mit Kollegen geredet'],
+        'found_own_errors_count' => ['code' => 'SF', 'meaning' => 'Fehler selbst gefunden, ohne Hinweis'],
+        'extra_initiative_count' => ['code' => 'EI', 'meaning' => 'ergänzt oder verbessert, ohne dass es dran stand'],
     ];
 
     /**
-     * Startwerte, passend zur Datenbank: Eine neue Tageskarte hat noch keine Striche.
+     * Startwerte, passend zur Datenbank: Eine neue Tageskarte hat noch kein Kreuz.
      *
      * @var array<string, int>
      */

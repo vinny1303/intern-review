@@ -20,21 +20,16 @@
             <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
         @enderror
 
-        <p class="text-gray-500">Wie oft kam es heute vor? 0 heißt „kein Strich“. TE wird nur angekreuzt.</p>
+        <p class="text-gray-500">Was kam heute vor? Ankreuzen, was du beobachtet hast. Nichts gesehen heißt: kein Kreuz.</p>
 
+        {{-- Je Kürzel ein Häkchen, keine Anzahl (O15) --}}
         <div class="grid gap-x-6 sm:grid-cols-2">
-            @foreach ($countFields as $field => ['code' => $code, 'meaning' => $meaning, 'max' => $max])
+            @foreach ($countFields as $field => ['code' => $code, 'meaning' => $meaning])
                 <div>
-                    {{-- Höchstwert 1 heißt ja oder nein: ein Häkchen statt einer Zahl (TE, O15) --}}
-                    @if ($max === 1)
-                        <label for="{{ $field }}" class="flex items-start gap-2">
-                            <input id="{{ $field }}" type="checkbox" name="{{ $field }}" value="1" class="mt-1" @checked(old($field, $dailyCard->$field) == 1)>
-                            <span>{{ $code }} – {{ $meaning }}</span>
-                        </label>
-                    @else
-                        <label for="{{ $field }}">{{ $code }} – {{ $meaning }}</label>
-                        <input id="{{ $field }}" type="number" name="{{ $field }}" min="0" max="{{ $max }}" value="{{ old($field, $dailyCard->$field) }}">
-                    @endif
+                    <label for="{{ $field }}" class="flex items-start gap-2">
+                        <input id="{{ $field }}" type="checkbox" name="{{ $field }}" value="1" class="mt-1" @checked(old($field, $dailyCard->$field) == 1)>
+                        <span>{{ $code }} – {{ $meaning }}</span>
+                    </label>
                     @error($field)
                         <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
                     @enderror

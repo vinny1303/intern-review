@@ -22,10 +22,10 @@ class DailyCardFactory extends Factory
             'evaluation_id' => Evaluation::factory(),
             'day_number' => fake()->unique()->numberBetween(1, 10),
             'observed_on' => fake()->dateTimeBetween('-2 weeks', 'now'),
-            'asked_unprompted_count' => fake()->numberBetween(0, 2),
+            'asked_unprompted_count' => fake()->numberBetween(0, 1),
             'self_tested_count' => fake()->numberBetween(0, 1),
-            'needed_push_count' => fake()->numberBetween(0, 2),
-            'talked_to_colleagues_count' => fake()->numberBetween(0, 2),
+            'needed_push_count' => fake()->numberBetween(0, 1),
+            'talked_to_colleagues_count' => fake()->numberBetween(0, 1),
             'found_own_errors_count' => fake()->numberBetween(0, 1),
             'extra_initiative_count' => fake()->numberBetween(0, 1),
             'note' => fake()->sentence(),
@@ -33,7 +33,7 @@ class DailyCardFactory extends Factory
     }
 
     /**
-     * Ein Tag ohne einen einzigen Strich.
+     * Ein Tag ohne ein einziges Kreuz.
      */
     public function withoutObservations(): static
     {
