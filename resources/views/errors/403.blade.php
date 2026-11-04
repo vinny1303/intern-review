@@ -1,3 +1,6 @@
+{{-- Die eigene Meldung der Policy, z. B. „abgeschlossen“. Laravels englische Standardmeldung nicht. --}}
+@php($reason = $exception->getMessage() === 'This action is unauthorized.' ? null : $exception->getMessage())
+
 <x-layout title="Kein Zugriff">
     <p class="text-gray-500">Fehler 403</p>
     <h1>Kein Zugriff</h1>
