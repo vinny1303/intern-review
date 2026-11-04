@@ -63,7 +63,7 @@ Diese Punkte gehören bewusst nicht zum Prototyp:
 - **Import der bestehenden Excel-Daten**, weil bisher kaum Daten vorhanden sind
 - **PDF-Export, Benachrichtigungen, Zeugniserstellung, Zeiterfassung**
 - **Produktivbetrieb und Hosting.** Der Prototyp läuft lokal.
-- **Alle fünf Zielgruppen.** Der Prototyp startet mit *Azubi-Anwärter* und *Festanstellung / Dual-Studium*, die beide Schwellenregeln abdecken, und dem *Praxissemester*. Dessen Besonderheiten (Prüfblick aus PS2, Wochenkarte) folgen später. *Schülerpraktikum* und *Orientierung* kommen später als weitere Einträge hinzu. Ihre Regeln stehen bereits in Kapitel 5.
+- **Der Kurzbogen für Schülerpraktikum und Orientierung** (erreichte Etappen, Fragen zur Beobachtung, Freitext), vorerst (O39). Beide Zielgruppen sind angelegt und rechnen ohne Noten. Beim **Praxissemester** folgen der Prüfblick aus PS2 und die Wochenkarte (Roadmap 14) später.
 
 ### Mögliche Erweiterungen
 
@@ -348,7 +348,7 @@ Wegen der späteren Integration in die Plattform gilt:
 | O36 | Grenzen beim Zeitraum: Wie weit im Voraus wird ein Praktikum angelegt, und wie lang darf ein Praxissemester höchstens sein? Ohne Grenze ging ein Start im Jahr 9999 durch und legte Dashboard und Matrix lahm. | entschieden: von ab 01.01.2000 und höchstens ein Jahr ab heute, Praxissemester höchstens sechs Monate nach „von“ (nicht nach heute). So umgesetzt |
 | O37 | Wann darf eine Tageskarte angelegt werden? Nur am Tag selbst, oder auch nachträglich für frühere Tage, an denen sie vergessen wurde? Und für Tage in der Zukunft? Zurzeit geht jeder Tag im Praktikum, auch morgen. Je Tag gibt es schon jetzt höchstens eine Karte. | entschieden: heute und frühere Tage im Praktikum (nachtragen erlaubt), keine Tage in der Zukunft |
 | O38 | Duration und von bis separat wähhlen wird ziemlich verkorkst, vor allem bei update | |
-| O39 | Schülerpraktikum und Orientierung: Laut 08 (S. 6 f.) und 10 (Nachtrag 28.09.) gibt es dort keine Noten und **keine Empfehlung**. Stattdessen gibt es einen Kurzbogen: erreichte Etappen S1 bis S7, AN, KO und NF aus der Belegkarte, drei Fragen zur Beobachtung und drei Sätze Freitext. Die Anwendung verlangt zum Abschließen bei jeder Zielgruppe Empfehlung und Begründung. Soll die Empfehlung bei Zielgruppen ohne Noten entfallen? Und soll der Kurzbogen in die Anwendung? | offen. Beide Zielgruppen sind im Prototyp noch nicht angelegt (Kapitel 3) |
+| O39 | Schülerpraktikum und Orientierung: Laut 08 (S. 6 f.) und 10 (Nachtrag 28.09.) gibt es dort keine Noten und **keine Empfehlung**. Stattdessen gibt es einen Kurzbogen: erreichte Etappen S1 bis S7, AN, KO und NF aus der Belegkarte, drei Fragen zur Beobachtung und drei Sätze Freitext. Die Anwendung verlangt zum Abschließen bei jeder Zielgruppe Empfehlung und Begründung. Soll die Empfehlung bei Zielgruppen ohne Noten entfallen? Und soll der Kurzbogen in die Anwendung? | offen. Beide Zielgruppen sind seit 04.11. angelegt, zum Abschließen verlangt die Anwendung bei ihnen zurzeit noch eine Empfehlung |
 
 O13 und O14 sind nicht mehr vergeben (am 26.10. gestrichen). O8, O9, O10 und O12 sind am 28.10. gestrichen, sie werden nicht mehr gebraucht. Nummern werden nie neu vergeben, damit Verweise im Code und im Arbeitsjournal stimmen.
 

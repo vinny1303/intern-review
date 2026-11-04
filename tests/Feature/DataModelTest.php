@@ -163,8 +163,12 @@ class DataModelTest extends TestCase
         $this->seed([InternshipTypeSeeder::class, InternshipDurationSeeder::class, CriterionSeeder::class]);
 
         $this->assertEqualsCanonicalizing(
-            ['Azubi-Anwärter', 'Festanstellung / Dual-Studium', 'Praxissemester'],
+            ['Azubi-Anwärter', 'Festanstellung / Dual-Studium', 'Praxissemester', 'Schülerpraktikum', 'Orientierung'],
             InternshipType::pluck('name')->all(),
+        );
+        $this->assertEqualsCanonicalizing(
+            ['Schülerpraktikum', 'Orientierung'],
+            InternshipType::where('is_graded', false)->pluck('name')->all(),
         );
         $this->assertSame(['Praxissemester'], InternshipType::where('requires_end_date', true)->pluck('name')->all());
         $this->assertEqualsCanonicalizing(
@@ -176,7 +180,9 @@ class DataModelTest extends TestCase
             [
                 'Azubi-Anwärter' => InternshipTypeThresholdRule::Apprentice,
                 'Festanstellung / Dual-Studium' => InternshipTypeThresholdRule::Employment,
+                'Orientierung' => null,
                 'Praxissemester' => InternshipTypeThresholdRule::Employment,
+                'Schülerpraktikum' => null,
             ],
             InternshipType::orderBy('name')->pluck('threshold_rule', 'name')->all(),
         );
@@ -204,7 +210,7 @@ class DataModelTest extends TestCase
         $this->seed([InternshipTypeSeeder::class, InternshipDurationSeeder::class, CriterionSeeder::class]);
         $this->seed([InternshipTypeSeeder::class, InternshipDurationSeeder::class, CriterionSeeder::class]);
 
-        $this->assertSame(3, InternshipType::count());
+        $this->assertSame(5, InternshipType::count());
         $this->assertSame(4, InternshipDuration::count());
         $this->assertSame(16, Criterion::count());
     }

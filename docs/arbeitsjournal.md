@@ -14,7 +14,7 @@ Vorgabe aus der Praxisaufgabe (Stand 20.10.2026): Ein Schritt nach dem anderen, 
 |---|---|---|---|
 | 1 | Projekt aufsetzen, Datenbank einrichten | Startseite ist im Browser | ✔ |
 | 2 | Anmeldung, zwei Rollen | Du kannst dich an- und abmelden | ✔ |
-| 3 | Stammdaten Zielgruppen und Dauern | Beide erscheinen als Auswahl | ✔ Zielgruppen (3 von 5) und Dauern (1, 2, 3, 9 Wochen). Im Browser geprüft (04.11.): beide stehen im Formular zur Auswahl. |
+| 3 | Stammdaten Zielgruppen und Dauern | Beide erscheinen als Auswahl | ✔ alle fünf Zielgruppen und die Dauern (1, 2, 3, 9 Wochen). Im Browser geprüft (04.11.): beide stehen im Formular zur Auswahl. |
 | 4 | Praktikant anlegen, Liste, Detailansicht | Ein Praktikant lässt sich anlegen und wiederfinden | ✔ Anlegen und Bearbeiten der Kopfdaten (F2). |
 | 5 | Noten erfassen | Sechzehn Kriterien lassen sich setzen, n.b. eingeschlossen | ✔ 15 von Hand, der Prüfblick rechnet sich und lässt sich überschreiben. |
 | 6 | Die drei Schnitte | n.b. verändert den Schnitt nicht | ✔ `EvaluationResult::average()`, sichtbar auf der Bogen-Übersicht und in der Matrix. Der Prüfblick fehlt noch (Schritt 8). |
@@ -371,4 +371,5 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
 - **Härtefälle 1 bis 9 im Browser durchgegangen (Roadmap 13 ✔):** mit frischen Daten und allen fünf Testnutzern. Kein Fall führt zu einer weißen Seite oder einem Serverfehler. Für Fall 5 habe ich in der Testkopie ein Schülerpraktikum angelegt, im Seeder gibt es keins. Die Tabelle steht jetzt im Konzept (Kapitel 5, Härtefälle). Dabei aufgefallen:
   - Seit O28 zählt der Prüfblick auch beim Azubi-Anwärter. Ben mit sechsmal 3 und Prüfblick 2 kommt auf fachlich 2,86 und erfüllt die Azubi-Regel nicht mehr. Vor O28 wären es 3,00 gewesen.
   - Ein Schülerpraktikum ließ sich mit „weiterverfolgen“ abschließen. Laut 08 und 10 gibt es dort aber keine Empfehlung, sondern einen Kurzbogen. Neuer offener Punkt O39.
+- **Schülerpraktikum und Orientierung angelegt** (Seeder selbst geschrieben): Die Aufgabe nennt alle fünf Zielgruppen, Härtefall 5 ist Pflicht, und die Abnahme prüft die Schwelle auch beim Schülerpraktikum. Unter Nicht-Ziele stand das bisher als „kommt später“, das ist gestrichen. Beide haben dieselben Werte: keine Noten, keine Schwellenregel (`null`), kein Eichteil, `max_not_observed_per_area` 0. Eine eigene Schwellenregel braucht es nicht, `null` heißt schon „keine Regel“, und `threshold()` gibt dann „entfällt“ zurück. Am Code hat sich nichts geändert, nur an den Daten. `DataModelTest` erwartet jetzt fünf Zielgruppen.
 - **Stand:** 300 Tests grün.
