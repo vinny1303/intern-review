@@ -68,7 +68,7 @@ class InternPolicy
             return false;
         }
 
-        if (! $user->evaluations->status !== EvaluationStatus::InProgress) {
+        if (! $user->evaluations?->status !== EvaluationStatus::InProgress) {
             return false;
         }
 

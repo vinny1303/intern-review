@@ -308,7 +308,7 @@ Wegen der späteren Integration in die Plattform gilt:
 | ~~O10~~ | ~~Unstimmigkeit in der Excel: Die Formeln prüfen auf „Festanstellung“, in der Liste steht „Festanstellung / Dual-Studium“. Die Anwendung ordnet die Regeln je Zielgruppe ausdrücklich zu.~~ | gestrichen |
 | O11 | Darf jeder Benutzer Betreuer sein? Wenn ja, bietet die Auswahl beim Anlegen eines Praktikanten alle Benutzer der Abteilung an. Wenn nein, braucht es ein Feld `benutzer.ist_betreuer` (ja/nein). Keine Rollen-Spalte, weil eine Person zugleich Betreuer und Abteilungsleiter sein kann. | Abteilungsleiter kann Betreuer sein |
 | ~~O12~~ | ~~Darf ein Abteilungsleiter zugleich Betreuer sein? Ändert das Datenmodell nicht, nur eine Prüfung beim Zuweisen des Betreuers.~~ | gestrichen |
-| O15 | TE ist mehrmals am Tag erlaubt. Zählt für den TE-Anteil die Summe der Striche oder die Zahl der Tage mit TE? Mit der Summe kann der Anteil über 100 % liegen. | vorläufig: Tage mit TE, mit Hinweis in der Anwendung. Noch klären |
+| O15 | TE ist mehrmals am Tag erlaubt. Zählt für den TE-Anteil die Summe der Striche oder die Zahl der Tage mit TE? Mit der Summe kann der Anteil über 100 % liegen. | offen, vorläufig: Tage mit TE, mit Hinweis in der Anwendung |
 | O16 | Wie gehen die Wochenkarten in die Beobachtungstage ein? | eine Wochenkarte = 5 Beobachtungstage |
 | O17 | Reviewbefunde: Was bedeuten D und S (steht in Dokument 26, das fehlt)? Warum hat die Tabelle nur W3 bis W8 statt W3 bis W9? | offen |
 | O18 | 3 Wochen sind 15 Tage, die Tageskarte hat aber nur T1 bis T10. | 10 Tageskarten und eine Wochenkarte |
