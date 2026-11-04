@@ -17,16 +17,16 @@ Vorgabe aus der Praxisaufgabe (Stand 20.10.2026): Ein Schritt nach dem anderen, 
 | 3 | Stammdaten Zielgruppen und Dauern | Beide erscheinen als Auswahl | ✔ alle fünf Zielgruppen und die Dauern (1, 2, 3, 9 Wochen). Im Browser geprüft (04.11.): beide stehen im Formular zur Auswahl. |
 | 4 | Praktikant anlegen, Liste, Detailansicht | Ein Praktikant lässt sich anlegen und wiederfinden | ✔ Anlegen und Bearbeiten der Kopfdaten (F2). |
 | 5 | Noten erfassen | Sechzehn Kriterien lassen sich setzen, n.b. eingeschlossen | ✔ 15 von Hand, der Prüfblick rechnet sich und lässt sich überschreiben. |
-| 6 | Die drei Schnitte | n.b. verändert den Schnitt nicht | ✔ `EvaluationResult::average()`, sichtbar auf der Bogen-Übersicht und in der Matrix. Der Prüfblick fehlt noch (Schritt 8). |
+| 6 | Die drei Schnitte | n.b. verändert den Schnitt nicht | ✔ `EvaluationResult::average()`, sichtbar auf der Bogen-Übersicht und in der Matrix. Der Prüfblick zählt im Schnitt fachlich mit (Schritt 8). |
 | 7 | Belegkarte, Tageskarte | Summen und die beiden Kennzahlen stimmen | ✔ Tageskarten anlegen, ändern, löschen. Summen, TE-Anteil und AN je Tag stimmen bei der Beispielzeile mit der Excel überein. Es fehlen noch „Auszählung nicht belastbar unter 4 Beobachtungstagen“ (O20, O21) und die Wochenkarten (Schritt 14). |
-| 8 | Eichteil und Prüfblick | Leerer Eichteil lässt Prüfblick leer | ✔ Treffer und Prüfblick in `EvaluationResult`, Eichteil nur bei Zielgruppen mit Eichteil. |
+| 8 | Eichteil und Prüfblick | Leerer Eichteil lässt Prüfblick leer | ✔ Treffer und Prüfblick in `EvaluationResult`, Eichteil bei allen Zielgruppen mit Noten (O28). |
 | 9 | Belastbar?, Schwelle, Vorschlag | Ein Durchlauf je Zielgruppe stimmt mit 10 überein | ✔ gerechnet: Belastbar?, Schwelle und Vorschlag (`reliability()`, `threshold()`, `proposal()`). Bei der Beispielzeile wie in der Excel: ja, erfüllt, weiterverfolgen. Angezeigt auf der Seite Entscheidung als Vorschau, in Matrix und Übersicht nach dem Abschließen (O26). |
 | 10 | Empfehlung und Abweichung | „abweichend“ erscheint, wenn es soll | ✔ Die Empfehlung wird mit Begründung gespeichert, der Vorschlag steht auf der Seite Entscheidung darüber. „abweichend“ (`isDeviating()`) erscheint nach dem Abschließen auf der Übersicht und im Kasten des Leiters. Bei der Beispielzeile wie in der Excel keine Abweichung. |
 | 11 | Matrixansicht mit Hervorhebung | Alle Praktikanten stehen nebeneinander | ✔ eigene Seite `/matrix` mit Schnitten, Schwelle, Empfehlung und Belastbar? in den Farben der Excel. Schwelle und Belastbar? stehen erst nach dem Abschließen da, vorher ein Strich (O26). Aufgabe(n) vorläufig nicht (O35). |
 | 12 | Policy | Zweiter Testnutzer kommt nicht an fremde Bögen | ✔ im Code und in den Tests. Im Browser geprüft (04.11.): `betreuer2@example.com` bekommt bei einem fremden Bogen „Kein Zugriff“, der Leiter Vertrieb ebenso. |
 | 13 | Härtefälle oben durchgehen | Keiner führt zu einer weißen Seite | ✔ alle neun im Browser durchgegangen, keine weiße Seite, kein Serverfehler. Verhalten und Tests je Fall im Konzept (Kapitel 5, Härtefälle). Fall 6 ist seit O28 bewusst anders. |
 | 14 | Wochenkarte Praxissemester | W3–W9 mit Reviewbefunden lassen sich führen | offen. Das Praxissemester ist als Zielgruppe angelegt. |
-| 15 | Zwei Pest-Tests | Beide laufen grün und prüfen etwas Sinnvolles | ✔ `ForeignEvaluationAccessTest` (fremder Bogen) und `InternPeriodTest` (Zeitraum). Weitere folgen mit den Berechnungen. |
+| 15 | Zwei Pest-Tests | Beide laufen grün und prüfen etwas Sinnvolles | ✔ `ForeignEvaluationAccessTest` (fremder Bogen) und `InternPeriodTest` (Zeitraum). Inzwischen 308 Tests. |
 | 16 | README | Ein Kollege könnte das Projekt damit aufsetzen | offen |
 
 ### Geklärt durch die Unterlagen
