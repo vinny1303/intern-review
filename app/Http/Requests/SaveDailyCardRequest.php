@@ -42,7 +42,10 @@ class SaveDailyCardRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * Das Datum liegt im Zeitraum des Praktikums. Die Zählfelder sind ganze Zahlen von 0 bis 255.
+     * Das Datum liegt im Zeitraum des Praktikums und nicht in der Zukunft. Nachtragen für frühere Tage geht (O37).
+     * Die Zählfelder sind ganze Zahlen von 0 bis 255.
+     *
+     * "before:tomorrow" statt eines zweiten before_or_equal, damit die Meldung nicht mit der zum Ende des Praktikums zusammenfällt.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
@@ -56,6 +59,7 @@ class SaveDailyCardRequest extends FormRequest
                 'date',
                 'after_or_equal:'.$intern->start_date->toDateString(),
                 'before_or_equal:'.$intern->end_date->toDateString(),
+                'before:tomorrow',
             ],
             ...array_fill_keys(array_keys(DailyCard::COUNT_FIELDS), ['integer', 'min:0', 'max:255']),
             'note' => ['nullable', 'string', 'max:500'],
@@ -116,6 +120,7 @@ class SaveDailyCardRequest extends FormRequest
             'observed_on.date' => 'Bitte ein gültiges Datum eingeben.',
             'observed_on.after_or_equal' => 'Das Datum muss im Praktikum liegen, also ab dem '.$intern->start_date->format('d.m.Y').'.',
             'observed_on.before_or_equal' => 'Das Datum muss im Praktikum liegen, also bis zum '.$intern->end_date->format('d.m.Y').'.',
+            'observed_on.before' => 'Für einen Tag in der Zukunft gibt es noch keine Tageskarte.',
             'note.max' => 'Der Satz darf höchstens 500 Zeichen lang sein.',
             '*.integer' => 'Bitte eine ganze Zahl eintragen.',
             '*.min' => 'Der Wert darf nicht negativ sein.',

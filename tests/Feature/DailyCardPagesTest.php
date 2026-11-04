@@ -94,6 +94,24 @@ it('nimmt nur ein Datum im Zeitraum des Praktikums an', function (?string $obser
     'nach dem Ende' => ['2026-11-02', 'Das Datum muss im Praktikum liegen, also bis zum 01.11.2026.'],
 ]);
 
+it('nimmt Tageskarten für heute und frühere Tage an, aber nicht für die Zukunft (O37)', function () {
+    $this->travelTo('2026-10-21');
+    $url = route('interns.evaluation.daily-cards.store', $this->intern);
+
+    $this->actingAs($this->mentor)
+        ->get(route('interns.evaluation.daily-cards.create', $this->intern))
+        ->assertSee('max="2026-10-21"', false);
+
+    $this->actingAs($this->mentor)
+        ->post($url, ['observed_on' => '2026-10-22'])
+        ->assertSessionHasErrors(['observed_on' => 'Für einen Tag in der Zukunft gibt es noch keine Tageskarte.']);
+
+    $this->actingAs($this->mentor)->post($url, ['observed_on' => '2026-10-21'])->assertSessionHasNoErrors();
+    $this->actingAs($this->mentor)->post($url, ['observed_on' => '2026-10-19'])->assertSessionHasNoErrors();
+
+    expect(DailyCard::count())->toBe(2);
+});
+
 it('lässt je Datum nur eine Tageskarte zu', function () {
     $evaluation = Evaluation::factory()->for($this->intern)->create();
     $firstCard = DailyCard::factory()->for($evaluation)->create(['day_number' => 1, 'observed_on' => '2026-10-19']);

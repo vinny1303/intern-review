@@ -345,3 +345,17 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
   - `internshipType` ohne Klammern ist die Zielgruppe selbst, `scores()` mit Klammern die Abfrage. `exists()` fragt nur, ob es Noten gibt, statt alle zu laden.
 - **Ein alter Test war zu streng:** Er verlangte, dass der Leiter auf der Übersicht nirgends „Bearbeiten“ sieht. Jetzt prüft er, dass die Links zu den Abschnitten der Bewertung fehlen (O3). Den Link zu den Kopfdaten darf er sehen.
 - **Stand:** 291 Tests grün.
+
+### 04.11.2026: Vorbereitung auf das Gespräch, Tageskarten nicht in der Zukunft
+
+- **Offene Punkte für das Gespräch mit dem Betreuer durchgegangen** und dafür in den Unterlagen nachgelesen:
+  - O17: D und S stehen nur als Spaltenköpfe der Reviewbefunde auf der Wochenkarte (09), erklärt sind nur F, T, A und W. Die Erklärung stünde in Dokument 26, das fehlt.
+  - O20 ist entschieden, aber noch nicht gebaut. Welche Noten n.b. werden, hängt an O21.
+  - PS2 (Bestandsprojekt aufsetzen, Woche 3) und das Gate nach Woche 2 betreffen nur das Praxissemester. Die Anwendung führt dort bisher nur die Endfassung (O1, Kür).
+  - O28: Vorschlag für das Gespräch: Auch der Azubi-Anwärter bekommt den Eichteil. Dann haben alle Zielgruppen mit Noten einen Prüfblick, und die Beispielzeile käme wie in der Excel auf 3,14 (O27).
+  - O29: Die Anwendung zeigt ohne Schnitt persönlich „nicht erfüllt“, die Excel wegen `"" >= 3` „erfüllt“.
+  - Schülerpraktikum und Orientierung: kein n.b.-Limit, weil es keine Noten gibt. Kurzbogen und „keine Empfehlung“ bildet die Anwendung noch nicht ab.
+- **O31 entschieden:** Die Nummer der Tageskarte bleibt die Reihenfolge des Anlegens.
+- **O37 entschieden und umgesetzt:** Tageskarten für heute und frühere Tage im Praktikum (nachtragen erlaubt), nicht für die Zukunft. Regel `before:tomorrow` statt eines zweiten `before_or_equal`, damit die Meldung nicht mit der zum Ende des Praktikums zusammenfällt. Im Formular endet die Auswahl beim Datum mit heute.
+- **Stand:** 292 Tests grün.
+
