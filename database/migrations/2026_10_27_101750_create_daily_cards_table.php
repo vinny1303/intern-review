@@ -18,8 +18,7 @@ return new class extends Migration
             $table->id();
             // gehört zum Bogen, wie die Einzelnoten; mit dem Bogen gelöscht
             $table->foreignId('evaluation_id')->constrained()->cascadeOnDelete();
-            // T1 bis T10
-            $table->unsignedTinyInteger('day_number');
+            // Die Nummer T1, T2, … wird nicht gespeichert, sie ergibt sich aus dem Datum (O31)
             $table->date('observed_on');
 
             // Anzahl Striche je Kürzel an diesem Tag, Mehrfachnennung erlaubt
@@ -34,8 +33,8 @@ return new class extends Migration
             $table->text('note')->nullable();
             $table->timestamps();
 
-            // jeder Tag höchstens einmal je Bogen
-            $table->unique(['evaluation_id', 'day_number']);
+            // jedes Datum höchstens einmal je Bogen
+            $table->unique(['evaluation_id', 'observed_on']);
         });
     }
 

@@ -99,7 +99,7 @@ class SaveDailyCardRequest extends FormRequest
                     ->first();
 
                 if ($cardOnSameDay !== null) {
-                    $validator->errors()->add('observed_on', "Für diesen Tag gibt es schon die Tageskarte T{$cardOnSameDay->day_number}.");
+                    $validator->errors()->add('observed_on', "Für diesen Tag gibt es schon die Tageskarte T{$cardOnSameDay->dayNumber()}.");
                 }
             },
         ];

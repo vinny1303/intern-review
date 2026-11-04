@@ -29,7 +29,6 @@ class DailyCardController extends Controller
 
         $today = today();
         $dailyCard = new DailyCard([
-            'day_number' => $this->nextFreeDayNumber($intern),
             'observed_on' => $today->between($intern->start_date, $intern->end_date) ? $today : null,
         ]);
 
@@ -41,12 +40,9 @@ class DailyCardController extends Controller
      */
     public function store(SaveDailyCardRequest $request, Intern $intern): RedirectResponse
     {
-        $dailyCard = $intern->evaluation()->firstOrCreate()->dailyCards()->create([
-            ...$request->validated(),
-            'day_number' => $this->nextFreeDayNumber($intern),
-        ]);
+        $dailyCard = $intern->evaluation()->firstOrCreate()->dailyCards()->create($request->validated());
 
-        return $this->backToObservations($intern, "Tageskarte T{$dailyCard->day_number} gespeichert.");
+        return $this->backToObservations($intern, "Tageskarte T{$dailyCard->dayNumber()} gespeichert.");
     }
 
     /**
@@ -66,7 +62,7 @@ class DailyCardController extends Controller
     {
         $dailyCard->update($request->validated());
 
-        return $this->backToObservations($intern, "Tageskarte T{$dailyCard->day_number} gespeichert.");
+        return $this->backToObservations($intern, "Tageskarte T{$dailyCard->dayNumber()} gespeichert.");
     }
 
     /**
@@ -76,9 +72,10 @@ class DailyCardController extends Controller
     {
         Gate::authorize('evaluate', $intern);
 
+        $dayNumber = $dailyCard->dayNumber();
         $dailyCard->delete();
 
-        return $this->backToObservations($intern, "Tageskarte T{$dailyCard->day_number} gelöscht.");
+        return $this->backToObservations($intern, "Tageskarte T{$dayNumber} gelöscht.");
     }
 
     /**
@@ -93,21 +90,6 @@ class DailyCardController extends Controller
             'dailyCard' => $dailyCard,
             'countFields' => DailyCard::COUNT_FIELDS,
         ]);
-    }
-
-    /**
-     * Die kleinste freie Nummer, z. B. 3, wenn T1, T2 und T4 vergeben sind.
-     */
-    private function nextFreeDayNumber(Intern $intern): int
-    {
-        $takenDayNumbers = $intern->dailyCards()->pluck('day_number');
-        $dayNumber = 1;
-
-        while ($takenDayNumbers->contains($dayNumber)) {
-            $dayNumber++;
-        }
-
-        return $dayNumber;
     }
 
     /**

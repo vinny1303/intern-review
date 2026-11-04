@@ -20,8 +20,8 @@ beforeEach(function () {
 
 it('listet die Tageskarten nach Tag und bietet eine neue an', function () {
     $evaluation = Evaluation::factory()->for($this->intern)->create();
-    DailyCard::factory()->for($evaluation)->create(['day_number' => 2, 'observed_on' => '2026-10-20', 'note' => 'Hat nach dem Datenmodell gefragt.']);
-    DailyCard::factory()->for($evaluation)->create(['day_number' => 1, 'observed_on' => '2026-10-19']);
+    DailyCard::factory()->for($evaluation)->create(['observed_on' => '2026-10-20', 'note' => 'Hat nach dem Datenmodell gefragt.']);
+    DailyCard::factory()->for($evaluation)->create(['observed_on' => '2026-10-19']);
 
     $this->actingAs($this->mentor)
         ->get(route('interns.evaluation.observations', $this->intern))
@@ -33,9 +33,9 @@ it('listet die Tageskarten nach Tag und bietet eine neue an', function () {
 it('zeigt unter den Tageskarten die Summen und die Auszählung', function () {
     $evaluation = Evaluation::factory()->for($this->intern)->create();
     DailyCard::factory()->for($evaluation)->withoutObservations()
-        ->create(['day_number' => 1, 'observed_on' => '2026-10-19', 'self_tested_count' => 1, 'needed_push_count' => 1]);
+        ->create(['observed_on' => '2026-10-19', 'self_tested_count' => 1, 'needed_push_count' => 1]);
     DailyCard::factory()->for($evaluation)->withoutObservations()
-        ->create(['day_number' => 2, 'observed_on' => '2026-10-20', 'needed_push_count' => 1]);
+        ->create(['observed_on' => '2026-10-20', 'needed_push_count' => 1]);
 
     $this->actingAs($this->mentor)
         ->get(route('interns.evaluation.observations', $this->intern))
@@ -62,23 +62,38 @@ it('legt die erste Tageskarte samt Bogen an und zählt leere Felder als 0', func
 
     $dailyCard = $this->intern->evaluation->dailyCards->sole();
 
-    expect($dailyCard->day_number)->toBe(1)
+    expect($dailyCard->dayNumber())->toBe(1)
         ->and($dailyCard->observed_on->toDateString())->toBe('2026-10-19')
         ->and($dailyCard->asked_unprompted_count)->toBe(1)
         ->and($dailyCard->self_tested_count)->toBe(0)
         ->and($dailyCard->needed_push_count)->toBe(0);
 });
 
-it('vergibt die kleinste freie Nummer, auch nach dem Löschen einer Karte', function () {
+it('nummeriert die Tageskarten nach dem Datum, auch nach einem nachgetragenen Tag (O31)', function () {
     $evaluation = Evaluation::factory()->for($this->intern)->create();
-    DailyCard::factory()->for($evaluation)->create(['day_number' => 1, 'observed_on' => '2026-10-19']);
-    DailyCard::factory()->for($evaluation)->create(['day_number' => 3, 'observed_on' => '2026-10-21']);
+    DailyCard::factory()->for($evaluation)->create(['observed_on' => '2026-10-19']);
+    DailyCard::factory()->for($evaluation)->create(['observed_on' => '2026-10-21']);
 
+    // der 20.10. wird nachgetragen und ist damit T2, der 21.10. rückt auf T3
     $this->actingAs($this->mentor)
         ->post(route('interns.evaluation.daily-cards.store', $this->intern), ['observed_on' => '2026-10-20'])
         ->assertSessionHas('status', 'Tageskarte T2 gespeichert.');
 
-    expect($evaluation->dailyCards()->pluck('day_number')->all())->toBe([1, 2, 3]);
+    $this->actingAs($this->mentor)
+        ->get(route('interns.evaluation.observations', $this->intern))
+        ->assertSeeInOrder(['T1', '19.10.2026', 'T2', '20.10.2026', 'T3', '21.10.2026']);
+});
+
+it('rückt nach dem Löschen einer Karte die späteren eine Nummer vor', function () {
+    $evaluation = Evaluation::factory()->for($this->intern)->create();
+    $first = DailyCard::factory()->for($evaluation)->create(['observed_on' => '2026-10-19']);
+    $second = DailyCard::factory()->for($evaluation)->create(['observed_on' => '2026-10-20']);
+
+    $this->actingAs($this->mentor)
+        ->delete(route('interns.evaluation.daily-cards.destroy', [$this->intern, $first]))
+        ->assertSessionHas('status', 'Tageskarte T1 gelöscht.');
+
+    expect($second->dayNumber())->toBe(1);
 });
 
 it('nimmt nur ein Datum im Zeitraum des Praktikums an', function (?string $observedOn, string $message) {
@@ -134,7 +149,7 @@ it('kreuzt jedes Kürzel je Tag nur an, statt es zu zählen (O15)', function () 
 
 it('lässt je Datum nur eine Tageskarte zu', function () {
     $evaluation = Evaluation::factory()->for($this->intern)->create();
-    $firstCard = DailyCard::factory()->for($evaluation)->create(['day_number' => 1, 'observed_on' => '2026-10-19']);
+    $firstCard = DailyCard::factory()->for($evaluation)->create(['observed_on' => '2026-10-19']);
 
     $this->actingAs($this->mentor)
         ->post(route('interns.evaluation.daily-cards.store', $this->intern), ['observed_on' => '2026-10-19'])
@@ -164,7 +179,7 @@ it('bietet bei einer Woche nur T1 bis T5 an', function () {
     $evaluation = Evaluation::factory()->for($intern)->create();
 
     foreach (range(1, 5) as $dayNumber) {
-        DailyCard::factory()->for($evaluation)->create(['day_number' => $dayNumber, 'observed_on' => $intern->start_date->copy()->addDays($dayNumber - 1)]);
+        DailyCard::factory()->for($evaluation)->create(['observed_on' => $intern->start_date->copy()->addDays($dayNumber - 1)]);
     }
 
     $this->actingAs($this->mentor)
@@ -185,23 +200,22 @@ it('belegt das Datum mit heute vor, wenn heute im Praktikum liegt', function (st
     $this->actingAs($this->mentor)
         ->get(route('interns.evaluation.daily-cards.create', $this->intern))
         ->assertOk()
-        ->assertSee('Neue Tageskarte T1')
+        ->assertSee('Neue Tageskarte')
         ->assertSee('value="'.$expectedValue.'"', false);
 })->with([
     'heute im Praktikum' => ['2026-10-21', '2026-10-21'],
     'Praktikum vorbei' => ['2026-11-10', ''],
 ]);
 
-it('ändert eine Tageskarte und behält ihre Nummer', function () {
-    $dailyCard = DailyCard::factory()
-        ->for(Evaluation::factory()->for($this->intern))
-        ->withoutObservations()
-        ->create(['day_number' => 4, 'observed_on' => '2026-10-22']);
+it('ändert eine Tageskarte, die Nummer folgt dem neuen Datum', function () {
+    $evaluation = Evaluation::factory()->for($this->intern)->create();
+    DailyCard::factory()->for($evaluation)->create(['observed_on' => '2026-10-21']);
+    $dailyCard = DailyCard::factory()->for($evaluation)->withoutObservations()->create(['observed_on' => '2026-10-20']);
 
     $this->actingAs($this->mentor)
         ->get(route('interns.evaluation.daily-cards.edit', [$this->intern, $dailyCard]))
         ->assertOk()
-        ->assertSee('Tageskarte T4 bearbeiten');
+        ->assertSee('Tageskarte T1 bearbeiten');
 
     $this->actingAs($this->mentor)
         ->put(route('interns.evaluation.daily-cards.update', [$this->intern, $dailyCard]), [
@@ -209,18 +223,18 @@ it('ändert eine Tageskarte und behält ihre Nummer', function () {
             'found_own_errors_count' => '1',
             'note' => 'Hat einen eigenen Fehler gefunden.',
         ])
-        ->assertSessionHas('status', 'Tageskarte T4 gespeichert.');
+        ->assertSessionHas('status', 'Tageskarte T2 gespeichert.');
 
     $dailyCard->refresh();
 
-    expect($dailyCard->day_number)->toBe(4)
+    expect($dailyCard->dayNumber())->toBe(2)
         ->and($dailyCard->observed_on->toDateString())->toBe('2026-10-23')
         ->and($dailyCard->found_own_errors_count)->toBe(1)
         ->and($dailyCard->note)->toBe('Hat einen eigenen Fehler gefunden.');
 });
 
 it('löscht eine Tageskarte', function () {
-    $dailyCard = DailyCard::factory()->for(Evaluation::factory()->for($this->intern))->create(['day_number' => 1]);
+    $dailyCard = DailyCard::factory()->for(Evaluation::factory()->for($this->intern))->create();
 
     $this->actingAs($this->mentor)
         ->delete(route('interns.evaluation.daily-cards.destroy', [$this->intern, $dailyCard]))
@@ -246,7 +260,7 @@ it('findet unter der Adresse des eigenen Praktikanten keine fremde Tageskarte', 
 });
 
 it('lässt einen anderen Betreuer keine Tageskarte anlegen, ändern oder löschen', function () {
-    $dailyCard = DailyCard::factory()->for(Evaluation::factory()->for($this->intern))->create(['day_number' => 1, 'observed_on' => '2026-10-19']);
+    $dailyCard = DailyCard::factory()->for(Evaluation::factory()->for($this->intern))->create(['observed_on' => '2026-10-19']);
     $otherMentor = User::factory()->for($this->mentor->department)->create();
 
     $this->actingAs($otherMentor)

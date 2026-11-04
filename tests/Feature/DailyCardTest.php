@@ -10,19 +10,20 @@ use Illuminate\Database\QueryException;
  * Eine Karte je Beobachtungstag, sie gehört zum Bogen wie die Einzelnoten.
  */
 
-it('ordnet die Tageskarten dem Bogen zu, sortiert nach Tag', function () {
+it('ordnet die Tageskarten dem Bogen zu, sortiert nach Datum', function () {
     $evaluation = Evaluation::factory()->create();
-    DailyCard::factory()->for($evaluation)->create(['day_number' => 2]);
-    DailyCard::factory()->for($evaluation)->create(['day_number' => 1]);
+    DailyCard::factory()->for($evaluation)->create(['observed_on' => '2026-10-20']);
+    DailyCard::factory()->for($evaluation)->create(['observed_on' => '2026-10-19']);
 
-    expect($evaluation->dailyCards->pluck('day_number')->all())->toBe([1, 2]);
+    expect($evaluation->dailyCards->map(fn (DailyCard $card): string => $card->observed_on->toDateString())->all())
+        ->toBe(['2026-10-19', '2026-10-20']);
 });
 
-it('erlaubt jeden Tag nur einmal je Bogen', function () {
+it('erlaubt jedes Datum nur einmal je Bogen', function () {
     $evaluation = Evaluation::factory()->create();
-    DailyCard::factory()->for($evaluation)->create(['day_number' => 1]);
+    DailyCard::factory()->for($evaluation)->create(['observed_on' => '2026-10-19']);
 
-    DailyCard::factory()->for($evaluation)->create(['day_number' => 1]);
+    DailyCard::factory()->for($evaluation)->create(['observed_on' => '2026-10-19']);
 })->throws(QueryException::class);
 
 it('löscht die Tageskarten mit dem Praktikanten und seinem Bogen', function () {

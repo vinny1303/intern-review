@@ -20,8 +20,8 @@ class DailyCardFactory extends Factory
     {
         return [
             'evaluation_id' => Evaluation::factory(),
-            'day_number' => fake()->unique()->numberBetween(1, 10),
-            'observed_on' => fake()->dateTimeBetween('-2 weeks', 'now'),
+            // je Bogen jedes Datum nur einmal, deshalb verschiedene Tage
+            'observed_on' => today()->subDays(fake()->unique()->numberBetween(0, 60))->toDateString(),
             'asked_unprompted_count' => fake()->numberBetween(0, 1),
             'self_tested_count' => fake()->numberBetween(0, 1),
             'needed_push_count' => fake()->numberBetween(0, 1),

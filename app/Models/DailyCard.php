@@ -10,7 +10,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
     'evaluation_id',
-    'day_number',
     'observed_on',
     'asked_unprompted_count',
     'self_tested_count',
@@ -65,7 +64,6 @@ class DailyCard extends Model
     protected function casts(): array
     {
         return [
-            'day_number' => 'integer',
             'observed_on' => 'date',
             'asked_unprompted_count' => 'integer',
             'self_tested_count' => 'integer',
@@ -74,6 +72,20 @@ class DailyCard extends Model
             'found_own_errors_count' => 'integer',
             'extra_initiative_count' => 'integer',
         ];
+    }
+
+    /**
+     * Die Nummer der Karte, T1, T2, …: die wievielte Karte des Bogens, nach Datum sortiert (O31).
+     *
+     * Gespeichert wird sie nicht. Trägt der Betreuer einen früheren Tag nach, rücken die späteren
+     * Karten einfach eine Nummer weiter. In Listen reicht die Zeilennummer, hier wird für eine
+     * einzelne Karte gezählt, wie viele Karten bis zu ihrem Datum da sind.
+     */
+    public function dayNumber(): int
+    {
+        return self::where('evaluation_id', $this->evaluation_id)
+            ->whereDate('observed_on', '<=', $this->observed_on)
+            ->count();
     }
 
     /**

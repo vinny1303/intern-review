@@ -73,13 +73,13 @@ class Evaluation extends Model
     }
 
     /**
-     * Die Tageskarten der Belegkarte, nach Tag sortiert (T1, T2, …).
+     * Die Tageskarten der Belegkarte, nach Datum sortiert. Die Reihenfolge ergibt die Nummern T1, T2, … (O31).
      *
      * @return HasMany<DailyCard, $this>
      */
     public function dailyCards(): HasMany
     {
-        return $this->hasMany(DailyCard::class)->orderBy('day_number');
+        return $this->hasMany(DailyCard::class)->orderBy('observed_on');
     }
 
     /**

@@ -162,7 +162,6 @@ class InternSeeder extends Seeder
         foreach ($days as $index => [$askedUnprompted, $selfTested, $neededPush, $talkedToColleagues, $foundOwnErrors, $extraInitiative, $note]) {
             DailyCard::create([
                 'evaluation_id' => $evaluation->id,
-                'day_number' => $index + 1,
                 'observed_on' => $startDate->copy()->addWeekdays($index),
                 'asked_unprompted_count' => $askedUnprompted,
                 'self_tested_count' => $selfTested,

@@ -135,8 +135,8 @@ it('speichert nichts, sobald die Bewertung abgeschlossen ist', function () {
 
 it('lehnt einen Zeitraum ab, außerhalb dessen schon Tageskarten liegen', function (array $changes, string $message) {
     $evaluation = Evaluation::factory()->for($this->intern)->create();
-    DailyCard::factory()->for($evaluation)->create(['day_number' => 1, 'observed_on' => '2026-11-02']);
-    DailyCard::factory()->for($evaluation)->create(['day_number' => 2, 'observed_on' => '2026-11-10']);
+    DailyCard::factory()->for($evaluation)->create(['observed_on' => '2026-11-02']);
+    DailyCard::factory()->for($evaluation)->create(['observed_on' => '2026-11-10']);
 
     updateIntern($this->head, $this->intern, $changes)->assertSessionHasErrors(['daily_cards' => $message]);
 
@@ -159,7 +159,7 @@ it('lehnt einen Zeitraum ab, außerhalb dessen schon Tageskarten liegen', functi
 it('lehnt eine kürzere Dauer ab, wenn es schon mehr Tageskarten gibt, als sie erlaubt', function () {
     $evaluation = Evaluation::factory()->for($this->intern)->create();
     foreach (['2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05', '2026-11-06', '2026-11-07'] as $index => $date) {
-        DailyCard::factory()->for($evaluation)->create(['day_number' => $index + 1, 'observed_on' => $date]);
+        DailyCard::factory()->for($evaluation)->create(['observed_on' => $date]);
     }
 
     updateIntern($this->head, $this->intern, ['internship_duration_id' => $this->oneWeek->id])
@@ -168,7 +168,7 @@ it('lehnt eine kürzere Dauer ab, wenn es schon mehr Tageskarten gibt, als sie e
 
 it('lässt den Zeitraum ändern, wenn alle Tageskarten darin bleiben', function () {
     $evaluation = Evaluation::factory()->for($this->intern)->create();
-    DailyCard::factory()->for($evaluation)->create(['day_number' => 1, 'observed_on' => '2026-11-04']);
+    DailyCard::factory()->for($evaluation)->create(['observed_on' => '2026-11-04']);
 
     updateIntern($this->head, $this->intern, ['start_date' => '2026-11-04'])->assertSessionHasNoErrors();
 });

@@ -37,7 +37,8 @@
             <tbody>
                 @foreach ($dailyCards as $dailyCard)
                     <tr>
-                        <td>T{{ $dailyCard->day_number }}</td>
+                        {{-- nach Datum sortiert, die Zeilennummer ist die Nummer der Karte (O31) --}}
+                        <td>T{{ $loop->iteration }}</td>
                         <td>{{ $dailyCard->observed_on->format('d.m.Y') }}</td>
                         @foreach (array_keys($countFields) as $field)
                             <td>{{ $dailyCard->$field ? '✔' : '–' }}</td>
@@ -46,7 +47,7 @@
                         <td class="whitespace-nowrap">
                             <a href="{{ route('interns.evaluation.daily-cards.edit', [$intern, $dailyCard]) }}">Bearbeiten</a>
                             <form method="POST" action="{{ route('interns.evaluation.daily-cards.destroy', [$intern, $dailyCard]) }}" class="ml-3 inline"
-                                  onsubmit="return confirm('Tageskarte T{{ $dailyCard->day_number }} wirklich löschen?')">
+                                  onsubmit="return confirm('Tageskarte T{{ $loop->iteration }} wirklich löschen?')">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="mt-0 bg-transparent p-0 text-red-700 underline hover:bg-transparent hover:text-red-900">Löschen</button>

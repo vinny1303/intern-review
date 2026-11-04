@@ -693,7 +693,7 @@ function evaluationResultWithDailyCards(array $dailyCards): EvaluationResult
     $evaluation = Evaluation::factory()->for(Intern::factory()->for($internshipType))->create();
 
     foreach ($dailyCards as $index => $counts) {
-        DailyCard::factory()->for($evaluation)->withoutObservations()->create(['day_number' => $index + 1, ...$counts]);
+        DailyCard::factory()->for($evaluation)->withoutObservations()->create([...$counts]);
     }
 
     return new EvaluationResult($evaluation->load('dailyCards'), $internshipType);

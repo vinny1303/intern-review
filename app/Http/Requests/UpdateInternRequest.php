@@ -47,7 +47,8 @@ class UpdateInternRequest extends StoreInternRequest
                     return;
                 }
 
-                $dailyCards = $this->intern()->dailyCards()->orderBy('day_number')->get();
+                // nach Datum sortiert, der Platz in der Liste ist die Nummer T1, T2, … (O31)
+                $dailyCards = $this->intern()->dailyCards()->orderBy('observed_on')->get()->values();
 
                 if ($dailyCards->count() > $duration->maxDailyCards()) {
                     $validator->errors()->add(
@@ -66,7 +67,7 @@ class UpdateInternRequest extends StoreInternRequest
 
                 if ($cardsOutside->isNotEmpty()) {
                     $list = $cardsOutside
-                        ->map(fn (DailyCard $card): string => "T{$card->day_number} ({$card->observed_on->format('d.m.Y')})")
+                        ->map(fn (DailyCard $card, int $index): string => 'T'.($index + 1)." ({$card->observed_on->format('d.m.Y')})")
                         ->join(', ', ' und ');
 
                     $validator->errors()->add('daily_cards', $cardsOutside->count() === 1

@@ -1,4 +1,5 @@
-@php($heading = $dailyCard->exists ? 'Tageskarte T'.$dailyCard->day_number.' bearbeiten' : 'Neue Tageskarte T'.$dailyCard->day_number)
+{{-- Die Nummer ergibt sich aus dem Datum (O31). Bei einer neuen Karte steht sie erst nach dem Speichern fest. --}}
+@php($heading = $dailyCard->exists ? 'Tageskarte T'.$dailyCard->dayNumber().' bearbeiten' : 'Neue Tageskarte')
 
 <x-layout :title="$heading.': '.$intern->full_name">
     <p><a href="{{ route('interns.evaluation.observations', $intern) }}">← Zurück zur Belegkarte</a></p>
