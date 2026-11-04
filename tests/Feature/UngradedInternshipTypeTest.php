@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\CriterionArea;
+use App\Enums\EvaluationStatus;
 use App\Models\Criterion;
 use App\Models\Department;
 use App\Models\Evaluation;
@@ -81,3 +82,46 @@ it('lässt die Schnitte leer, auch wenn noch Noten gespeichert sind', function (
         ->assertSee('Ohne Noten')
         ->assertDontSee('4,00');
 });
+
+/*
+ * O39: Bei Zielgruppen ohne Noten gibt es keine Empfehlung (08, S. 6 f.; 10, Nachtrag 28.09.).
+ * Statt der Begründung trägt der Betreuer die Beobachtung ein, drei Sätze wie im Kurzbogen.
+ */
+
+it('zeigt auf der Seite Entscheidung statt der Empfehlung „entfällt“ und fragt nach der Beobachtung', function () {
+    $this->actingAs($this->mentor)
+        ->get(route('interns.evaluation.decision', $this->intern))
+        ->assertOk()
+        ->assertSee('Diese Zielgruppe hat keine Noten.')
+        ->assertSeeInOrder(['Empfehlung:', 'entfällt für diese Zielgruppe'])
+        ->assertSee('<label for="justification">Beobachtung</label>', false)
+        ->assertDontSee('id="recommendation"', false)
+        ->assertDontSee('Ein Grenzfall');
+})->todo();
+
+it('schließt ohne Empfehlung ab, sobald die Beobachtung eingetragen ist', function () {
+    $this->actingAs($this->mentor)
+        ->put(route('interns.evaluation.submit', $this->intern), ['justification' => 'Interessiert. Versteht schnell. Fragt viel nach.'])
+        ->assertRedirect(route('interns.evaluation.show', $this->intern));
+
+    expect($this->intern->evaluation()->sole())
+        ->status->toBe(EvaluationStatus::Submitted)
+        ->recommendation->toBeNull();
+})->todo();
+
+it('verlangt zum Abschließen die Beobachtung', function () {
+    $this->actingAs($this->mentor)
+        ->put(route('interns.evaluation.submit', $this->intern), ['justification' => ''])
+        ->assertSessionHasErrors(['justification' => 'Zum Abschließen bitte die Beobachtung eintragen.']);
+})->todo();
+
+it('nimmt bei Zielgruppen ohne Noten keine Empfehlung an', function (string $routeName) {
+    $this->actingAs($this->mentor)
+        ->put(route($routeName, $this->intern), ['recommendation' => 'pursue', 'justification' => 'Interessiert. Versteht schnell. Fragt viel nach.'])
+        ->assertSessionHasErrors(['recommendation' => 'Diese Zielgruppe hat keine Empfehlung.']);
+
+    expect($this->intern->evaluation?->recommendation)->toBeNull();
+})->with([
+    'Speichern' => 'interns.evaluation.decision.update',
+    'Abschließen' => 'interns.evaluation.submit',
+])->todo();
