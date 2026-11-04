@@ -37,7 +37,9 @@ class SubmitEvaluationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'recommendation' => ['required', Rule::enum(EvaluationRecommendation::class)->only(EvaluationRecommendation::decisions())],
+            'recommendation' => $this->isGraded()
+                ? ['required', Rule::enum(EvaluationRecommendation::class)->only(EvaluationRecommendation::decisions())]
+                : ['prohibited'],
             'justification' => ['required', 'string', 'max:2000'],
         ];
     }
@@ -52,8 +54,16 @@ class SubmitEvaluationRequest extends FormRequest
         return [
             'recommendation.required' => 'Zum Abschließen bitte entscheiden: weiterverfolgen oder nicht weiterverfolgen.',
             'recommendation.enum' => 'Bitte eine der vorgegebenen Empfehlungen wählen.',
-            'justification.required' => 'Zum Abschließen bitte die Empfehlung begründen.',
+            'recommendation.prohibited' => 'Diese Zielgruppe hat keine Empfehlung',
+            'justification.required' => $this->isGraded()
+                ? 'Zum Abschließen bitte die Empfehlung begründen.'
+                : 'Zum Abschließen bitte die Beobachtung eintragen.',
             'justification.max' => 'Die Begründung darf höchstens 2000 Zeichen lang sein.',
         ];
+    }
+
+    private function isGraded(): bool
+    {
+        return $this->route('intern')->internshipType->is_graded;
     }
 }
