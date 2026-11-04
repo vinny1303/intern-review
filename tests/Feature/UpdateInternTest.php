@@ -1,6 +1,10 @@
 <?php
 
+use App\Enums\CriterionArea;
+use App\Enums\EvaluationRecommendation;
 use App\Enums\EvaluationStatus;
+use App\Enums\EvaluationThreshold;
+use App\Enums\InternshipTypeThresholdRule;
 use App\Models\Criterion;
 use App\Models\DailyCard;
 use App\Models\Department;
@@ -121,6 +125,25 @@ it('sagt bei einer Zielgruppe ohne Noten, dass die eingetragenen Noten nicht meh
 
     // gelöscht wird nichts, falls die Zielgruppe zurückgeändert wird
     expect($evaluation->scores()->count())->toBe(1);
+});
+
+it('rechnet nach dem Wechsel der Zielgruppe mit deren Schwellenregel', function () {
+    // überall 3: nach der Festanstellungs-Regel zu wenig (fachlich unter 3,5, keine 4), nach der Azubi-Regel genug (ab 3)
+    $evaluation = Evaluation::factory()->for($this->intern)->create();
+    foreach ([CriterionArea::Technical, CriterionArea::Technical, CriterionArea::Personal] as $area) {
+        Score::factory()->for($evaluation)->for(Criterion::factory()->state(['area' => $area]))->create(['grade' => 3]);
+    }
+
+    expect($this->intern->evaluationResult())
+        ->threshold()->toBe(EvaluationThreshold::NotMet)
+        ->proposal()->toBe(EvaluationRecommendation::Open);
+
+    $apprentice = InternshipType::factory()->create(['threshold_rule' => InternshipTypeThresholdRule::Apprentice]);
+    updateIntern($this->head, $this->intern, ['internship_type_id' => $apprentice->id])->assertSessionHasNoErrors();
+
+    expect($this->intern->fresh()->evaluationResult())
+        ->threshold()->toBe(EvaluationThreshold::Met)
+        ->proposal()->toBe(EvaluationRecommendation::Pursue);
 });
 
 it('speichert nichts, sobald die Bewertung abgeschlossen ist', function () {
