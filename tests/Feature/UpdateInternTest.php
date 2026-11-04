@@ -15,7 +15,6 @@ use Illuminate\Testing\TestResponse;
 /*
  * Kopfdaten bearbeiten (F2): nur der Leiter der Abteilung, nur solange die Bewertung in Arbeit ist (O7).
  * Ändern sich Zeitraum oder Dauer, müssen die vorhandenen Tageskarten noch passen.
- * Noch als todo markiert, was InternPolicy::update oder InternController::update braucht: Sind beide fertig, ->todo() entfernen.
  */
 
 beforeEach(function () {
@@ -44,7 +43,7 @@ it('lässt den Leiter bearbeiten, solange die Bewertung in Arbeit ist', function
 })->with([
     'noch keine Bewertung' => null,
     'in Arbeit' => EvaluationStatus::InProgress,
-])->todo();
+]);
 
 it('sperrt den Praktikanten, sobald die Bewertung abgeschlossen ist', function (EvaluationStatus $status) {
     Evaluation::factory()->for($this->intern)->create(['status' => $status]);
@@ -66,7 +65,7 @@ it('zeigt dem Leiter in den Kopfdaten einen Link zum Bearbeiten', function () {
     $this->actingAs($this->head)
         ->get(route('interns.evaluation.show', $this->intern))
         ->assertSee(route('interns.edit', $this->intern));
-})->todo();
+});
 
 it('zeigt dem Betreuer keinen Link zum Bearbeiten', function () {
     $this->actingAs($this->mentor)
@@ -81,7 +80,7 @@ it('zeigt das Formular mit den bisherigen Werten', function () {
         ->assertOk()
         ->assertSee('value="Anna"', false)
         ->assertSee('value="2026-11-02"', false);
-})->todo();
+});
 
 // --- Speichern (InternController::update) ---
 
@@ -93,7 +92,7 @@ it('speichert die geänderten Kopfdaten', function () {
     expect($this->intern->fresh())
         ->first_name->toBe('Anne')
         ->tool->toBe('PHP');
-})->todo();
+});
 
 it('rechnet bis neu aus, wenn sich von oder Dauer ändern', function (array $changes, string $expectedEndDate) {
     updateIntern($this->head, $this->intern, $changes)->assertSessionHasNoErrors();
@@ -102,7 +101,7 @@ it('rechnet bis neu aus, wenn sich von oder Dauer ändern', function (array $cha
 })->with([
     'kürzere Dauer' => [fn () => ['internship_duration_id' => $this->oneWeek->id], '2026-11-08'],
     'späterer Beginn' => [['start_date' => '2026-11-09'], '2026-11-22'],
-])->todo();
+]);
 
 it('übernimmt beim Wechsel zum Praxissemester das eingetragene bis', function () {
     updateIntern($this->head, $this->intern, [
@@ -111,7 +110,7 @@ it('übernimmt beim Wechsel zum Praxissemester das eingetragene bis', function (
     ])->assertSessionHasNoErrors();
 
     expect($this->intern->fresh()->end_date->toDateString())->toBe('2026-12-20');
-})->todo();
+});
 
 it('sagt bei einer Zielgruppe ohne Noten, dass die eingetragenen Noten nicht mehr zählen', function () {
     $evaluation = Evaluation::factory()->for($this->intern)->create();
@@ -122,7 +121,7 @@ it('sagt bei einer Zielgruppe ohne Noten, dass die eingetragenen Noten nicht meh
 
     // gelöscht wird nichts, falls die Zielgruppe zurückgeändert wird
     expect($evaluation->scores()->count())->toBe(1);
-})->todo();
+});
 
 it('speichert nichts, sobald die Bewertung abgeschlossen ist', function () {
     Evaluation::factory()->for($this->intern)->create(['status' => EvaluationStatus::Submitted]);
@@ -155,7 +154,7 @@ it('lehnt einen Zeitraum ab, außerhalb dessen schon Tageskarten liegen', functi
         ['start_date' => '2026-11-16'],
         'Die Tageskarten T1 (02.11.2026) und T2 (10.11.2026) lägen außerhalb des neuen Zeitraums. Der Betreuer muss sie zuerst auf der Seite Belegkarte ändern oder löschen.',
     ],
-])->todo();
+]);
 
 it('lehnt eine kürzere Dauer ab, wenn es schon mehr Tageskarten gibt, als sie erlaubt', function () {
     $evaluation = Evaluation::factory()->for($this->intern)->create();
@@ -165,14 +164,14 @@ it('lehnt eine kürzere Dauer ab, wenn es schon mehr Tageskarten gibt, als sie e
 
     updateIntern($this->head, $this->intern, ['internship_duration_id' => $this->oneWeek->id])
         ->assertSessionHasErrors(['daily_cards' => 'Es gibt schon 6 Tageskarten, bei 1 Woche sind höchstens 5 möglich. Der Betreuer muss zuerst welche auf der Seite Belegkarte löschen.']);
-})->todo();
+});
 
 it('lässt den Zeitraum ändern, wenn alle Tageskarten darin bleiben', function () {
     $evaluation = Evaluation::factory()->for($this->intern)->create();
     DailyCard::factory()->for($evaluation)->create(['day_number' => 1, 'observed_on' => '2026-11-04']);
 
     updateIntern($this->head, $this->intern, ['start_date' => '2026-11-04'])->assertSessionHasNoErrors();
-})->todo();
+});
 
 /**
  * Schickt das Formular "Kopfdaten bearbeiten" ab: die bisherigen Werte, einzelne geändert.

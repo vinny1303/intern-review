@@ -15,7 +15,7 @@ Vorgabe aus der Praxisaufgabe (Stand 20.10.2026): Ein Schritt nach dem anderen, 
 | 1 | Projekt aufsetzen, Datenbank einrichten | Startseite ist im Browser | ✔ |
 | 2 | Anmeldung, zwei Rollen | Du kannst dich an- und abmelden | ✔ |
 | 3 | Stammdaten Zielgruppen und Dauern | Beide erscheinen als Auswahl | ✔ Zielgruppen (3 von 5) und Dauern (1, 2, 3, 9 Wochen). Im Browser noch nachsehen. |
-| 4 | Praktikant anlegen, Liste, Detailansicht | Ein Praktikant lässt sich anlegen und wiederfinden | ✔ Das Bearbeiten der Kopfdaten fehlt noch (F2). |
+| 4 | Praktikant anlegen, Liste, Detailansicht | Ein Praktikant lässt sich anlegen und wiederfinden | ✔ Anlegen und Bearbeiten der Kopfdaten (F2). |
 | 5 | Noten erfassen | Sechzehn Kriterien lassen sich setzen, n.b. eingeschlossen | ✔ 15 von Hand, der Prüfblick rechnet sich und lässt sich überschreiben. |
 | 6 | Die drei Schnitte | n.b. verändert den Schnitt nicht | ✔ `EvaluationResult::average()`, sichtbar auf der Bogen-Übersicht und in der Matrix. Der Prüfblick fehlt noch (Schritt 8). |
 | 7 | Belegkarte, Tageskarte | Summen und die beiden Kennzahlen stimmen | ✔ Tageskarten anlegen, ändern, löschen. Summen, TE-Anteil und AN je Tag stimmen bei der Beispielzeile mit der Excel überein. Es fehlen noch „Auszählung nicht belastbar unter 4 Beobachtungstagen“ (O20, O21) und die Wochenkarten (Schritt 14). |
@@ -327,11 +327,35 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
   - `ensureCalibrationApplies()` prüft den Eichteil (`has_calibration`), nicht die Noten (`is_graded`). Die beiden fallen nur beim Schülerpraktikum zusammen.
 - **Stand:** 272 Tests, 267 grün, 5 als todo (Zielgruppen ohne Noten).
 
-### 03.11.2026: Zielgruppen ohne Noten fertig, O37
+### 03.11.2026: Zielgruppen ohne Noten, Kopfdaten bearbeiten (F2), O37
 
 - **Zielgruppen ohne Noten fertig:** Die Seite Einzelnoten prüft jetzt mit `ensureGradingApplies()` (selbst geschrieben) auf `is_graded`, die Seite Eichteil weiter mit `ensureCalibrationApplies()` auf `has_calibration`. Jede Seite hat genau die Prüfung, die zu ihr passt. Beim Schülerpraktikum gibt es keine Einzelnoten (404), die Übersicht zeigt „entfällt“, und die Schnitte bleiben leer, auch wenn noch Noten gespeichert sind. Der Azubi-Anwärter (Noten ja, Eichteil nein) hat seine Einzelnoten wieder.
 - **Stolperstein:** Zwei Prüfungen hintereinander heißen „und“. Mit Eichteil- und Noten-Prüfung auf der Seite Einzelnoten kam bei drei von vier Zielgruppen zufällig das Richtige heraus, nur beim Azubi-Anwärter nicht. Den Fall deckt jetzt ein eigener Test ab.
 - **Tageskarten in der Zukunft** als offener Punkt O37 für den Betreuer: Zurzeit geht jeder Tag im Praktikum, auch morgen. Vorschlag: nur bis heute, nachtragen bleibt möglich. Je Tag gibt es schon jetzt höchstens eine Karte.
 - **O36 war doppelt vergeben** (zwei Zeilen zur selben Frage). Zusammengelegt.
-- **Stand:** 272 Tests grün, keine mehr als todo.
+- **Kopfdaten bearbeiten (F2):** Der Leiter ändert Name, Zielgruppe, Zeitraum, Betreuer, Aufgaben und Werkzeug, solange die Bewertung in Arbeit ist (O7). Anlegen und Bearbeiten nutzen dasselbe Formular. Es gelten dieselben Regeln wie beim Anlegen, dazu:
+  - Liegen vorhandene Tageskarten außerhalb des neuen Zeitraums, oder gibt es mehr, als die neue Dauer erlaubt, wird nicht gespeichert. Die Meldung nennt die Karten. Ändern kann sie nur der Betreuer. Automatisch löschen würde seine Beobachtungen still entfernen.
+  - Die Zielgruppe darf sich ändern, auch wenn schon Noten gesetzt sind. Hat sie keine Noten, sagt die Meldung, dass sie nicht mehr zählen. Gelöscht werden sie nicht.
+- **Selbst geschrieben:** `InternPolicy::update()` und `InternController::update()`. Von mir: Formular, `UpdateInternRequest` mit der Prüfung der Tageskarten, Link, Tests. Die zweite Bedingung der Policy (`isLocked()`) und ein Wort in der Meldung habe ich eingesetzt.
+- **Stolpersteine:**
+  - Beim Bearbeiten ist das alte „bis“ schon da. `??=` wie beim Anlegen rechnet dann nichts neu aus.
+  - `fill()`, dann `load()`, dann rechnen, dann `save()`: so wird nur einmal gespeichert, und es wird mit der neuen Zielgruppe und Dauer gerechnet.
+  - Die Bewertung hängt am Praktikanten (`$intern->evaluation`), nicht am Benutzer.
+  - `! $x !== Wert` dreht erst `$x` um und vergleicht dann einen Wahrheitswert mit dem Enum. Das ist immer „ungleich“.
+  - `internshipType` ohne Klammern ist die Zielgruppe selbst, `scores()` mit Klammern die Abfrage. `exists()` fragt nur, ob es Noten gibt, statt alle zu laden.
+- **Ein alter Test war zu streng:** Er verlangte, dass der Leiter auf der Übersicht nirgends „Bearbeiten“ sieht. Jetzt prüft er, dass die Links zu den Abschnitten der Bewertung fehlen (O3). Den Link zu den Kopfdaten darf er sehen.
+- **Stand:** 291 Tests grün.
+
+### 04.11.2026: Vorbereitung auf das Gespräch, Tageskarten nicht in der Zukunft
+
+- **Offene Punkte für das Gespräch mit dem Betreuer durchgegangen** und dafür in den Unterlagen nachgelesen:
+  - O17: D und S stehen nur als Spaltenköpfe der Reviewbefunde auf der Wochenkarte (09), erklärt sind nur F, T, A und W. Die Erklärung stünde in Dokument 26, das fehlt.
+  - O20 ist entschieden, aber noch nicht gebaut. Welche Noten n.b. werden, hängt an O21.
+  - PS2 (Bestandsprojekt aufsetzen, Woche 3) und das Gate nach Woche 2 betreffen nur das Praxissemester. Die Anwendung führt dort bisher nur die Endfassung (O1, Kür).
+  - O28: Vorschlag für das Gespräch: Auch der Azubi-Anwärter bekommt den Eichteil. Dann haben alle Zielgruppen mit Noten einen Prüfblick, und die Beispielzeile käme wie in der Excel auf 3,14 (O27).
+  - O29: Die Anwendung zeigt ohne Schnitt persönlich „nicht erfüllt“, die Excel wegen `"" >= 3` „erfüllt“.
+  - Schülerpraktikum und Orientierung: kein n.b.-Limit, weil es keine Noten gibt. Kurzbogen und „keine Empfehlung“ bildet die Anwendung noch nicht ab.
+- **O31 entschieden:** Die Nummer der Tageskarte bleibt die Reihenfolge des Anlegens.
+- **O37 entschieden und umgesetzt:** Tageskarten für heute und frühere Tage im Praktikum (nachtragen erlaubt), nicht für die Zukunft. Regel `before:tomorrow` statt eines zweiten `before_or_equal`, damit die Meldung nicht mit der zum Ende des Praktikums zusammenfällt. Im Formular endet die Auswahl beim Datum mit heute.
+- **Stand:** 292 Tests grün.
 

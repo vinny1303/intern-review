@@ -75,7 +75,7 @@ class InternController extends Controller
         $intern->fill($request->validated());
         $intern->load(['internshipType', 'internshipDuration']);
 
-        $message = 'Kopfdaten gesichert.';
+        $message = 'Kopfdaten gespeichert.';
 
         if (! $intern->internshipType->requires_end_date) {
             $intern->end_date = $intern->internshipDuration->lastDayFrom($intern->start_date);
