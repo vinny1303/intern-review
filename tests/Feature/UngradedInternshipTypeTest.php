@@ -97,7 +97,7 @@ it('zeigt auf der Seite Entscheidung statt der Empfehlung „entfällt“ und fr
         ->assertSee('<label for="justification">Beobachtung</label>', false)
         ->assertDontSee('id="recommendation"', false)
         ->assertDontSee('Ein Grenzfall');
-})->todo();
+});
 
 it('schließt ohne Empfehlung ab, sobald die Beobachtung eingetragen ist', function () {
     $this->actingAs($this->mentor)
@@ -107,13 +107,13 @@ it('schließt ohne Empfehlung ab, sobald die Beobachtung eingetragen ist', funct
     expect($this->intern->evaluation()->sole())
         ->status->toBe(EvaluationStatus::Submitted)
         ->recommendation->toBeNull();
-})->todo();
+});
 
 it('verlangt zum Abschließen die Beobachtung', function () {
     $this->actingAs($this->mentor)
         ->put(route('interns.evaluation.submit', $this->intern), ['justification' => ''])
         ->assertSessionHasErrors(['justification' => 'Zum Abschließen bitte die Beobachtung eintragen.']);
-})->todo();
+});
 
 it('nimmt bei Zielgruppen ohne Noten keine Empfehlung an', function (string $routeName) {
     $this->actingAs($this->mentor)
