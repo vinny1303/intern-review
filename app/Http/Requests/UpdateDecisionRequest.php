@@ -38,7 +38,9 @@ class UpdateDecisionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'recommendation' => ['nullable', Rule::enum(EvaluationRecommendation::class)->only(EvaluationRecommendation::decisions())],
+             'recommendation' => $this->isGraded()
+                ? ['nullable', Rule::enum(EvaluationRecommendation::class)->only(EvaluationRecommendation::decisions())]
+                : ['prohibited'],
             'justification' => ['nullable', 'string', 'max:2000', 'required_with:recommendation'],
         ];
     }

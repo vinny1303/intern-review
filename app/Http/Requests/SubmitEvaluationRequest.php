@@ -54,7 +54,7 @@ class SubmitEvaluationRequest extends FormRequest
         return [
             'recommendation.required' => 'Zum Abschließen bitte entscheiden: weiterverfolgen oder nicht weiterverfolgen.',
             'recommendation.enum' => 'Bitte eine der vorgegebenen Empfehlungen wählen.',
-            'recommendation.prohibited' => 'Diese Zielgruppe hat keine Empfehlung',
+            'recommendation.prohibited' => 'Diese Zielgruppe hat keine Empfehlung.',
             'justification.required' => $this->isGraded()
                 ? 'Zum Abschließen bitte die Empfehlung begründen.'
                 : 'Zum Abschließen bitte die Beobachtung eintragen.',
