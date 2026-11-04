@@ -44,7 +44,14 @@
                         @endforeach
                         <td><x-threshold :value="$result->isFinal() ? $result->threshold()
                             : null" /></td>
-                        <td><x-recommendation :value="$intern->evaluation?->recommendation" /></td>
+                        {{-- Ohne Noten gibt es keine Empfehlung (O39), grau wie „entfällt“ bei der Schwelle --}}
+                        <td>
+                            @if ($intern->internshipType->is_graded)
+                                <x-recommendation :value="$intern->evaluation?->recommendation" />
+                            @else
+                                <span class="text-gray-500">entfällt</span>
+                            @endif
+                        </td>
                         <td><x-reliability :value="$result->isFinal() ? $result->reliability()
                             : null" /></td>
                         @if ($showMentorColumn)

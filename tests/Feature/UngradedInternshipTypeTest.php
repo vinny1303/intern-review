@@ -139,3 +139,23 @@ it('zeigt dem Leiter bei der Endabnahme die Beobachtung statt Vorschlag und Empf
         ->assertDontSee('Vorschlag:')
         ->assertDontSee('Empfehlung:');
 });
+
+it('zeigt in der Matrix bei der Empfehlung „entfällt“', function () {
+    // in Arbeit: Schwelle und Belastbar? stehen noch als Strich da, „entfällt“ kommt nur von der Empfehlung
+    $this->actingAs($this->mentor)
+        ->get(route('matrix'))
+        ->assertSee('<span class="text-gray-500">entfällt</span>', false);
+});
+
+it('zeigt auf der Übersicht, ob die Beobachtung eingetragen ist', function () {
+    $this->actingAs($this->mentor)
+        ->get(route('interns.evaluation.show', $this->intern))
+        ->assertSee('noch keine Beobachtung')
+        ->assertDontSee('noch nicht entschieden');
+
+    Evaluation::factory()->for($this->intern)->create(['justification' => 'Interessiert. Versteht schnell. Fragt viel nach.']);
+
+    $this->actingAs($this->mentor)
+        ->get(route('interns.evaluation.show', $this->intern))
+        ->assertSee('Beobachtung eingetragen');
+});

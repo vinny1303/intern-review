@@ -65,7 +65,7 @@ class EvaluationController extends Controller
                     'status' => $intern->internshipType->is_graded ? $this->scoresStatus($evaluation) : 'entfällt für diese Zielgruppe',
                     'route' => $intern->internshipType->is_graded ? 'interns.evaluation.scores' : null,
                 ],
-                ['title' => 'Entscheidung', 'status' => $this->decisionStatus($evaluation), 'route' => 'interns.evaluation.decision'],
+                ['title' => 'Entscheidung', 'status' => $this->decisionStatus($intern), 'route' => 'interns.evaluation.decision'],
             ],
         ]);
     }
@@ -421,15 +421,25 @@ class EvaluationController extends Controller
 
     /**
      * Stand der Entscheidung, z. B. "Empfehlung: weiterverfolgen · Endabnahme am 25.09.2026".
+     *
+     * Ohne Noten gibt es keine Empfehlung (O39). Dann zählt, ob die Beobachtung eingetragen ist.
      */
-    private function decisionStatus(?Evaluation $evaluation): string
+    private function decisionStatus(Intern $intern): string
     {
+        $evaluation = $intern->evaluation;
+        $isGraded = $intern->internshipType->is_graded;
+
         $parts = array_filter([
-            $evaluation?->recommendation ? 'Empfehlung: '.$evaluation->recommendation->label() : null,
+            $isGraded && $evaluation?->recommendation ? 'Empfehlung: '.$evaluation->recommendation->label() : null,
+            ! $isGraded && filled($evaluation?->justification) ? 'Beobachtung eingetragen' : null,
             $evaluation?->final_review_date ? 'Endabnahme am '.$evaluation->final_review_date->format('d.m.Y') : null,
         ]);
 
-        return $parts === [] ? 'noch nicht entschieden' : implode(' · ', $parts);
+        if ($parts === []) {
+            return $isGraded ? 'noch nicht entschieden' : 'noch keine Beobachtung';
+        }
+
+        return implode(' · ', $parts);
     }
 
     /**
