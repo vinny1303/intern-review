@@ -15,12 +15,15 @@
         <section class="mb-6 border border-blue-200 bg-blue-50 px-4 py-3">
             <h2 class="mt-0">Endabnahme</h2>
             <p>Der Betreuer hat die Bewertung am {{ $intern->evaluation->submitted_at?->format('d.m.Y') }} abgeschlossen.</p>
-            <p class="mt-2"><span class="font-semibold">Vorschlag:</span> <x-recommendation :value="$result->proposal()" /></p>
-            <p class="mt-2">
-                <span class="font-semibold">Empfehlung:</span> <x-recommendation :value="$intern->evaluation->recommendation" />
-                <x-deviation :value="$result->isDeviating()" />
-            </p>
-            <p class="mt-2"><span class="font-semibold">Begründung:</span> {{ $intern->evaluation->justification }}</p>
+            {{-- Ohne Noten gibt es weder Vorschlag noch Empfehlung, nur die Beobachtung (O39). --}}
+            @if ($intern->internshipType->is_graded)
+                <p class="mt-2"><span class="font-semibold">Vorschlag:</span> <x-recommendation :value="$result->proposal()" /></p>
+                <p class="mt-2">
+                    <span class="font-semibold">Empfehlung:</span> <x-recommendation :value="$intern->evaluation->recommendation" />
+                    <x-deviation :value="$result->isDeviating()" />
+                </p>
+            @endif
+            <p class="mt-2"><span class="font-semibold">{{ $intern->internshipType->is_graded ? 'Begründung' : 'Beobachtung' }}:</span> {{ $intern->evaluation->justification }}</p>
             <form method="POST" action="{{ route('interns.evaluation.approve', $intern) }}">
                 @csrf
                 @method('PUT')
@@ -35,18 +38,21 @@
         <p class="text-gray-500">Rechnet sich aus den Einzelnoten und der Belegkarte. n.b. zählt nicht in den Schnitt.</p>
         <x-evaluation-summary :intern="$intern" :result="$result" :with-outcome="$result->isFinal()" />
 
-        {{-- Erst wenn der Betreuer abgeschlossen hat (EvaluationResult::isFinal), vorher wäre es oft verfrüht. --}}
-        @if ($result->isFinal())
-            <p class="mt-4">
-                <span class="font-semibold">Vorschlag:</span> <x-recommendation :value="$result->proposal()" />
-                · <span class="font-semibold">Empfehlung:</span> <x-recommendation :value="$intern->evaluation->recommendation" />
-                <x-deviation :value="$result->isDeviating()" />
-            </p>
-        @else
-            <p class="text-gray-500">
-                Belastbar?, Schwelle und Vorschlag stehen hier, sobald der Betreuer abgeschlossen hat.
-                Bis dahin sieht er sie als Vorschau auf der Seite Entscheidung.
-            </p>
+        {{-- Ohne Noten gibt es weder Belastbar? und Schwelle noch Vorschlag und Empfehlung (O39). --}}
+        @if ($intern->internshipType->is_graded)
+            {{-- Erst wenn der Betreuer abgeschlossen hat (EvaluationResult::isFinal), vorher wäre es oft verfrüht. --}}
+            @if ($result->isFinal())
+                <p class="mt-4">
+                    <span class="font-semibold">Vorschlag:</span> <x-recommendation :value="$result->proposal()" />
+                    · <span class="font-semibold">Empfehlung:</span> <x-recommendation :value="$intern->evaluation->recommendation" />
+                    <x-deviation :value="$result->isDeviating()" />
+                </p>
+            @else
+                <p class="text-gray-500">
+                    Belastbar?, Schwelle und Vorschlag stehen hier, sobald der Betreuer abgeschlossen hat.
+                    Bis dahin sieht er sie als Vorschau auf der Seite Entscheidung.
+                </p>
+            @endif
         @endif
     </section>
 

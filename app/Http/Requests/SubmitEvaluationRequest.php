@@ -12,8 +12,9 @@ use Illuminate\Validation\Rule;
 /**
  * Abschließen der Bewertung durch den Betreuer (O26): Empfehlung und Begründung speichern, dann zur Prüfung an den Leiter.
  *
- * Anders als beim Speichern sind Empfehlung und Begründung hier Pflicht. „offen“ reicht nicht,
- * denn es heißt noch nicht entschieden (O32).
+ * Anders als beim Speichern ist der Text hier Pflicht, bei Zielgruppen mit Noten auch die Empfehlung.
+ * „offen“ reicht nicht, denn es heißt noch nicht entschieden (O32). Ohne Noten gibt es keine Empfehlung,
+ * der Text ist dann die Beobachtung (O39).
  * "confirmed" kommt vom Button „Trotzdem abschließen“ und wird nicht geprüft, nur gelesen ($request->boolean('confirmed')).
  */
 class SubmitEvaluationRequest extends FormRequest
@@ -31,6 +32,8 @@ class SubmitEvaluationRequest extends FormRequest
 
     /**
      * Get the validation rules that apply to the request.
+     *
+     * Ohne Noten gibt es keine Empfehlung (O39), dann darf keine mitkommen. Der Text ist immer Pflicht.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
@@ -62,6 +65,9 @@ class SubmitEvaluationRequest extends FormRequest
         ];
     }
 
+    /**
+     * Ob die Zielgruppe des Praktikanten Noten hat. Ohne Noten gibt es keine Empfehlung (O39).
+     */
     private function isGraded(): bool
     {
         return $this->route('intern')->internshipType->is_graded;

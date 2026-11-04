@@ -124,4 +124,18 @@ it('nimmt bei Zielgruppen ohne Noten keine Empfehlung an', function (string $rou
 })->with([
     'Speichern' => 'interns.evaluation.decision.update',
     'Abschließen' => 'interns.evaluation.submit',
-])->todo();
+]);
+
+it('zeigt dem Leiter bei der Endabnahme die Beobachtung statt Vorschlag und Empfehlung', function () {
+    Evaluation::factory()->for($this->intern)->create([
+        'status' => EvaluationStatus::Submitted,
+        'submitted_at' => '2026-11-04',
+        'justification' => 'Interessiert. Versteht schnell. Fragt viel nach.',
+    ]);
+
+    $this->actingAs($this->mentor->department->head)
+        ->get(route('interns.evaluation.show', $this->intern))
+        ->assertSeeInOrder(['Endabnahme', 'Beobachtung:', 'Interessiert. Versteht schnell. Fragt viel nach.', 'Freigeben'])
+        ->assertDontSee('Vorschlag:')
+        ->assertDontSee('Empfehlung:');
+});
