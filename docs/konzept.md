@@ -202,6 +202,22 @@ Beim Praxissemester ist eine erfüllte Schwelle eine Übernahmeempfehlung, keine
 - **Ablauf (O26):** in Arbeit → zur Prüfung (Betreuer hat abgeschlossen, für ihn gesperrt) → freigegeben (Leiter, Endabnahme, für alle gesperrt). Beide Daten setzt die Anwendung beim Klick. Die Übersicht zeigt den Stand.
 - **Endabnahme am**: Datum der Freigabe. Der Leiter gibt auf der Übersicht frei. Dort sieht er Empfehlung und Begründung des Betreuers. Ein Feld zum Eintragen gibt es nicht.
 
+### Härtefälle
+
+Die Liste „Härten“ aus der Aufgabe. So verhält sich die Anwendung, in Tests und im Browser geprüft (04.11.). Keiner der Fälle führt zu einer weißen Seite oder einem Serverfehler.
+
+| # | Härtefall | Verhalten | Tests |
+|---|---|---|---|
+| 1 | Praktikant angelegt, keine einzige Note | Schnitte, Belastbar?, Schwelle und Vorschlag zeigen „–“. Die Seite Entscheidung sagt „vorläufig: noch 15 von 15 Kriterien offen“. Abschließen erst nach der Warnung „Noch 15 von 15 Kriterien offen.“ | `EvaluationResultTest`, `SubmitEvaluationTest` |
+| 2 | Alle Noten auf n.b. | Schnitte leer, n.b. gesamt 15, nicht belastbar. Schwelle und Vorschlag „–“, weil es keinen Schnitt fachlich gibt. Abschließen erst nach der Warnung je Bereich. | `EvaluationResultTest` |
+| 3 | Praxissemester mit zwei n.b. in einem Bereich | Beim Praxissemester nicht belastbar (1 je Bereich erlaubt), bei Festanstellung belastbar (2 erlaubt). Die Grenze steht an der Zielgruppe (`max_not_observed_per_area`). | `EvaluationResultTest` |
+| 4 | Null Beobachtungstage, aber Kürzel eingetragen | Kann es nicht geben: Kürzel stehen nur auf einer Tageskarte, und jede Tageskarte ist ein Beobachtungstag. Ohne Tageskarte: 0 Beobachtungstage, TE-Anteil und AN je Tag „–“ statt einer Division durch 0. | `EvaluationResultTest`, `DailyCardPagesTest` |
+| 5 | Schülerpraktikum oder Orientierung | Schwelle und Belastbar? „entfällt“, Schnitte leer. Einzelnoten sowie Eichteil und Prüfblick „entfällt für diese Zielgruppe“, ohne Link. Direkt aufgerufen: „Nicht gefunden“. Ob es eine Empfehlung braucht, ist O39. | `UngradedInternshipTypeTest`, `CalibrationPagesTest` |
+| 6 | Azubi-Anwärter | Bewusst anders als in der Aufgabe (O28): Der Azubi-Anwärter hat einen Eichteil, fachlich zählen sieben Kriterien. Sechsmal 3 und Prüfblick 2 ergeben fachlich 2,86, die Azubi-Regel ist dann nicht erfüllt. | `EvaluationResultTest`, `DataModelTest` |
+| 7 | Empfehlung weicht vom Vorschlag ab | Erlaubt. Nach dem Abschließen steht „abweichend“ auf der Übersicht und im Kasten Endabnahme des Leiters. | `EvaluationResultTest`, `FinalOutcomeDisplayTest` |
+| 8 | Zielgruppe nachträglich geändert, nachdem Noten gesetzt sind | Gerechnet wird sofort mit der neuen Zielgruppe und ihrer Schwellenregel, die Noten bleiben gespeichert. Hat die neue Zielgruppe keine Noten, sagt die Meldung, dass sie nicht mehr zählen. Nach dem Abschließen lässt sich die Zielgruppe nicht mehr ändern. | `UpdateInternTest` |
+| 9 | Zweiter Testnutzer öffnet einen fremden Bogen | „Kein Zugriff“ (403) auf Deutsch, mit Link zur Übersicht. In seiner Liste steht der fremde Praktikant gar nicht. Eine fremde Tageskarte unter der eigenen Adresse: „Nicht gefunden“ (404). | `ForeignEvaluationAccessTest`, `InternVisibilityTest`, `DailyCardPagesTest`, `ErrorPagesTest` |
+
 ---
 
 ## 6. Datenmodell
@@ -332,6 +348,7 @@ Wegen der späteren Integration in die Plattform gilt:
 | O36 | Grenzen beim Zeitraum: Wie weit im Voraus wird ein Praktikum angelegt, und wie lang darf ein Praxissemester höchstens sein? Ohne Grenze ging ein Start im Jahr 9999 durch und legte Dashboard und Matrix lahm. | entschieden: von ab 01.01.2000 und höchstens ein Jahr ab heute, Praxissemester höchstens sechs Monate nach „von“ (nicht nach heute). So umgesetzt |
 | O37 | Wann darf eine Tageskarte angelegt werden? Nur am Tag selbst, oder auch nachträglich für frühere Tage, an denen sie vergessen wurde? Und für Tage in der Zukunft? Zurzeit geht jeder Tag im Praktikum, auch morgen. Je Tag gibt es schon jetzt höchstens eine Karte. | entschieden: heute und frühere Tage im Praktikum (nachtragen erlaubt), keine Tage in der Zukunft |
 | O38 | Duration und von bis separat wähhlen wird ziemlich verkorkst, vor allem bei update | |
+| O39 | Schülerpraktikum und Orientierung: Laut 08 (S. 6 f.) und 10 (Nachtrag 28.09.) gibt es dort keine Noten und **keine Empfehlung**. Stattdessen gibt es einen Kurzbogen: erreichte Etappen S1 bis S7, AN, KO und NF aus der Belegkarte, drei Fragen zur Beobachtung und drei Sätze Freitext. Die Anwendung verlangt zum Abschließen bei jeder Zielgruppe Empfehlung und Begründung. Soll die Empfehlung bei Zielgruppen ohne Noten entfallen? Und soll der Kurzbogen in die Anwendung? | offen. Beide Zielgruppen sind im Prototyp noch nicht angelegt (Kapitel 3) |
 
 O13 und O14 sind nicht mehr vergeben (am 26.10. gestrichen). O8, O9, O10 und O12 sind am 28.10. gestrichen, sie werden nicht mehr gebraucht. Nummern werden nie neu vergeben, damit Verweise im Code und im Arbeitsjournal stimmen.
 
