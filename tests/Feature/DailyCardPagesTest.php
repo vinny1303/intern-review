@@ -112,6 +112,25 @@ it('nimmt Tageskarten für heute und frühere Tage an, aber nicht für die Zukun
     expect(DailyCard::count())->toBe(2);
 });
 
+it('kreuzt TE je Tag nur an, statt es zu zählen (O15)', function () {
+    $this->travelTo('2026-10-21');
+    $url = route('interns.evaluation.daily-cards.store', $this->intern);
+
+    $this->actingAs($this->mentor)
+        ->get(route('interns.evaluation.daily-cards.create', $this->intern))
+        ->assertSee('type="checkbox" name="self_tested_count" value="1"', false);
+
+    $this->actingAs($this->mentor)
+        ->post($url, ['observed_on' => '2026-10-19', 'self_tested_count' => '2'])
+        ->assertSessionHasErrors(['self_tested_count' => 'TE wird je Tag nur angekreuzt, nicht gezählt.']);
+
+    // angekreuzt ist 1, nicht angekreuzt wird gar nicht mitgeschickt und ist 0, also nein
+    $this->actingAs($this->mentor)->post($url, ['observed_on' => '2026-10-19', 'self_tested_count' => '1'])->assertSessionHasNoErrors();
+    $this->actingAs($this->mentor)->post($url, ['observed_on' => '2026-10-20'])->assertSessionHasNoErrors();
+
+    expect(DailyCard::orderBy('observed_on')->pluck('self_tested_count')->all())->toBe([1, 0]);
+});
+
 it('lässt je Datum nur eine Tageskarte zu', function () {
     $evaluation = Evaluation::factory()->for($this->intern)->create();
     $firstCard = DailyCard::factory()->for($evaluation)->create(['day_number' => 1, 'observed_on' => '2026-10-19']);

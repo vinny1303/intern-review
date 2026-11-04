@@ -9,7 +9,7 @@
     @endif
 
     <p>
-        Je Beobachtungstag eine Tageskarte, T1 bis T{{ $maxDailyCards }}. Je Kürzel die Anzahl Striche, Mehrfachnennung erlaubt.
+        Je Beobachtungstag eine Tageskarte, T1 bis T{{ $maxDailyCards }}. Je Kürzel die Anzahl Striche, Mehrfachnennung erlaubt. TE wird je Tag nur angekreuzt.
         Beobachtungstage und Summen rechnet die Anwendung aus.
     </p>
 
@@ -39,8 +39,8 @@
                     <tr>
                         <td>T{{ $dailyCard->day_number }}</td>
                         <td>{{ $dailyCard->observed_on->format('d.m.Y') }}</td>
-                        @foreach (array_keys($countFields) as $field)
-                            <td>{{ $dailyCard->$field }}</td>
+                        @foreach ($countFields as $field => ['max' => $max])
+                            <td>{{ $max === 1 ? ($dailyCard->$field ? '✔' : '–') : $dailyCard->$field }}</td>
                         @endforeach
                         <td>{{ $dailyCard->note }}</td>
                         <td class="whitespace-nowrap">
@@ -81,8 +81,8 @@
     </dl>
     <ul class="mt-3 list-disc pl-5 text-gray-500">
         <li>
-            TE-Anteil = Tage mit TE ÷ Beobachtungstage. Vorläufig zählen die Tage mit mindestens einem TE, nicht die Striche (O15).
-            Über 50 % spricht für eine 4 im Testverhalten.
+            TE-Anteil = Tage mit TE ÷ Beobachtungstage. TE wird je Tag nur angekreuzt, die Summe ist also die Zahl der Tage mit TE (O15).
+            Über der Hälfte der Tage spricht für eine 4 im Testverhalten.
         </li>
         <li>
             AN je Tag = Summe AN ÷ Beobachtungstage. Für den Mentoring-Aufwand: kein AN = 4, unter 0,3 = 3, fast täglich = 2, ständig = 1.

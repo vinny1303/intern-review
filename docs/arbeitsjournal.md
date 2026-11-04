@@ -357,5 +357,7 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
   - Schülerpraktikum und Orientierung: kein n.b.-Limit, weil es keine Noten gibt. Kurzbogen und „keine Empfehlung“ bildet die Anwendung noch nicht ab.
 - **O31 entschieden:** Die Nummer der Tageskarte bleibt die Reihenfolge des Anlegens.
 - **O37 entschieden und umgesetzt:** Tageskarten für heute und frühere Tage im Praktikum (nachtragen erlaubt), nicht für die Zukunft. Regel `before:tomorrow` statt eines zweiten `before_or_equal`, damit die Meldung nicht mit der zum Ende des Praktikums zusammenfällt. Im Formular endet die Auswahl beim Datum mit heute.
-- **Stand:** 292 Tests grün.
+- **O15 entschieden:** TE heißt „selbst getestet“ und wird je Tag nur angekreuzt, nicht gezählt. Auf der Tageskarte ist TE jetzt ein Häkchen, in der Liste steht ✔ oder –. Der TE-Anteil bleibt Tage mit TE ÷ Beobachtungstage, und damit stimmen jetzt die Formel der Excel ($L4/$J4) und die Regel der Maske („TE über der Hälfte der Tage → 4“) überein. Ein eigenes n.b. braucht TE nicht: nicht angekreuzt heißt nein, wie auf der Belegkarte („Nichts gesehen heißt: kein Kreuz“).
+- **Umsetzung:** Jedes Kürzel hat in `DailyCard::COUNT_FIELDS` jetzt einen Höchstwert je Tag (TE 1, sonst 255). Formular (Häkchen oder Zahl), Prüfung (`max:…`) und Liste richten sich danach, statt TE beim Namen zu prüfen. Die Spalte bleibt, sie kann nur noch 0 oder 1 enthalten.
+- **Stand:** 293 Tests grün.
 

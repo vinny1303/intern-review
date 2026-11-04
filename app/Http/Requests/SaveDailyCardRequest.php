@@ -13,7 +13,8 @@ use Illuminate\Validation\Validator;
 /**
  * Speichern einer Tageskarte, neu oder geändert.
  *
- * 0 bedeutet "kein Strich": Ein leeres Zählfeld zählt als 0.
+ * 0 bedeutet "kein Strich": Ein leeres Zählfeld zählt als 0. TE ist ein Häkchen: Nicht angekreuzt
+ * wird gar nicht mitgeschickt und zählt deshalb auch als 0, also nein (O15).
  */
 class SaveDailyCardRequest extends FormRequest
 {
@@ -43,7 +44,7 @@ class SaveDailyCardRequest extends FormRequest
      * Get the validation rules that apply to the request.
      *
      * Das Datum liegt im Zeitraum des Praktikums und nicht in der Zukunft. Nachtragen für frühere Tage geht (O37).
-     * Die Zählfelder sind ganze Zahlen von 0 bis 255.
+     * Die Zählfelder sind ganze Zahlen von 0 bis zu ihrem Höchstwert, bei TE also 0 oder 1.
      *
      * "before:tomorrow" statt eines zweiten before_or_equal, damit die Meldung nicht mit der zum Ende des Praktikums zusammenfällt.
      *
@@ -61,7 +62,7 @@ class SaveDailyCardRequest extends FormRequest
                 'before_or_equal:'.$intern->end_date->toDateString(),
                 'before:tomorrow',
             ],
-            ...array_fill_keys(array_keys(DailyCard::COUNT_FIELDS), ['integer', 'min:0', 'max:255']),
+            ...array_map(fn (array $countField): array => ['integer', 'min:0', "max:{$countField['max']}"], DailyCard::COUNT_FIELDS),
             'note' => ['nullable', 'string', 'max:500'],
         ];
     }
@@ -107,7 +108,7 @@ class SaveDailyCardRequest extends FormRequest
     /**
      * Deutsche Fehlermeldungen für das Formular.
      *
-     * Laravel nimmt die erste passende Meldung, deshalb steht note.max vor *.max.
+     * Laravel nimmt die erste passende Meldung, deshalb stehen note.max und self_tested_count.max vor *.max.
      *
      * @return array<string, string>
      */
@@ -122,6 +123,7 @@ class SaveDailyCardRequest extends FormRequest
             'observed_on.before_or_equal' => 'Das Datum muss im Praktikum liegen, also bis zum '.$intern->end_date->format('d.m.Y').'.',
             'observed_on.before' => 'Für einen Tag in der Zukunft gibt es noch keine Tageskarte.',
             'note.max' => 'Der Satz darf höchstens 500 Zeichen lang sein.',
+            'self_tested_count.max' => 'TE wird je Tag nur angekreuzt, nicht gezählt.',
             '*.integer' => 'Bitte eine ganze Zahl eintragen.',
             '*.min' => 'Der Wert darf nicht negativ sein.',
             '*.max' => 'Der Wert darf höchstens 255 sein.',

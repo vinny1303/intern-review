@@ -94,8 +94,9 @@ class EvaluationResult
     /**
      * TE-Anteil: Tage mit TE ÷ Beobachtungstage, als Anteil von 0 bis 1 (0,6 heißt 60 %).
      *
-     * Anders als die Excel zählen vorläufig (O15) die Tage mit mindestens einem TE, nicht die Striche.
-     * Sonst könnte der Anteil über 100 % liegen. Ohne Beobachtungstage null, die Excel zeigt dort #DIV/0!.
+     * TE wird je Tag nur angekreuzt (O15), die Summe TE ist also die Zahl der Tage mit TE. Damit stimmen die
+     * Formel der Excel und die Regel der Maske („TE über der Hälfte der Tage → 4“) überein, und der Anteil
+     * bleibt bei höchstens 100 %. Ohne Beobachtungstage null, die Excel zeigt dort #DIV/0!.
      * Nicht gerundet, wie in der Excel. Gerundet wird erst in der Anzeige.
      *
      * In der Excel: =IF(OR($J4="",$L4=""),"",$L4/$J4)
@@ -110,8 +111,8 @@ class EvaluationResult
             return null;
         }
 
-        // Filter weil nur Tage mit TE gezählt werden statt Striche bei TE
-        // sonst gäbe es Anteile von über 100 Prozent
+        // Tage mit TE zählen. TE ist je Tag ohnehin nur 0 oder 1, der Filter sichert das zusätzlich ab,
+        // damit es nie Anteile über 100 Prozent gibt
         $daysWithSelfTest = $this->dailyCards()
             ->filter(fn (DailyCard $card): bool => $card->self_tested_count > 0)
             ->count();

@@ -26,17 +26,20 @@ class DailyCard extends Model
     use HasFactory;
 
     /**
-     * Die sechs Zählspalten mit Kürzel und Bedeutung, in der Reihenfolge der Belegkarte.
+     * Die sechs Zählspalten mit Kürzel, Bedeutung und Höchstwert je Tag, in der Reihenfolge der Belegkarte.
      *
-     * @var array<string, array{code: string, meaning: string}>
+     * Die meisten Kürzel zählen Striche, Mehrfachnennung erlaubt. TE wird je Tag nur angekreuzt (O15):
+     * Höchstwert 1, also ja oder nein. Formular, Prüfung und Liste richten sich nach "max".
+     *
+     * @var array<string, array{code: string, meaning: string, max: int}>
      */
     public const COUNT_FIELDS = [
-        'asked_unprompted_count' => ['code' => 'NF', 'meaning' => 'von selbst nachgefragt'],
-        'self_tested_count' => ['code' => 'TE', 'meaning' => 'vor der Fertigmeldung selbst getestet, Sonderfall benannt'],
-        'needed_push_count' => ['code' => 'AN', 'meaning' => 'musste angeschoben werden'],
-        'talked_to_colleagues_count' => ['code' => 'KO', 'meaning' => 'fachlich mit Kollegen geredet'],
-        'found_own_errors_count' => ['code' => 'SF', 'meaning' => 'Fehler selbst gefunden, ohne Hinweis'],
-        'extra_initiative_count' => ['code' => 'EI', 'meaning' => 'ergänzt oder verbessert, ohne dass es dran stand'],
+        'asked_unprompted_count' => ['code' => 'NF', 'meaning' => 'von selbst nachgefragt', 'max' => 255],
+        'self_tested_count' => ['code' => 'TE', 'meaning' => 'vor der Fertigmeldung selbst getestet, Sonderfall benannt', 'max' => 1],
+        'needed_push_count' => ['code' => 'AN', 'meaning' => 'musste angeschoben werden', 'max' => 255],
+        'talked_to_colleagues_count' => ['code' => 'KO', 'meaning' => 'fachlich mit Kollegen geredet', 'max' => 255],
+        'found_own_errors_count' => ['code' => 'SF', 'meaning' => 'Fehler selbst gefunden, ohne Hinweis', 'max' => 255],
+        'extra_initiative_count' => ['code' => 'EI', 'meaning' => 'ergänzt oder verbessert, ohne dass es dran stand', 'max' => 255],
     ];
 
     /**

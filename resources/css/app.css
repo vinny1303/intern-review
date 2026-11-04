@@ -35,7 +35,7 @@
         @apply mt-4 block font-semibold;
     }
 
-    input:not([type='radio']),
+    input:not([type='radio'], [type='checkbox']),
     select,
     textarea {
         @apply mt-1 w-full rounded border border-gray-300 px-3 py-2;

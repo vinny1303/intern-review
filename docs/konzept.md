@@ -146,12 +146,12 @@ Die Regeln sind aus den Formeln und Kommentaren des Blatts *Bewertungen* abgelei
 
 Die Belegkarte hält Beobachtungen fest, während sie passieren. Am Ende wird ausgezählt, nicht erinnert. Die Auszählung ist Teil B des Bogens. Eingetragen wird nur vom Betreuer (O19).
 
-- **Tageskarte** für jeden Beobachtungstag in Woche 1 und 2: T1 bis T10, bei einer Woche T1 bis T5. Je Kürzel die Anzahl (Mehrfachnennung erlaubt), dazu ein Satz „Was ist heute aufgefallen“.
+- **Tageskarte** für jeden Beobachtungstag in Woche 1 und 2: T1 bis T10, bei einer Woche T1 bis T5. Je Kürzel die Anzahl (Mehrfachnennung erlaubt), nur TE wird je Tag angekreuzt (O15). Dazu ein Satz „Was ist heute aufgefallen“.
 - **Wochenkarte** ab Woche 3, gleiche Kürzel je Woche, dazu ein bis zwei Sätze. Praxissemester: W3 bis W9, zusätzlich abgeschlossene Tickets und die Reviewbefunde F, T, A, D, S, W. Bei 3 Wochen: eine Wochenkarte W3 (O18).
 - **In der Anwendung** (O24): Die Seite Belegkarte listet die Tageskarten. Über „+ Tageskarte“ legt der Betreuer eine neue an, jede lässt sich bearbeiten und löschen. Die Nummer T1, T2, … vergibt die Anwendung (die kleinste freie, vorläufig, O31). Das Datum ist Pflicht, mit dem heutigen Datum vorbelegt, liegt im Praktikum und nicht in der Zukunft. Frühere Tage lassen sich nachtragen (O37). Je Datum gibt es höchstens eine Tageskarte, sonst zählte ein Tag doppelt.
 - **Beobachtungstage** = Anzahl Tageskarten + 5 × Anzahl Wochenkarten (O16).
 - **Summen** je Kürzel über alle Karten. Beobachtungstage und Summen werden berechnet, nicht eingetragen.
-- **TE-Anteil** = Tage mit TE ÷ Beobachtungstage. *Vorläufig* (O15): gezählt werden Tage mit mindestens einem TE, nicht die Striche, sonst könnte der Anteil über 100 % liegen. Die Anwendung zeigt dazu einen Hinweis. *Hinweis:* Über 50 % ist die Schwelle für Note 4 im Testverhalten.
+- **TE-Anteil** = Tage mit TE ÷ Beobachtungstage. TE wird je Tag nur angekreuzt (O15), die Summe TE ist also die Zahl der Tage mit TE, und der Anteil liegt höchstens bei 100 %. *Hinweis:* Über 50 % ist die Schwelle für Note 4 im Testverhalten.
 - **AN je Tag** = AN ÷ Beobachtungstage, auf 2 Stellen gerundet. *Hinweis für „Mentoring-Aufwand“:* kein AN = 4, unter 0,3 = 3, fast täglich = 2, ständig = 1.
 - Beide Hinweise sind **Orientierungshilfen**. Die Note setzt weiterhin der Betreuer.
 - **Nicht belastbar** bei weniger als 4 Beobachtungstagen, beim Praxissemester bei weniger als 4 Wochenkarten. Die Anwendung setzt Teil B dann selbst auf n.b. (O20).
@@ -308,7 +308,7 @@ Wegen der späteren Integration in die Plattform gilt:
 | ~~O10~~ | ~~Unstimmigkeit in der Excel: Die Formeln prüfen auf „Festanstellung“, in der Liste steht „Festanstellung / Dual-Studium“. Die Anwendung ordnet die Regeln je Zielgruppe ausdrücklich zu.~~ | gestrichen |
 | O11 | Darf jeder Benutzer Betreuer sein? Wenn ja, bietet die Auswahl beim Anlegen eines Praktikanten alle Benutzer der Abteilung an. Wenn nein, braucht es ein Feld `benutzer.ist_betreuer` (ja/nein). Keine Rollen-Spalte, weil eine Person zugleich Betreuer und Abteilungsleiter sein kann. | Abteilungsleiter kann Betreuer sein |
 | ~~O12~~ | ~~Darf ein Abteilungsleiter zugleich Betreuer sein? Ändert das Datenmodell nicht, nur eine Prüfung beim Zuweisen des Betreuers.~~ | gestrichen |
-| O15 | TE ist mehrmals am Tag erlaubt. Zählt für den TE-Anteil die Summe der Striche oder die Zahl der Tage mit TE? Mit der Summe kann der Anteil über 100 % liegen. | O15 TE mehrmals am Tag? TE steht für selbst getestet - TE Anteil wird berechnet pro Tag auf Seite Bewertungsmatrix - statt Zahl nur ankreuzen |
+| O15 | TE ist mehrmals am Tag erlaubt. Zählt für den TE-Anteil die Summe der Striche oder die Zahl der Tage mit TE? Mit der Summe kann der Anteil über 100 % liegen. | entschieden: TE heißt „selbst getestet“ und wird je Tag nur angekreuzt (ja oder nein), nicht gezählt. Der TE-Anteil ist damit Tage mit TE ÷ Beobachtungstage, höchstens 100 %. So stimmen die Formel der Excel und die Regel der Maske („über der Hälfte der Tage“) überein. Nicht angekreuzt heißt nein, ein eigenes n.b. braucht es nicht (Belegkarte: „Nichts gesehen heißt: kein Kreuz“) |
 | O16 | Wie gehen die Wochenkarten in die Beobachtungstage ein? | eine Wochenkarte = 5 Beobachtungstage |
 | O17 | Reviewbefunde: Was bedeuten D und S (steht in Dokument 26, das fehlt)? Warum hat die Tabelle nur W3 bis W8 statt W3 bis W9? | offen |
 | O18 | 3 Wochen sind 15 Tage, die Tageskarte hat aber nur T1 bis T10. | 10 Tageskarten und eine Wochenkarte |
