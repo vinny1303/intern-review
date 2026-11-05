@@ -22,7 +22,7 @@ Vorgabe aus der Praxisaufgabe (Stand 20.10.2026): Ein Schritt nach dem anderen, 
 | 8 | Eichteil und Prüfblick | Leerer Eichteil lässt Prüfblick leer | ✔ Treffer und Prüfblick in `EvaluationResult`, Eichteil bei allen Zielgruppen mit Noten (O28). |
 | 9 | Belastbar?, Schwelle, Vorschlag | Ein Durchlauf je Zielgruppe stimmt mit 10 überein | ✔ gerechnet: Belastbar?, Schwelle und Vorschlag (`reliability()`, `threshold()`, `proposal()`). Bei der Beispielzeile wie in der Excel: ja, erfüllt, weiterverfolgen. Angezeigt auf der Seite Entscheidung als Vorschau, in Matrix und Übersicht nach dem Abschließen (O26). |
 | 10 | Empfehlung und Abweichung | „abweichend“ erscheint, wenn es soll | ✔ Die Empfehlung wird mit Begründung gespeichert, der Vorschlag steht auf der Seite Entscheidung darüber. „abweichend“ (`isDeviating()`) erscheint nach dem Abschließen auf der Übersicht und im Kasten des Leiters. Bei der Beispielzeile wie in der Excel keine Abweichung. |
-| 11 | Matrixansicht mit Hervorhebung | Alle Praktikanten stehen nebeneinander | ✔ eigene Seite `/matrix` mit Schnitten, Schwelle, Empfehlung und Belastbar? in den Farben der Excel. Schwelle und Belastbar? stehen erst nach dem Abschließen da, vorher ein Strich (O26). Aufgabe(n) vorläufig nicht (O35). |
+| 11 | Matrixansicht mit Hervorhebung | Alle Praktikanten stehen nebeneinander | ✔ eigene Seite `/matrix` mit Schnitten, Schwelle, Empfehlung und Belastbar? in den Farben der Excel. Schwelle und Belastbar? stehen erst nach dem Abschließen da, vorher ein Strich (O26). Aufgabe(n) nicht in der Matrix, mit dem Betreuer so entschieden (O35). |
 | 12 | Policy | Zweiter Testnutzer kommt nicht an fremde Bögen | ✔ im Code und in den Tests. Im Browser geprüft (04.11.): `betreuer2@example.com` bekommt bei einem fremden Bogen „Kein Zugriff“, der Leiter Vertrieb ebenso. |
 | 13 | Härtefälle oben durchgehen | Keiner führt zu einer weißen Seite | ✔ alle neun im Browser durchgegangen, keine weiße Seite, kein Serverfehler. Verhalten und Tests je Fall im Konzept (Kapitel 5, Härtefälle). Fall 6 ist seit O28 bewusst anders. |
 | 14 | Wochenkarte Praxissemester | W3–W9 mit Reviewbefunden lassen sich führen | offen. Das Praxissemester ist als Zielgruppe angelegt. |
@@ -376,4 +376,12 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
 - **Stolperstein:** Einen gekürzten Ausschnitt mit Platzhaltern („… wie bei dir …“) habe ich wörtlich übernommen. Die Seite verlor Layout, Auswahl und Buttons und ergab einen Serverfehler, 3 Tests wurden rot. Das Werkzeug hat sie wieder zusammengesetzt.
 - **Den Rest hat auf meinen Wunsch das Werkzeug gemacht:** `UpdateDecisionRequest` fertig (dort rief ich `isGraded()` auf, ohne die Methode anzulegen, Speichern hätte einen Serverfehler gegeben), die PHPDocs der beiden Requests, und auf der Übersicht zeigen der Kasten Endabnahme und die Auswertung ohne Noten weder Vorschlag noch Empfehlung, sondern die Beobachtung. Ein Test dazu ist neu.
 - **Matrix und Übersicht ohne Noten** (vom Werkzeug): In der Matrix steht bei der Empfehlung „entfällt“, grau wie bei der Schwelle. Die Zeile Entscheidung auf der Übersicht sagt „noch keine Beobachtung“ oder „Beobachtung eingetragen“ statt immer „noch nicht entschieden“.
+- **Stand:** 308 Tests grün.
+
+### 05.11.2026: O35
+
+- **O35 entschieden (Betreuer):** Aufgabe(n) kommt nicht in die Matrix, sie steht in den Kopfdaten auf der Übersicht des Praktikanten. Das weicht bewusst von der Aufgabe ab (Abschnitt 6). Der lange Freitext würde die Vergleichstabelle unübersichtlich machen.
+- **In den Unterlagen nachgesehen, für die nächsten Schritte:**
+  - „Auszählung nicht belastbar“: Aufgabe S. 2 („Unter vier Beobachtungstagen ist die Auszählung nicht belastbar.“), genauer in 09 S. 2: die Tabelle, welches Kürzel in welche Note geht, und darunter „in der Maske dann n.b. eintragen und im Freitext begründen“. Das hilft bei O21.
+  - „Keine Empfehlung“ steht wörtlich nur in 10 S. 8 (Nachtrag Orientierung, „genau wie das Schülerpraktikum: Kurzbogen, keine Noten, keine Empfehlung“). In 08 hat der Kurzbogen (S. 6 f.) einfach kein Feld für eine Empfehlung.
 - **Stand:** 308 Tests grün.
