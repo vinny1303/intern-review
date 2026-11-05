@@ -49,7 +49,7 @@ Das Blatt *Bewertungen* besteht aus den Blöcken: Kopfdaten, Belegkarte, Eichtei
 | F3 | **Bewertung erfassen**: Belegkarte, Eichteil, Einzelnoten (1–4 oder n.b.), Empfehlung, Begründung, Endabnahme. Die Bewertung kann schrittweise gefüllt werden, passend zum Ablauf über das Praktikum. |
 | F4 | **Automatische Berechnung** aller abgeleiteten Werte (siehe Kapitel 5). Berechnete Werte können nicht von Hand überschrieben werden. |
 | F5 | **Abweichung kennzeichnen**, wenn die Empfehlung vom Vorschlag abweicht |
-| F6 | **Übersicht** als Ersatz für das Blatt *Matrix*: Nr, Name, von, bis, Zielgruppe, Dauer, Schnitt fachlich, sachlich und persönlich, Schwelle, Empfehlung, Belastbar?, Betreuer Aufgabe(n) nicht, die steht in den Kopfdaten (O35). |
+| F6 | **Übersicht** als Ersatz für das Blatt *Matrix*: Nr, Name, von, bis, Zielgruppe, Dauer, Schnitt fachlich, sachlich und persönlich, Schwelle, Empfehlung, Belastbar?, Betreuer. Aufgabe(n) nicht, die steht in den Kopfdaten (O35). |
 | F7 | **Sichtbarkeit nach Zuständigkeit** (siehe Kapitel 4) |
 | F8 | **Kriterien, Zielgruppen und Dauern sind Daten, kein Code.** Sie lassen sich ändern, ohne die Anwendung anzupassen. Im Prototyp werden sie per Seeder angelegt. |
 
