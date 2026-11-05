@@ -196,6 +196,18 @@ class DataModelTest extends TestCase
             ['Nachfragen', 'Testverhalten', 'Mentoring-Aufwand', 'Selbstständigkeit', 'Interaktion im Team', 'Eigeninitiative'],
             Criterion::where('based_on_observations', true)->pluck('name')->all(),
         );
+        $this->assertEquals(
+            [
+                'Code-Verständnis' => 'found_own_errors_count',
+                'Eigeninitiative' => 'extra_initiative_count',
+                'Interaktion im Team' => 'talked_to_colleagues_count',
+                'Mentoring-Aufwand' => 'needed_push_count',
+                'Nachfragen' => 'asked_unprompted_count',
+                'Selbstständigkeit' => 'needed_push_count',
+                'Testverhalten' => 'self_tested_count',
+            ],
+            Criterion::whereNotNull('observation_field')->orderBy('name')->pluck('observation_field', 'name')->all(),
+        );
     }
 
     public function test_area_and_recommendation_are_cast_to_enums(): void

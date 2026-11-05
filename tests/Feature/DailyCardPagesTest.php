@@ -324,3 +324,23 @@ it('markiert auf der Seite Einzelnoten die Kriterien, die bis dahin als n.b. zä
     // die sechs Kriterien aus der Belegkarte, nicht mehr
     expect(substr_count($response->getContent(), 'zählt als n.b.'))->toBe(6);
 });
+
+it('zeigt auf der Seite Einzelnoten neben den Kriterien die Zahl aus der Belegkarte', function () {
+    $this->seed(CriterionSeeder::class);
+    $evaluation = Evaluation::factory()->for($this->intern)->create();
+
+    $this->actingAs($this->mentor)
+        ->get(route('interns.evaluation.scores', $this->intern))
+        ->assertSeeInOrder(['Eigeninitiative', 'EI', 'noch keine Tageskarte']);
+
+    DailyCard::factory()->for($evaluation)->withoutObservations()->create(['observed_on' => '2026-10-19', 'extra_initiative_count' => 1]);
+    DailyCard::factory()->for($evaluation)->withoutObservations()->create(['observed_on' => '2026-10-20', 'found_own_errors_count' => 1]);
+
+    $response = $this->actingAs($this->mentor)
+        ->get(route('interns.evaluation.scores', $this->intern))
+        ->assertSeeInOrder(['Code-Verständnis', 'SF', 'an 1 von 2 Tagen', '(stützend)', 'Projekt-Verständnis'])
+        ->assertSeeInOrder(['Eigeninitiative', 'EI', 'an 1 von 2 Tagen', 'Selbstständigkeit', 'AN', 'an 0 von 2 Tagen', 'Sorgfalt']);
+
+    // sieben Kriterien haben ein Kürzel, Sorgfalt und die übrigen nicht
+    expect(substr_count($response->getContent(), 'von 2 Tagen'))->toBe(7);
+});

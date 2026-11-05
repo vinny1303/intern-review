@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['area', 'name', 'sort_order', 'is_calculated', 'based_on_observations', 'active'])]
+#[Fillable(['area', 'name', 'sort_order', 'is_calculated', 'based_on_observations', 'observation_field', 'active'])]
 class Criterion extends Model
 {
     /** @use HasFactory<CriterionFactory> */

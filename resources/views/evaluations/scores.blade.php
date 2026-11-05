@@ -50,6 +50,20 @@
                                 @if ($criterion->based_on_observations && ! $result->isObservationCountReliable())
                                     <span class="text-sm text-yellow-800">zählt als n.b.</span>
                                 @endif
+                                {{-- Die Zahl aus der Belegkarte, wie die Spalte „Quelle“ in der Maske (08). Ohne n.b.-Regel nur als Stütze (O21) --}}
+                                @if ($criterion->observation_field)
+                                    <span class="block text-sm text-gray-500">
+                                        {{ App\Models\DailyCard::COUNT_FIELDS[$criterion->observation_field]['code'] }}
+                                        @if ($result->observationDays() === 0)
+                                            noch keine Tageskarte
+                                        @else
+                                            an {{ $result->observationSum($criterion->observation_field) }} von {{ $result->observationDays() }} Tagen
+                                        @endif
+                                        @unless ($criterion->based_on_observations)
+                                            (stützend)
+                                        @endunless
+                                    </span>
+                                @endif
                             </td>
                             <td><input type="radio" name="scores[{{ $criterion->id }}]" value="" aria-label="{{ $criterion->name }}: offen" @checked($score === null)></td>
                             @foreach ([1, 2, 3, 4] as $grade)

@@ -20,6 +20,9 @@ return new class extends Migration
             $table->boolean('is_calculated')->default(false);
             // true, wenn die Note aus der Belegkarte kommt (09, S. 2). Unter 4 Beobachtungstagen zählt sie als n.b. (O20)
             $table->boolean('based_on_observations')->default(false);
+            // Kürzel der Belegkarte, das zur Note gehört, als Spalte der Tageskarte (z. B. extra_initiative_count für EI).
+            // Steht auf der Seite Einzelnoten neben dem Kriterium, wie die Spalte „Quelle“ in der Maske (08). Sonst leer
+            $table->string('observation_field')->nullable();
 
             // Kriterien werden deaktiviert, nicht gelösch, alte Evaluationen bleiben vollständig
             $table->boolean('active')->default(true);

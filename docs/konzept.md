@@ -154,6 +154,7 @@ Die Belegkarte hält Beobachtungen fest, während sie passieren. Am Ende wird au
 - **TE-Anteil** = Tage mit TE ÷ Beobachtungstage. Weil TE je Tag nur angekreuzt wird (O15), liegt der Anteil höchstens bei 100 %. *Hinweis:* Über 50 % ist die Schwelle für Note 4 im Testverhalten.
 - **AN je Tag** = Tage mit AN ÷ Beobachtungstage, auf 2 Stellen gerundet, also höchstens 1,00 (jeden Tag). *Hinweis für „Mentoring-Aufwand“:* kein AN = 4, unter 0,3 = 3, fast täglich = 2, ständig = 1.
 - Beide Hinweise sind **Orientierungshilfen**. Die Note setzt weiterhin der Betreuer.
+- **Auf der Seite Einzelnoten** steht bei jedem Kriterium, das aus der Belegkarte gespeist wird, das Kürzel mit „an x von y Tagen“, wie die Spalte „Quelle“ in der Maske (08, Teile C bis E). So lassen sich Regeln wie „TE über der Hälfte der Tage → 4“ direkt ablesen. Welches Kürzel zu welchem Kriterium gehört, steht in `criteria.observation_field` (Tabelle in 09, S. 2). SF bei Code-Verständnis steht mit „(stützend)“ dabei, zählt aber nicht als n.b. (O21). Vorgetragen wird keine Note.
 - **Auszählung nicht belastbar** bei weniger als 4 Beobachtungstagen (Aufgabe S. 2, 09 S. 2). Dann zählen die Noten der Kriterien aus der Belegkarte als n.b. (O20): Nachfragen (NF), Testverhalten (TE), Mentoring-Aufwand und Selbstständigkeit (AN), Interaktion im Team (KO), Eigeninitiative (EI). Code-Verständnis nicht, SF stützt es nur (O21). Erkannt an `criteria.based_on_observations`, die Grenze 4 steht als `MIN_OBSERVATION_DAYS` in `EvaluationResult`.
   - **Gerechnet, nicht gespeichert:** Die eingetragene Note bleibt gespeichert und zählt ab dem 4. Beobachtungstag wieder. Offene Kriterien bleiben offen.
   - **Zu sehen:** neben den Beobachtungstagen auf Übersicht, Entscheidung und Belegkarte, auf der Seite Einzelnoten als Hinweis oben und „zählt als n.b.“ bei den sechs Kriterien.
@@ -254,7 +255,7 @@ Der Code ist durchgehend englisch benannt (Laravel-Konvention): Tabellen, Spalte
 | DAUER | `internship_durations` | `weeks` |
 | PRAKTIKANT | `interns` | `first_name`, `last_name`, `start_date` (von), `end_date` (bis), `internship_duration_id` (Dauer), `tasks`, `tool`, `mentor_id` (Betreuer) |
 | BEWERTUNG | `evaluations` | Eichteil: `found_error_obvious`, `found_error_edge_case`, `found_error_illogical` · Entscheidung: `recommendation`, `justification`, `final_review_date` (Endabnahme) · Ablauf: `status`, `submitted_at` (abgeschlossen am) |
-| KRITERIUM | `criteria` | `area`, `name`, `sort_order`, `is_calculated`, `based_on_observations` (Note kommt aus der Belegkarte, O20), `active` |
+| KRITERIUM | `criteria` | `area`, `name`, `sort_order`, `is_calculated`, `based_on_observations` (Note kommt aus der Belegkarte, O20), `observation_field` (zugehöriges Kürzel der Tageskarte, wird angezeigt), `active` |
 | EINZELNOTE | `scores` | `grade`, `not_observed` |
 | TAGESKARTE | `daily_cards` | `observed_on` (Datum, daraus die Nummer T1, T2, …), `asked_unprompted_count` (NF), `self_tested_count` (TE), `needed_push_count` (AN), `talked_to_colleagues_count` (KO), `found_own_errors_count` (SF), `extra_initiative_count` (EI), `note` (was aufgefallen ist) |
 

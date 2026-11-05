@@ -24,6 +24,7 @@ class CriterionFactory extends Factory
             'sort_order' => fake()->numberBetween(1, 10),
             'is_calculated' => false,
             'based_on_observations' => false,
+            'observation_field' => null,
             'active' => true,
         ];
     }
