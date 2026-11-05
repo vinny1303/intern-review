@@ -34,6 +34,7 @@ it('sperrt alle Seiten zum Bearbeiten, sobald die Bewertung abgeschlossen ist', 
     'Einzelnoten' => 'interns.evaluation.scores',
     'Entscheidung' => 'interns.evaluation.decision',
     'Neue Tageskarte' => 'interns.evaluation.daily-cards.create',
+    'Neue Wochenkarte' => 'interns.evaluation.weekly-cards.create',
 ]);
 
 it('speichert in einer abgeschlossenen Bewertung nichts mehr', function () {

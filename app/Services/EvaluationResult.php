@@ -12,6 +12,7 @@ use App\Models\DailyCard;
 use App\Models\Evaluation;
 use App\Models\InternshipType;
 use App\Models\Score;
+use App\Models\WeeklyCard;
 use Illuminate\Support\Collection;
 
 /**
@@ -22,7 +23,7 @@ use Illuminate\Support\Collection;
  * Ändert sich eine Note, stimmt der Schnitt sofort.
  *
  * Erwartet die Noten samt Kriterium, also vorher evaluation.scores.criterion laden.
- * Dazu evaluation.dailyCards: für die Auszählung der Belegkarte und, ob deren Noten zählen (O20).
+ * Dazu evaluation.dailyCards und evaluation.weeklyCards: für die Auszählung der Belegkarte und, ob deren Noten zählen (O20).
  * Die Zielgruppe entscheidet mit, welche Regeln gelten (z. B. ob es einen Eichteil gibt).
  *
  * Aufbau in der Reihenfolge, in der die Werte aufeinander aufbauen: Belegkarte, Eichteil und Prüfblick,
@@ -64,6 +65,11 @@ class EvaluationResult
     public const MIN_OBSERVATION_DAYS = 4;
 
     /**
+     * Belegkarte: So viele Beobachtungstage zählt eine Wochenkarte (O16).
+     */
+    public const DAYS_PER_WEEKLY_CARD = 5;
+
+    /**
      * @param  Evaluation|null  $evaluation  null, solange für den Praktikanten noch nichts erfasst ist
      * @param  InternshipType  $internshipType  die Zielgruppe des Praktikanten
      */
@@ -72,15 +78,15 @@ class EvaluationResult
     // --- Belegkarte: Beobachtungstage, Summen, TE-Anteil, AN je Tag ---
 
     /**
-     * Beobachtungstage: Anzahl der Tageskarten.
+     * Beobachtungstage: Anzahl der Tageskarten und dazu DAYS_PER_WEEKLY_CARD je Wochenkarte (O16).
      *
-     * Später kommen 5 je Wochenkarte dazu (O16, Roadmap-Schritt 14). Ohne Bewertung oder ohne Karten 0.
-     * Geteilt wird erst in den Anteilen, die fangen die 0 selbst ab.
+     * Ohne Bewertung oder ohne Karten 0. Geteilt wird erst in den Anteilen, die fangen die 0 selbst ab.
      *
      * In der Excel von Hand eingetragen (Spalte J), keine Formel.
      */
     public function observationDays(): int
     {
+        // TODO (du): die Wochenkarten mitzählen, je Karte DAYS_PER_WEEKLY_CARD Tage (weeklyCards())
         return $this->dailyCards()->count();
     }
 
@@ -89,19 +95,23 @@ class EvaluationResult
      *
      * Unter MIN_OBSERVATION_DAYS nicht (Aufgabe S. 2; 09 S. 2: „in der Maske dann n.b. eintragen“).
      * Dann zählen die Noten der Kriterien aus der Belegkarte als n.b., siehe scores() (O20, O21).
-     * Beim Praxissemester zählen laut O20 Wochenkarten. Die gibt es noch nicht (Roadmap 14),
-     * bis dahin zählen auch dort die Tageskarten.
+     *
+     * Hat die Zielgruppe min_weekly_cards (Praxissemester: 4), zählen stattdessen die Wochenkarten:
+     * „weniger als vier ausgefüllte Wochenkarten heißt n.b.“ (09, S. 2; O20).
      *
      * In der Excel keine Formel, dort trägt der Betreuer die n.b. von Hand ein.
      */
     public function isObservationCountReliable(): bool
     {
+        // TODO (du): Hat die Zielgruppe min_weekly_cards, entscheidet die Zahl der Wochenkarten.
         return $this->observationDays() >= self::MIN_OBSERVATION_DAYS;
     }
 
     /**
-     * Summe eines Kürzels über alle Tageskarten, z. B. observationSum('needed_push_count') für AN.
-     * Jedes Kürzel wird je Tag nur angekreuzt (O15), die Summe ist also die Zahl der Tage, an denen es vorkam.
+     * Summe eines Kürzels über alle Tages- und Wochenkarten, z. B. observationSum('needed_push_count') für AN.
+     * Auf der Tageskarte wird jedes Kürzel je Tag nur angekreuzt (O15), auf der Wochenkarte steht,
+     * an wie vielen Tagen der Woche es vorkam. Die Summe ist also immer die Zahl der Tage mit diesem Kürzel.
+     * Beide Karten haben dieselben Spalten.
      *
      * Erlaubt sind die Spalten aus DailyCard::COUNT_FIELDS. Ohne Karten 0.
      *
@@ -109,6 +119,7 @@ class EvaluationResult
      */
     public function observationSum(string $countField): int
     {
+        // TODO (du): die Wochenkarten mitzählen (weeklyCards())
         return $this->dailyCards()->sum($countField);
     }
 
@@ -132,6 +143,7 @@ class EvaluationResult
             return null;
         }
 
+        // TODO (du): die Tage mit TE über observationSum() zählen, dann zählen die Wochenkarten mit
         // Tage mit TE zählen. TE ist je Tag ohnehin nur 0 oder 1, der Filter sichert das zusätzlich ab,
         // damit es nie Anteile über 100 Prozent gibt
         $daysWithSelfTest = $this->dailyCards()
@@ -170,6 +182,16 @@ class EvaluationResult
     private function dailyCards(): Collection
     {
         return $this->evaluation?->dailyCards ?? new Collection;
+    }
+
+    /**
+     * Die Wochenkarten der Bewertung (ab W3), nach Woche sortiert. Ohne Bewertung eine leere Liste.
+     *
+     * @return Collection<int, WeeklyCard>
+     */
+    private function weeklyCards(): Collection
+    {
+        return $this->evaluation?->weeklyCards ?? new Collection;
     }
 
     // --- Eichteil und Prüfblick ---

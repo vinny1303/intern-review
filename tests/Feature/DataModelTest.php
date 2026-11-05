@@ -176,6 +176,8 @@ class DataModelTest extends TestCase
             InternshipType::where('has_calibration', true)->pluck('name')->all(),
         );
         $this->assertSame(1, InternshipType::where('name', 'Praxissemester')->sole()->max_not_observed_per_area);
+        $this->assertSame(['Praxissemester'], InternshipType::where('has_review_findings', true)->pluck('name')->all());
+        $this->assertSame(['Praxissemester' => 4], InternshipType::whereNotNull('min_weekly_cards')->pluck('min_weekly_cards', 'name')->all());
         $this->assertSame(
             [
                 'Azubi-Anwärter' => InternshipTypeThresholdRule::Apprentice,
@@ -187,6 +189,11 @@ class DataModelTest extends TestCase
             InternshipType::orderBy('name')->pluck('threshold_rule', 'name')->all(),
         );
         $this->assertSame([1, 2, 3, 9], InternshipDuration::orderBy('weeks')->pluck('weeks')->all());
+        // Wochenkarten ab W3 bis zum Ende: bei 3 Wochen nur W3 (O18), bei 9 Wochen W3 bis W9
+        $this->assertSame(
+            [1 => [], 2 => [], 3 => [3], 9 => [3, 4, 5, 6, 7, 8, 9]],
+            InternshipDuration::orderBy('weeks')->get()->mapWithKeys(fn (InternshipDuration $duration) => [$duration->weeks => $duration->weeklyCardWeeks()])->all(),
+        );
 
         $this->assertSame(7, Criterion::where('area', CriterionArea::Technical)->count());
         $this->assertSame(5, Criterion::where('area', CriterionArea::WorkHabits)->count());
@@ -248,10 +255,11 @@ class DataModelTest extends TestCase
     {
         $this->seed();
 
-        $this->assertSame(2, User::where('email', 'betreuer@example.com')->sole()->mentoredInterns()->count());
+        // Beispielzeile, Anna und Paula (Praxissemester mit Wochenkarten)
+        $this->assertSame(3, User::where('email', 'betreuer@example.com')->sole()->mentoredInterns()->count());
         $this->assertSame(1, User::where('email', 'betreuer2@example.com')->sole()->mentoredInterns()->count());
         $this->assertSame(1, User::where('email', 'betreuer.vertrieb@example.com')->sole()->mentoredInterns()->count());
         $this->assertSame(2, Department::count());
-        $this->assertSame(2, Evaluation::count());
+        $this->assertSame(3, Evaluation::count());
     }
 }

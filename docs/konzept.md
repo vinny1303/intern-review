@@ -63,7 +63,7 @@ Diese Punkte gehören bewusst nicht zum Prototyp:
 - **Import der bestehenden Excel-Daten**, weil bisher kaum Daten vorhanden sind
 - **PDF-Export, Benachrichtigungen, Zeugniserstellung, Zeiterfassung**
 - **Produktivbetrieb und Hosting.** Der Prototyp läuft lokal.
-- **Der Kurzbogen für Schülerpraktikum und Orientierung** (erreichte Etappen, Fragen zur Beobachtung, Freitext), vorerst (O39). Beide Zielgruppen sind angelegt und rechnen ohne Noten. Beim **Praxissemester** folgen der Prüfblick aus PS2 und die Wochenkarte (Roadmap 14) später.
+- **Der Kurzbogen für Schülerpraktikum und Orientierung** (erreichte Etappen, Fragen zur Beobachtung, Freitext), vorerst (O39). Beide Zielgruppen sind angelegt und rechnen ohne Noten. Beim **Praxissemester** folgt der Prüfblick aus PS2 später.
 
 ### Mögliche Erweiterungen
 
@@ -148,6 +148,9 @@ Die Belegkarte hält Beobachtungen fest, während sie passieren. Am Ende wird au
 
 - **Tageskarte** für jeden Beobachtungstag in Woche 1 und 2: T1 bis T10, bei einer Woche T1 bis T5. Je Kürzel ein Kreuz, wenn es an dem Tag vorkam, keine Anzahl (O15). Das weicht bewusst von der Belegkarte ab, dort ist Mehrfachnennung erlaubt (09). Dazu ein Satz „Was ist heute aufgefallen“.
 - **Wochenkarte** ab Woche 3, gleiche Kürzel je Woche, dazu ein bis zwei Sätze. Praxissemester: W3 bis W9, zusätzlich abgeschlossene Tickets und die Reviewbefunde F, T, A, D, S, W. Bei 3 Wochen: eine Wochenkarte W3 (O18).
+  - **Gezählt** wird je Kürzel, an wie vielen Tagen der Woche es vorkam, 0 bis 5 (O40). Weil eine Wochenkarte als 5 Beobachtungstage zählt (O16), bleibt der TE-Anteil so bei höchstens 100 %.
+  - **In der Anwendung:** Auf der Seite Belegkarte steht unter den Tageskarten eine zweite Tabelle W3 bis Wn mit „+ Wochenkarte“, Bearbeiten und Löschen. Zur Auswahl stehen nur Wochen, die schon begonnen haben und noch keine Karte haben, je Woche gibt es eine Karte.
+  - **Tickets und Reviewbefunde** nur bei Zielgruppen mit `has_review_findings` (Praxissemester). Die Reviewbefunde stehen Woche für Woche untereinander, denn „gelesen wird die Bewegung, nicht die Summe“ (09). Vorläufig bei jeder Wochenkarte, auch W9, und D und S ohne Erklärung (O17).
 - **In der Anwendung** (O24): Die Seite Belegkarte listet die Tageskarten. Über „+ Tageskarte“ legt der Betreuer eine neue an, jede lässt sich bearbeiten und löschen. Die Nummer T1, T2, … wird nicht gespeichert, sie ergibt sich aus dem Datum: die erste Karte nach Datum ist T1 (O31). Wird ein Tag nachgetragen, rücken die späteren eine Nummer weiter. Das Datum ist Pflicht, mit dem heutigen Datum vorbelegt, liegt im Praktikum und nicht in der Zukunft. Frühere Tage lassen sich nachtragen (O37). Je Datum gibt es höchstens eine Tageskarte, sonst zählte ein Tag doppelt.
 - **Beobachtungstage** = Anzahl Tageskarten + 5 × Anzahl Wochenkarten (O16).
 - **Summen** je Kürzel über alle Karten, also die Zahl der Tage, an denen es angekreuzt ist. Beobachtungstage und Summen werden berechnet, nicht eingetragen.
@@ -158,7 +161,7 @@ Die Belegkarte hält Beobachtungen fest, während sie passieren. Am Ende wird au
 - **Auszählung nicht belastbar** bei weniger als 4 Beobachtungstagen (Aufgabe S. 2, 09 S. 2). Dann zählen die Noten der Kriterien aus der Belegkarte als n.b. (O20): Nachfragen (NF), Testverhalten (TE), Mentoring-Aufwand und Selbstständigkeit (AN), Interaktion im Team (KO), Eigeninitiative (EI). Code-Verständnis nicht, SF stützt es nur (O21). Erkannt an `criteria.based_on_observations`, die Grenze 4 steht als `MIN_OBSERVATION_DAYS` in `EvaluationResult`.
   - **Gerechnet, nicht gespeichert:** Die eingetragene Note bleibt gespeichert und zählt ab dem 4. Beobachtungstag wieder. Offene Kriterien bleiben offen.
   - **Zu sehen:** neben den Beobachtungstagen auf Übersicht, Entscheidung und Belegkarte, auf der Seite Einzelnoten als Hinweis oben und „zählt als n.b.“ bei den sechs Kriterien.
-  - **Praxissemester:** Laut O20 zählen dort 4 Wochenkarten. Bis es die Wochenkarte gibt (Roadmap 14), zählen auch dort die Tageskarten.
+  - **Praxissemester:** Dort entscheiden die Wochenkarten: Belastbar ist die Auszählung erst ab 4 Wochenkarten (09, S. 2; O20), auch wenn es schon 10 Tageskarten gibt. Die Zahl steht an der Zielgruppe (`min_weekly_cards`).
 
 | Kürzel | Bedeutung |
 |---|---|
@@ -251,13 +254,14 @@ Der Code ist durchgehend englisch benannt (Laravel-Konvention): Tabellen, Spalte
 |---|---|---|
 | BENUTZER | `users` | `department_id` |
 | ABTEILUNG | `departments` | `head_id` (Leiter) |
-| ZIELGRUPPE | `internship_types` | `is_graded` (wird benotet), `threshold_rule` (Schwellenregel), `max_not_observed_per_area`, `requires_end_date` (bis eingetragen), `has_calibration` (Eichteil) |
+| ZIELGRUPPE | `internship_types` | `is_graded` (wird benotet), `threshold_rule` (Schwellenregel), `max_not_observed_per_area`, `requires_end_date` (bis eingetragen), `has_calibration` (Eichteil), `has_review_findings` (Tickets und Reviewbefunde je Wochenkarte), `min_weekly_cards` (ab so vielen Wochenkarten ist die Auszählung belastbar) |
 | DAUER | `internship_durations` | `weeks` |
 | PRAKTIKANT | `interns` | `first_name`, `last_name`, `start_date` (von), `end_date` (bis), `internship_duration_id` (Dauer), `tasks`, `tool`, `mentor_id` (Betreuer) |
 | BEWERTUNG | `evaluations` | Eichteil: `found_error_obvious`, `found_error_edge_case`, `found_error_illogical` · Entscheidung: `recommendation`, `justification`, `final_review_date` (Endabnahme) · Ablauf: `status`, `submitted_at` (abgeschlossen am) |
 | KRITERIUM | `criteria` | `area`, `name`, `sort_order`, `is_calculated`, `based_on_observations` (Note kommt aus der Belegkarte, O20), `observation_field` (zugehöriges Kürzel der Tageskarte, wird angezeigt), `active` |
 | EINZELNOTE | `scores` | `grade`, `not_observed` |
 | TAGESKARTE | `daily_cards` | `observed_on` (Datum, daraus die Nummer T1, T2, …), `asked_unprompted_count` (NF), `self_tested_count` (TE), `needed_push_count` (AN), `talked_to_colleagues_count` (KO), `found_own_errors_count` (SF), `extra_initiative_count` (EI), `note` (was aufgefallen ist) |
+| WOCHENKARTE | `weekly_cards` | `week` (3 heißt W3), die sechs Kürzel wie bei der Tageskarte, aber 0 bis 5 Tage, `note`, `closed_tickets_count` (Tickets), `review_f_count` bis `review_w_count` (Reviewbefunde F, T, A, D, S, W). Eindeutig: (Bogen, Woche) |
 
 Festgelegte Werte (Enums in `app/Enums`). Enums heißen nach Model und Attribut, z. B. `CriterionArea` für `criteria.area`:
 
@@ -331,14 +335,14 @@ Wegen der späteren Integration in die Plattform gilt:
 | ~~O12~~ | ~~Darf ein Abteilungsleiter zugleich Betreuer sein? Ändert das Datenmodell nicht, nur eine Prüfung beim Zuweisen des Betreuers.~~ | gestrichen |
 | O15 | TE ist mehrmals am Tag erlaubt. Zählt für den TE-Anteil die Summe der Striche oder die Zahl der Tage mit TE? Mit der Summe kann der Anteil über 100 % liegen. | entschieden (Betreuer, 04.11.): **Jedes** Kürzel wird je Tag nur angekreuzt (ja oder nein), nicht gezählt, auch wenn die Belegkarte (09) Mehrfachnennung erlaubt. Die Summe eines Kürzels ist damit die Zahl der Tage, an denen es vorkam. TE-Anteil = Tage mit TE ÷ Beobachtungstage (höchstens 100 %), AN je Tag = Tage mit AN ÷ Beobachtungstage (höchstens 1,00). So stimmen die Formeln der Excel und die Regel der Maske („TE über der Hälfte der Tage“) überein. Nicht angekreuzt heißt nein, ein eigenes n.b. braucht es nicht (Belegkarte: „Nichts gesehen heißt: kein Kreuz“) |
 | O16 | Wie gehen die Wochenkarten in die Beobachtungstage ein? | eine Wochenkarte = 5 Beobachtungstage |
-| O17 | Reviewbefunde: Was bedeuten D und S (steht in Dokument 26, das fehlt)? Warum hat die Tabelle nur W3 bis W8 statt W3 bis W9? | offen |
+| O17 | Reviewbefunde: Was bedeuten D und S (steht in Dokument 26, das fehlt)? Warum hat die Tabelle nur W3 bis W8 statt W3 bis W9? | offen. Vorläufig so gebaut: Reviewbefunde bei jeder Wochenkarte, auch W9, D und S nur als Buchstaben |
 | O18 | 3 Wochen sind 15 Tage, die Tageskarte hat aber nur T1 bis T10. | 10 Tageskarten und eine Wochenkarte |
 | O19 | Die Belegkarte sagt „alle im Raum tragen ein“. Wer trägt in der Anwendung ein? | nur der Betreuer |
 | O20 | Unter 4 Beobachtungstagen (Praxissemester: 4 Wochenkarten) ist die Auszählung nicht belastbar. Setzt die Anwendung n.b. selbst? | ja, die Anwendung setzt n.b. Gerechnet, nicht gespeichert: Die Noten der Kriterien aus der Belegkarte zählen als n.b., solange es weniger als 4 Beobachtungstage gibt (Kapitel 5, Belegkarte). Beim Praxissemester vorerst auch Tageskarten. So umgesetzt |
 | O21 | Ist die Auszählung nicht belastbar, werden dann auch die Noten n.b., die aus der Belegkarte kommen (Nachfragen, Testverhalten, Mentoring-Aufwand, Selbstständigkeit, Interaktion im Team, Eigeninitiative)? Oder setzt sie weiter der Betreuer? | entschieden (05.11., nach 09 S. 2): ja, die Noten nach der Tabelle in 09: Nachfragen, Testverhalten, Mentoring-Aufwand, Selbstständigkeit, Interaktion im Team, Eigeninitiative. Code-Verständnis nicht, SF stützt es nur. So umgesetzt |
 | O22 | Zeitraum: von–bis nur beim Praxissemester, sonst feste Dauer? Und was, wenn ein Praxissemester länger als den Grundtakt von 9 Wochen läuft? | von und Dauer. „bis“ wird nur beim Praxissemester eingetragen, frühestens von + Dauer − 1 Tag (Kapitel 5, Zeitraum) |
 | O23 | Praxissemester: 10 Tageskarten (T1 bis T10), danach 7 Wochenkarten (W3 bis W9)? | ja |
-| O24 | Wie funktionieren Tages- und Wochenkarten in der Anwendung? Idee: Auf der Belegkarte fügt man eine Tageskarte oder Wochenkarte hinzu. | Tageskarten so gebaut (Kapitel 5, Belegkarte). Wochenkarten folgen mit Roadmap-Schritt 14 |
+| O24 | Wie funktionieren Tages- und Wochenkarten in der Anwendung? Idee: Auf der Belegkarte fügt man eine Tageskarte oder Wochenkarte hinzu. | Tages- und Wochenkarten so gebaut (Kapitel 5, Belegkarte) |
 | O25 | Die Schwelle bleibt ohne Zielgruppe leer. Ist die Zielgruppe also optional? | nein, die Zielgruppe ist Pflicht (nicht nullable) |
 | O26 | Wer macht die Endabnahme? Laut Bewertungsmaske schlägt der Betreuer vor (Bewertungsvorschlag) und der Abteilungsleiter nimmt ab (Endabnahme, „Die Abteilungsleitung gibt frei“). Im jetzigen Stand der Anwendung trägt der Betreuer das Datum der Endabnahme selbst ein (Seite Entscheidung, Feld „Endabnahme am“). | entschieden: **in Arbeit** → Betreuer klickt „Bewertung abschließen“ (Datum setzt die Anwendung; Empfehlung und Begründung sind Pflicht, bei offenen Kriterien oder „nicht belastbar“ kommt eine Warnung mit „Trotzdem abschließen“) → **zur Prüfung**, für den Betreuer gesperrt → Leiter klickt „Freigeben“ (Endabnahme, Datum setzt die Anwendung) → **freigegeben**, für alle gesperrt (O4). Zurückgeben durch den Leiter vorerst nicht. Ist der Leiter selbst Betreuer (O11), macht er beide Schritte |
 | O27 | Die Beispielzeile der Excel ist ein Azubi-Anwärter, hat aber einen ausgefüllten Eichteil. Die Excel rechnet deshalb den Prüfblick 3 mit ein: fachlich 3,14. Nach den Regeln gibt es beim Azubi-Anwärter keinen Eichteil: fachlich 3,17. Welcher Wert gilt beim Nachrechnen? | entschieden mit O28: Auch der Azubi-Anwärter hat einen Eichteil, die Beispielzeile kommt wie in der Excel auf 3,14 |
@@ -354,6 +358,7 @@ Wegen der späteren Integration in die Plattform gilt:
 | O37 | Wann darf eine Tageskarte angelegt werden? Nur am Tag selbst, oder auch nachträglich für frühere Tage, an denen sie vergessen wurde? Und für Tage in der Zukunft? Zurzeit geht jeder Tag im Praktikum, auch morgen. Je Tag gibt es schon jetzt höchstens eine Karte. | entschieden: heute und frühere Tage im Praktikum (nachtragen erlaubt), keine Tage in der Zukunft |
 | O38 | Duration und von bis separat wähhlen wird ziemlich verkorkst, vor allem bei update | |
 | O39 | Schülerpraktikum und Orientierung: Laut 08 (S. 6 f.) und 10 (Nachtrag 28.09.) gibt es dort keine Noten und **keine Empfehlung**. Stattdessen gibt es einen Kurzbogen: erreichte Etappen S1 bis S7, AN, KO und NF aus der Belegkarte, drei Fragen zur Beobachtung und drei Sätze Freitext. Die Anwendung verlangt zum Abschließen bei jeder Zielgruppe Empfehlung und Begründung. Soll die Empfehlung bei Zielgruppen ohne Noten entfallen? Und soll der Kurzbogen in die Anwendung? | entschieden (04.11., nach 08 und 10): Bei Zielgruppen ohne Noten gibt es keine Empfehlung. Statt der Begründung trägt der Betreuer die Beobachtung ein, drei Sätze wie im Kurzbogen, zum Abschließen Pflicht. Den übrigen Kurzbogen (Etappen S1 bis S7, Fragen zur Beobachtung) bildet der Prototyp vorerst nicht ab (Kapitel 3). So umgesetzt |
+| O40 | Wochenkarte: 09 sagt „je Woche gezählt statt je Tag“. Wie wird gezählt, nachdem die Tageskarte nur noch Häkchen hat (O15)? Und wer bekommt Tickets und Reviewbefunde? | entschieden (05.11.): je Kürzel die Zahl der Tage der Woche, 0 bis 5. Tickets und Reviewbefunde vorläufig nur beim Praxissemester, wie in 09. So umgesetzt |
 
 O13 und O14 sind nicht mehr vergeben (am 26.10. gestrichen). O8, O9, O10 und O12 sind am 28.10. gestrichen, sie werden nicht mehr gebraucht. Nummern werden nie neu vergeben, damit Verweise im Code und im Arbeitsjournal stimmen.
 

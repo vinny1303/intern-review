@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Services\EvaluationResult;
+use Carbon\CarbonInterface;
 use Database\Factories\InternFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -128,6 +129,14 @@ class Intern extends Model
     }
 
     /**
+     * Der erste Tag einer Praktikumswoche: Woche 1 beginnt am Tag „von“, Woche 3 also zwei Wochen danach.
+     */
+    public function weekStartsOn(int $week): CarbonInterface
+    {
+        return $this->start_date->copy()->addWeeks($week - 1);
+    }
+
+    /**
      * Die Tageskarten aus der Bewertung des Praktikanten, über die Bewertung hinweg.
      *
      * Damit findet Laravel in den Routen eine Tageskarte nur unter den Karten dieses Praktikanten.
@@ -137,5 +146,17 @@ class Intern extends Model
     public function dailyCards(): HasManyThrough
     {
         return $this->hasManyThrough(DailyCard::class, Evaluation::class);
+    }
+
+    /**
+     * Die Wochenkarten aus der Bewertung des Praktikanten.
+     *
+     * Damit findet Laravel in den Routen eine Wochenkarte nur unter den Karten dieses Praktikanten.
+     *
+     * @return HasManyThrough<WeeklyCard, Evaluation, $this>
+     */
+    public function weeklyCards(): HasManyThrough
+    {
+        return $this->hasManyThrough(WeeklyCard::class, Evaluation::class);
     }
 }

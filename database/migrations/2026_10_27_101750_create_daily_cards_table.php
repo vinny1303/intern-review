@@ -21,7 +21,7 @@ return new class extends Migration
             // Die Nummer T1, T2, … wird nicht gespeichert, sie ergibt sich aus dem Datum (O31)
             $table->date('observed_on');
 
-            // Anzahl Striche je Kürzel an diesem Tag, Mehrfachnennung erlaubt
+            // je Kürzel ein Häkchen: 1 kam an diesem Tag vor, 0 nicht (O15)
             $table->unsignedTinyInteger('asked_unprompted_count')->default(0);          // NF
             $table->unsignedTinyInteger('self_tested_count')->default(0);               // TE
             $table->unsignedTinyInteger('needed_push_count')->default(0);               // AN

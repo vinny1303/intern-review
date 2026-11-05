@@ -12,6 +12,7 @@ use App\Models\Evaluation;
 use App\Models\Intern;
 use App\Models\InternshipType;
 use App\Models\Score;
+use App\Models\WeeklyCard;
 use App\Services\EvaluationResult;
 
 /*
@@ -315,6 +316,38 @@ it('rechnet ab 4 Beobachtungstagen wieder mit der eingetragenen Note', function 
     expect($result->average(CriterionArea::WorkHabits))->toBe(3.0)
         ->and($result->notObservedCount(CriterionArea::WorkHabits))->toBe(0);
 });
+
+/*
+ * Wochenkarten (Roadmap 14; 09 S. 2; O16, O20): Eine Wochenkarte zählt als 5 Beobachtungstage,
+ * ihre Kürzel als Tage der Woche. Beim Praxissemester entscheiden 4 Wochenkarten über die Auszählung.
+ */
+
+it('zählt eine Wochenkarte als 5 Beobachtungstage', function () {
+    expect(evaluationResultWithCards([[], []], [[]])->observationDays())->toBe(7);
+})->todo();
+
+it('zählt in Summen und Anteilen die Tage der Wochenkarten mit', function () {
+    // TE an 1 von 2 Tagen der Tageskarten und an 3 Tagen der Wochenkarte: TE an 4 von 7 Tagen
+    $result = evaluationResultWithCards([['self_tested_count' => 1], []], [['self_tested_count' => 3, 'needed_push_count' => 2]]);
+
+    expect($result->observationSum('self_tested_count'))->toBe(4)
+        ->and($result->selfTestedShare())->toBe(4 / 7)
+        ->and($result->neededPushPerDay())->toBe(0.29);
+})->todo();
+
+it('hält beim Praxissemester die Auszählung erst ab 4 Wochenkarten für belastbar', function (int $weeklyCardCount, bool $expected) {
+    // 10 Tageskarten allein reichen nicht, es zählen die Wochenkarten
+    $result = evaluationResultWithCards(
+        array_fill(0, 10, []),
+        array_fill(0, $weeklyCardCount, []),
+        InternshipType::factory()->withReviewFindings()->create(),
+    );
+
+    expect($result->isObservationCountReliable())->toBe($expected);
+})->with([
+    '3 Wochenkarten' => [3, false],
+    '4 Wochenkarten' => [4, true],
+])->todo();
 
 it('zählt n.b. auch je Bereich', function () {
     $result = evaluationResultWithGrades([
@@ -752,4 +785,27 @@ function evaluationResultWithObservationGrades(int $dailyCardCount): EvaluationR
     DailyCard::factory()->for($evaluation)->count($dailyCardCount)->create();
 
     return new EvaluationResult($evaluation->load('scores.criterion', 'dailyCards'), $internshipType);
+}
+
+/**
+ * Eine Bewertung mit Tages- und Wochenkarten, je Karte die gesetzten Kürzel, alle übrigen 0.
+ * Die Wochenkarten bekommen die Wochen W3, W4, … in der Reihenfolge der Liste.
+ *
+ * @param  list<array<string, int>>  $dailyCards
+ * @param  list<array<string, int>>  $weeklyCards
+ */
+function evaluationResultWithCards(array $dailyCards, array $weeklyCards, ?InternshipType $internshipType = null): EvaluationResult
+{
+    $internshipType ??= InternshipType::factory()->create();
+    $evaluation = Evaluation::factory()->for(Intern::factory()->for($internshipType))->create();
+
+    foreach ($dailyCards as $counts) {
+        DailyCard::factory()->for($evaluation)->withoutObservations()->create($counts);
+    }
+
+    foreach ($weeklyCards as $index => $counts) {
+        WeeklyCard::factory()->for($evaluation)->withoutObservations()->create(['week' => WeeklyCard::FIRST_WEEK + $index, ...$counts]);
+    }
+
+    return new EvaluationResult($evaluation->load('scores.criterion', 'dailyCards', 'weeklyCards'), $internshipType);
 }

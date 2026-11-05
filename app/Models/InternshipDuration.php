@@ -59,6 +59,21 @@ class InternshipDuration extends Model
     }
 
     /**
+     * Die Wochen mit Wochenkarte: ab Woche 3 bis zum Ende, bei 3 Wochen also nur W3 (O18),
+     * bei 9 Wochen W3 bis W9. Bei 1 und 2 Wochen keine.
+     *
+     * @return list<int>
+     */
+    public function weeklyCardWeeks(): array
+    {
+        if ($this->weeks < WeeklyCard::FIRST_WEEK) {
+            return [];
+        }
+
+        return range(WeeklyCard::FIRST_WEEK, $this->weeks);
+    }
+
+    /**
      * Die Praktikanten mit dieser Dauer.
      *
      * @return HasMany<Intern, $this>

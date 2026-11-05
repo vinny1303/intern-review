@@ -12,8 +12,13 @@
     {{-- Unter 4 Beobachtungstagen zählen die Noten aus der Belegkarte als n.b. (O20) --}}
     @unless ($result->isObservationCountReliable())
         <p class="bg-yellow-50 px-3 py-2 text-yellow-900">
-            Auszählung nicht belastbar: erst {{ $result->observationDays() }} von mindestens
-            {{ App\Services\EvaluationResult::MIN_OBSERVATION_DAYS }} Beobachtungstagen.
+            @if ($intern->internshipType->min_weekly_cards !== null)
+                Auszählung nicht belastbar: erst {{ $intern->evaluation?->weeklyCards->count() ?? 0 }} von mindestens
+                {{ $intern->internshipType->min_weekly_cards }} Wochenkarten.
+            @else
+                Auszählung nicht belastbar: erst {{ $result->observationDays() }} von mindestens
+                {{ App\Services\EvaluationResult::MIN_OBSERVATION_DAYS }} Beobachtungstagen.
+            @endif
             Die Noten bei den markierten Kriterien zählen bis dahin als n.b.
         </p>
     @endunless

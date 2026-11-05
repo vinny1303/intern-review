@@ -58,7 +58,7 @@
             </tbody>
             <tfoot>
                 <tr class="font-semibold">
-                    <td>Summe</td>
+                    <td>{{ $weeklyCards->isEmpty() ? 'Summe' : 'Summe mit Wochenkarten' }}</td>
                     <td></td>
                     @foreach (array_keys($countFields) as $field)
                         <td>{{ $result->observationSum($field) }}</td>
@@ -76,13 +76,86 @@
         <p class="text-gray-500">Alle {{ $maxDailyCards }} Tageskarten sind angelegt.</p>
     @endif
 
+    {{-- Ab Woche 3 je Woche eine Karte, nur bei Praktika ab 3 Wochen (09, S. 2; O18) --}}
+    @if ($weeklyCardWeeks !== [])
+        <h2>Wochenkarten</h2>
+        <p class="text-gray-500">
+            Ab Woche 3 eine Karte je Woche, im Wochengespräch am Freitag. Je Kürzel, an wie vielen Tagen der Woche es vorkam.
+            Eine Wochenkarte zählt als 5 Beobachtungstage (O16).
+        </p>
+
+        @if ($weeklyCards->isEmpty())
+            <p>Noch keine Wochenkarte.</p>
+        @else
+            <table>
+                <thead>
+                    <tr>
+                        <th>Woche</th>
+                        @foreach ($countFields as ['code' => $code, 'meaning' => $meaning])
+                            <th title="{{ $meaning }}">{{ $code }}</th>
+                        @endforeach
+                        @if ($intern->internshipType->has_review_findings)
+                            <th>Tickets</th>
+                            @foreach ($reviewFields as ['code' => $code, 'meaning' => $meaning])
+                                <th title="{{ $meaning }}">{{ $code }}</th>
+                            @endforeach
+                        @endif
+                        <th>Was aufgefallen ist</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($weeklyCards as $weeklyCard)
+                        <tr>
+                            <td>W{{ $weeklyCard->week }}</td>
+                            @foreach (array_keys($countFields) as $field)
+                                <td>{{ $weeklyCard->$field }}</td>
+                            @endforeach
+                            @if ($intern->internshipType->has_review_findings)
+                                <td>{{ $weeklyCard->closed_tickets_count ?? '–' }}</td>
+                                @foreach (array_keys($reviewFields) as $field)
+                                    <td>{{ $weeklyCard->$field ?? '–' }}</td>
+                                @endforeach
+                            @endif
+                            <td>{{ $weeklyCard->note }}</td>
+                            <td class="whitespace-nowrap">
+                                <a href="{{ route('interns.evaluation.weekly-cards.edit', [$intern, $weeklyCard]) }}">Bearbeiten</a>
+                                <form method="POST" action="{{ route('interns.evaluation.weekly-cards.destroy', [$intern, $weeklyCard]) }}" class="ml-3 inline"
+                                      onsubmit="return confirm('Wochenkarte W{{ $weeklyCard->week }} wirklich löschen?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="mt-0 bg-transparent p-0 text-red-700 underline hover:bg-transparent hover:text-red-900">Löschen</button>
+                                </form>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+            @if ($intern->internshipType->has_review_findings)
+                <p class="text-gray-500">
+                    Gelesen wird die Bewegung, nicht die Summe (09): Gehen F und T zurück, hat er gelernt.
+                    Tritt W mehrfach auf, arbeitet er Reviews ab, ohne sie zu verstehen.
+                </p>
+            @endif
+        @endif
+
+        @if ($nextFreeWeek === null)
+            <p class="text-gray-500">Für alle Wochen gibt es eine Wochenkarte.</p>
+        @elseif ($intern->weekStartsOn($nextFreeWeek)->isAfter(today()))
+            <p class="text-gray-500">Die nächste Wochenkarte, W{{ $nextFreeWeek }}, gibt es ab {{ $intern->weekStartsOn($nextFreeWeek)->format('d.m.Y') }}.</p>
+        @else
+            <p><a href="{{ route('interns.evaluation.weekly-cards.create', $intern) }}">+ Wochenkarte</a></p>
+        @endif
+    @endif
+
     <h2>Auszählung</h2>
     <dl class="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1.5">
-        <x-observation-summary :result="$result" />
+        <x-observation-summary :intern="$intern" :result="$result" />
     </dl>
     <ul class="mt-3 list-disc pl-5 text-gray-500">
         <li>
-            Die Summe eines Kürzels ist die Zahl der Tage, an denen es angekreuzt ist (O15).
+            Die Summe eines Kürzels ist die Zahl der Tage, an denen es vorkam: die Kreuze der Tageskarten
+            (O15){{ $weeklyCardWeeks !== [] ? ' und die Tage auf den Wochenkarten' : '' }}.
         </li>
         <li>
             TE-Anteil = Tage mit TE ÷ Beobachtungstage. Über der Hälfte der Tage spricht für eine 4 im Testverhalten.

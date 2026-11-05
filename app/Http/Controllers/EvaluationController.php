@@ -14,6 +14,7 @@ use App\Models\DailyCard;
 use App\Models\Evaluation;
 use App\Models\Intern;
 use App\Models\Score;
+use App\Models\WeeklyCard;
 use App\Services\EvaluationResult;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
@@ -44,7 +45,7 @@ class EvaluationController extends Controller
     {
         Gate::authorize('view', $intern);
 
-        $intern->load(['mentor', 'internshipType', 'internshipDuration', 'evaluation.scores.criterion', 'evaluation.dailyCards']);
+        $intern->load(['mentor', 'internshipType', 'internshipDuration', 'evaluation.scores.criterion', 'evaluation.dailyCards', 'evaluation.weeklyCards']);
 
         $evaluation = $intern->evaluation;
         $result = $intern->evaluationResult();
@@ -121,12 +122,19 @@ class EvaluationController extends Controller
      */
     public function showObservations(Intern $intern): View
     {
-        $intern->load(['internshipDuration', 'evaluation.dailyCards']);
+        $intern->load(['internshipDuration', 'evaluation.dailyCards', 'evaluation.weeklyCards']);
+        $weeklyCards = $intern->evaluation?->weeklyCards ?? collect();
+        $weeklyCardWeeks = $intern->internshipDuration->weeklyCardWeeks();
 
         return $this->sectionView('evaluations.observations', $intern, [
             'dailyCards' => $intern->evaluation?->dailyCards ?? collect(),
             'maxDailyCards' => $intern->internshipDuration->maxDailyCards(),
+            'weeklyCards' => $weeklyCards,
+            'weeklyCardWeeks' => $weeklyCardWeeks,
+            // die erste Woche ab W3 ohne Karte, null wenn alle da sind
+            'nextFreeWeek' => collect($weeklyCardWeeks)->diff($weeklyCards->pluck('week'))->first(),
             'countFields' => DailyCard::COUNT_FIELDS,
+            'reviewFields' => WeeklyCard::REVIEW_FIELDS,
             'result' => $intern->evaluationResult(),
         ]);
     }
@@ -139,7 +147,7 @@ class EvaluationController extends Controller
         Gate::authorize('evaluate', $intern);
         $this->ensureGradingApplies($intern);
 
-        $intern->load('evaluation.dailyCards');
+        $intern->load(['evaluation.dailyCards', 'evaluation.weeklyCards']);
 
         return $this->sectionView('evaluations.scores', $intern, [
             'result' => $intern->evaluationResult(),
@@ -177,7 +185,7 @@ class EvaluationController extends Controller
      */
     public function editDecision(Intern $intern): View
     {
-        $intern->load(['internshipType', 'evaluation.scores.criterion', 'evaluation.dailyCards']);
+        $intern->load(['internshipType', 'evaluation.scores.criterion', 'evaluation.dailyCards', 'evaluation.weeklyCards']);
 
         return $this->sectionView('evaluations.decision', $intern, [
             'recommendations' => EvaluationRecommendation::decisions(),
@@ -206,7 +214,7 @@ class EvaluationController extends Controller
      */
     public function submit(SubmitEvaluationRequest $request, Intern $intern): RedirectResponse
     {
-        $intern->load(['internshipType', 'evaluation.scores.criterion', 'evaluation.dailyCards']);
+        $intern->load(['internshipType', 'evaluation.scores.criterion', 'evaluation.dailyCards', 'evaluation.weeklyCards']);
 
         $submissionWarnings = $intern->evaluationResult()->submissionWarnings(
             $this->openCriteriaCount($intern),
@@ -368,17 +376,25 @@ class EvaluationController extends Controller
     }
 
     /**
-     * Stand der Belegkarte, z. B. "6 von 10 Tageskarten".
+     * Stand der Belegkarte, z. B. "6 von 10 Tageskarten", ab 3 Wochen dazu "· 2 von 7 Wochenkarten".
      */
     private function observationsStatus(Intern $intern): string
     {
         $dailyCardCount = $intern->evaluation?->dailyCards->count() ?? 0;
+        $weeklyCardCount = $intern->evaluation?->weeklyCards->count() ?? 0;
+        $weeklyCardWeekCount = count($intern->internshipDuration->weeklyCardWeeks());
 
-        if ($dailyCardCount === 0) {
+        if ($dailyCardCount === 0 && $weeklyCardCount === 0) {
             return 'noch nicht ausgefüllt';
         }
 
-        return $dailyCardCount.' von '.$intern->internshipDuration->maxDailyCards().' Tageskarten';
+        $status = $dailyCardCount.' von '.$intern->internshipDuration->maxDailyCards().' Tageskarten';
+
+        if ($weeklyCardWeekCount > 0) {
+            $status .= ' · '.$weeklyCardCount.' von '.$weeklyCardWeekCount.' Wochenkarten';
+        }
+
+        return $status;
     }
 
     /**

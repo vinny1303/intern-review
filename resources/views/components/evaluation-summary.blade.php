@@ -33,7 +33,7 @@
         </dd>
     @endif
 
-    <x-observation-summary :result="$result" />
+    <x-observation-summary :intern="$intern" :result="$result" />
 
     @if ($withOutcome)
         <dt class="font-semibold">Belastbar?</dt>

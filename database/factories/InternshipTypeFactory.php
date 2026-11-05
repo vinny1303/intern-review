@@ -27,7 +27,21 @@ class InternshipTypeFactory extends Factory
             'requires_end_date' => false,
             // wie Festanstellung: mit Eichteil
             'has_calibration' => true,
+            'has_review_findings' => false,
+            'min_weekly_cards' => null,
         ];
+    }
+
+    /**
+     * Wie das Praxissemester: Wochenkarten mit Tickets und Reviewbefunden,
+     * belastbar ist die Auszählung erst ab 4 Wochenkarten (09, S. 2).
+     */
+    public function withReviewFindings(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'has_review_findings' => true,
+            'min_weekly_cards' => 4,
+        ]);
     }
 
     /**

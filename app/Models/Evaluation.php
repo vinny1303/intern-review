@@ -83,6 +83,16 @@ class Evaluation extends Model
     }
 
     /**
+     * Die Wochenkarten der Belegkarte (ab W3), nach Woche sortiert.
+     *
+     * @return HasMany<WeeklyCard, $this>
+     */
+    public function weeklyCards(): HasMany
+    {
+        return $this->hasMany(WeeklyCard::class)->orderBy('week');
+    }
+
+    /**
      * Die Einzelnoten, eine je Kriterium.
      *
      * @return HasMany<Score, $this>

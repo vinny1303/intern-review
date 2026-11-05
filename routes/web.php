@@ -6,6 +6,7 @@ use App\Http\Controllers\EvaluationController;
 use App\Http\Controllers\InternController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MatrixController;
+use App\Http\Controllers\WeeklyCardController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -43,6 +44,15 @@ Route::middleware('auth')->group(function () {
         Route::get('/{dailyCard}/edit', 'edit')->name('edit');
         Route::put('/{dailyCard}', 'update')->name('update');
         Route::delete('/{dailyCard}', 'destroy')->name('destroy');
+    });
+
+    // Wochenkarten der Belegkarte (ab W3). scopeBindings wie bei den Tageskarten.
+    Route::prefix('/interns/{intern}/evaluation/weekly-cards')->name('interns.evaluation.weekly-cards.')->controller(WeeklyCardController::class)->scopeBindings()->group(function () {
+        Route::get('/create', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{weeklyCard}/edit', 'edit')->name('edit');
+        Route::put('/{weeklyCard}', 'update')->name('update');
+        Route::delete('/{weeklyCard}', 'destroy')->name('destroy');
     });
 
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');

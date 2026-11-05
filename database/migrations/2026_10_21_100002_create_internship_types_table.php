@@ -24,6 +24,10 @@ return new class extends Migration
             $table->boolean('requires_end_date')->default(false);
             // wahr für Festanstellung und Praxissemester: es gibt einen Eichteil, daraus der Prüfblick
             $table->boolean('has_calibration')->default(false);
+            // wahr für Praxissemester: Wochenkarten mit abgeschlossenen Tickets und Reviewbefunden (09, S. 2)
+            $table->boolean('has_review_findings')->default(false);
+            // Praxissemester: ab so vielen Wochenkarten ist die Auszählung belastbar (09, S. 2, O20). Leer: es zählen die Beobachtungstage
+            $table->unsignedTinyInteger('min_weekly_cards')->nullable();
             $table->timestamps();
         });
     }
