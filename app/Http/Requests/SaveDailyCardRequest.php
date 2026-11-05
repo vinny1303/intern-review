@@ -44,6 +44,7 @@ class SaveDailyCardRequest extends FormRequest
      * Get the validation rules that apply to the request.
      *
      * Das Datum liegt im Zeitraum des Praktikums und nicht in der Zukunft. Nachtragen für frühere Tage geht (O37).
+     * Tageskarten gibt es nur in Woche 1 und 2, ab Woche 3 gilt die Wochenkarte (Intern::lastDailyCardDay).
      * Jedes Kürzel ist 0 oder 1, angekreuzt oder nicht.
      *
      * "before:tomorrow" statt eines zweiten before_or_equal, damit die Meldung nicht mit der zum Ende des Praktikums zusammenfällt.
@@ -59,7 +60,7 @@ class SaveDailyCardRequest extends FormRequest
                 'required',
                 'date',
                 'after_or_equal:'.$intern->start_date->toDateString(),
-                'before_or_equal:'.$intern->end_date->toDateString(),
+                'before_or_equal:'.$intern->lastDailyCardDay()->toDateString(),
                 'before:tomorrow',
             ],
             ...array_fill_keys(array_keys(DailyCard::COUNT_FIELDS), ['in:0,1']),
@@ -119,7 +120,9 @@ class SaveDailyCardRequest extends FormRequest
             'observed_on.required' => 'Bitte das Datum eingeben.',
             'observed_on.date' => 'Bitte ein gültiges Datum eingeben.',
             'observed_on.after_or_equal' => 'Das Datum muss im Praktikum liegen, also ab dem '.$intern->start_date->format('d.m.Y').'.',
-            'observed_on.before_or_equal' => 'Das Datum muss im Praktikum liegen, also bis zum '.$intern->end_date->format('d.m.Y').'.',
+            'observed_on.before_or_equal' => $intern->lastDailyCardDay()->lt($intern->end_date)
+                ? 'Tageskarten gibt es in Woche 1 und 2, also bis zum '.$intern->lastDailyCardDay()->format('d.m.Y').'. Ab Woche 3 gilt die Wochenkarte.'
+                : 'Das Datum muss im Praktikum liegen, also bis zum '.$intern->end_date->format('d.m.Y').'.',
             'observed_on.before' => 'Für einen Tag in der Zukunft gibt es noch keine Tageskarte.',
             'note.max' => 'Der Satz darf höchstens 500 Zeichen lang sein.',
             '*.in' => 'Jedes Kürzel wird je Tag nur angekreuzt, nicht gezählt.',

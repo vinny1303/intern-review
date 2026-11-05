@@ -15,7 +15,7 @@
 
         <label for="observed_on">Datum</label>
         <input id="observed_on" type="date" name="observed_on" required
-               min="{{ $intern->start_date->format('Y-m-d') }}" max="{{ $intern->end_date->min(today())->format('Y-m-d') }}"
+               min="{{ $intern->start_date->format('Y-m-d') }}" max="{{ $intern->lastDailyCardDay()->min(today())->format('Y-m-d') }}"
                value="{{ old('observed_on', $dailyCard->observed_on?->format('Y-m-d')) }}">
         @error('observed_on')
             <p class="mt-1 text-sm text-red-700">{{ $message }}</p>

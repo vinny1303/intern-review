@@ -137,6 +137,15 @@ class Intern extends Model
     }
 
     /**
+     * Der letzte Tag, für den es eine Tageskarte geben kann: Tageskarten gelten in Woche 1 und 2,
+     * ab Woche 3 die Wochenkarte (09, S. 2; O18, O23). Bei kürzeren Praktika das Ende des Praktikums.
+     */
+    public function lastDailyCardDay(): CarbonInterface
+    {
+        return $this->end_date->copy()->min($this->weekStartsOn(WeeklyCard::FIRST_WEEK)->subDay());
+    }
+
+    /**
      * Die Tageskarten aus der Bewertung des Praktikanten, über die Bewertung hinweg.
      *
      * Damit findet Laravel in den Routen eine Tageskarte nur unter den Karten dieses Praktikanten.

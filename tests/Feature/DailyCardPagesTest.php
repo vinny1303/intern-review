@@ -31,6 +31,21 @@ it('listet die Tageskarten nach Tag und bietet eine neue an', function () {
         ->assertSee(route('interns.evaluation.daily-cards.create', $this->intern));
 });
 
+it('lässt Tageskarten nur in Woche 1 und 2 zu, ab Woche 3 gilt die Wochenkarte', function () {
+    $this->travelTo('2026-11-05');
+    // 3 Wochen ab Montag, 05.10.: Woche 1 und 2 bis 18.10., W3 ab 19.10.
+    $intern = internWithDuration($this->mentor, weeks: 3);
+    $intern->update(['start_date' => '2026-10-05', 'end_date' => '2026-10-25']);
+
+    $this->actingAs($this->mentor)
+        ->post(route('interns.evaluation.daily-cards.store', $intern), ['observed_on' => '2026-10-19'])
+        ->assertSessionHasErrors(['observed_on' => 'Tageskarten gibt es in Woche 1 und 2, also bis zum 18.10.2026. Ab Woche 3 gilt die Wochenkarte.']);
+
+    $this->actingAs($this->mentor)
+        ->post(route('interns.evaluation.daily-cards.store', $intern), ['observed_on' => '2026-10-16'])
+        ->assertSessionHasNoErrors();
+});
+
 it('bietet vor dem ersten Tag des Praktikums noch keine Tageskarte an', function () {
     $this->travelTo('2026-11-05');
     $intern = Intern::factory()->for($this->mentor, 'mentor')->create(['start_date' => '2026-11-09']);

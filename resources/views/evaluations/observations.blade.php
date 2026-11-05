@@ -9,7 +9,7 @@
     @endif
 
     <p>
-        Je Beobachtungstag eine Tageskarte, T1 bis T{{ $maxDailyCards }}. Je Kürzel ein Kreuz, wenn es an dem Tag vorkam.
+        In Woche 1 und 2 je Beobachtungstag eine Tageskarte, T1 bis T{{ $maxDailyCards }}. Je Kürzel ein Kreuz, wenn es an dem Tag vorkam.
         Beobachtungstage und Summen rechnet die Anwendung aus.
     </p>
 
