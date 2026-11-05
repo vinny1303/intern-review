@@ -86,8 +86,8 @@ class EvaluationResult
      */
     public function observationDays(): int
     {
-        // TODO (du): die Wochenkarten mitzählen, je Karte DAYS_PER_WEEKLY_CARD Tage (weeklyCards())
-        return $this->dailyCards()->count();
+        return $this->weeklyCards()->count() * self::DAYS_PER_WEEKLY_CARD +
+            $this->dailyCards()->count();
     }
 
     /**
@@ -103,7 +103,6 @@ class EvaluationResult
      */
     public function isObservationCountReliable(): bool
     {
-        // TODO (du): Hat die Zielgruppe min_weekly_cards, entscheidet die Zahl der Wochenkarten.
         return $this->observationDays() >= self::MIN_OBSERVATION_DAYS;
     }
 
@@ -119,8 +118,7 @@ class EvaluationResult
      */
     public function observationSum(string $countField): int
     {
-        // TODO (du): die Wochenkarten mitzählen (weeklyCards())
-        return $this->dailyCards()->sum($countField);
+        return $this->dailyCards()->sum($countField) + $this->weeklyCards()->sum($countField);
     }
 
     /**
@@ -143,14 +141,15 @@ class EvaluationResult
             return null;
         }
 
-        // TODO (du): die Tage mit TE über observationSum() zählen, dann zählen die Wochenkarten mit
-        // Tage mit TE zählen. TE ist je Tag ohnehin nur 0 oder 1, der Filter sichert das zusätzlich ab,
         // damit es nie Anteile über 100 Prozent gibt
         $daysWithSelfTest = $this->dailyCards()
             ->filter(fn (DailyCard $card): bool => $card->self_tested_count > 0)
             ->count();
+        $weeksWithSelfTest = $this->weeklyCards()
+            ->filter(fn (WeeklyCard $card): bool => $card->self_tested_count > 0)
+            ->count();
 
-        return $daysWithSelfTest / $observationDays;
+        return ($daysWithSelfTest + $weeksWithSelfTest) / $observationDays;
     }
 
     /**
