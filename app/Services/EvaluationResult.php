@@ -96,8 +96,7 @@ class EvaluationResult
      */
     public function isObservationCountReliable(): bool
     {
-        // TODO (du): true ab MIN_OBSERVATION_DAYS Beobachtungstagen, sonst false
-        return true;
+        return $this->observationDays() >= self::MIN_OBSERVATION_DAYS;
     }
 
     /**
@@ -639,9 +638,12 @@ class EvaluationResult
             $scores = $scores->concat([$this->calculatedCalibrationScore($calibrationGrade)]);
         }
 
-        // TODO (du): Ist die Auszählung nicht belastbar, jede Note eines Kriteriums aus der Belegkarte
-        // (based_on_observations) durch notObservedScore() ersetzen. Alle anderen bleiben, wie sie sind.
-
+        if (! $this->isObservationCountReliable()) {
+            $scores = $scores->map(fn (Score $score): Score => $score->criterion->based_on_observations
+                ? $this->notObservedScore($score->criterion)
+                : $score);
+        }
+        
         return $scores;
     }
 
