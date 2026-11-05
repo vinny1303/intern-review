@@ -309,7 +309,7 @@ it('sagt unter 4 Beobachtungstagen, dass die Auszählung nicht belastbar ist', f
     $this->actingAs($this->mentor)
         ->get(route('interns.evaluation.observations', $this->intern))
         ->assertDontSee('Auszählung nicht belastbar');
-})->todo();
+});
 
 it('markiert auf der Seite Einzelnoten die Kriterien, die bis dahin als n.b. zählen', function () {
     $this->seed(CriterionSeeder::class);
@@ -323,4 +323,4 @@ it('markiert auf der Seite Einzelnoten die Kriterien, die bis dahin als n.b. zä
 
     // die sechs Kriterien aus der Belegkarte, nicht mehr
     expect(substr_count($response->getContent(), 'zählt als n.b.'))->toBe(6);
-})->todo();
+});

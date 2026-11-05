@@ -299,7 +299,7 @@ it('hält die Auszählung erst ab 4 Beobachtungstagen für belastbar', function 
     'keine Tageskarte' => [0, false],
     '3 Tageskarten' => [3, false],
     '4 Tageskarten' => [4, true],
-])->todo();
+]);
 
 it('zählt unter 4 Beobachtungstagen die Noten aus der Belegkarte als n.b.', function () {
     // Nachfragen 4 kommt aus der Belegkarte und zählt als n.b., Sorgfalt 2 zählt weiter
@@ -307,14 +307,14 @@ it('zählt unter 4 Beobachtungstagen die Noten aus der Belegkarte als n.b.', fun
 
     expect($result->average(CriterionArea::WorkHabits))->toBe(2.0)
         ->and($result->notObservedCount(CriterionArea::WorkHabits))->toBe(1);
-})->todo();
+});
 
 it('rechnet ab 4 Beobachtungstagen wieder mit der eingetragenen Note', function () {
     $result = evaluationResultWithObservationGrades(4);
 
     expect($result->average(CriterionArea::WorkHabits))->toBe(3.0)
         ->and($result->notObservedCount(CriterionArea::WorkHabits))->toBe(0);
-})->todo();
+});
 
 it('zählt n.b. auch je Bereich', function () {
     $result = evaluationResultWithGrades([

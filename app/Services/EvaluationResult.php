@@ -643,7 +643,7 @@ class EvaluationResult
                 ? $this->notObservedScore($score->criterion)
                 : $score);
         }
-        
+
         return $scores;
     }
 
