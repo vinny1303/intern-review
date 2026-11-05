@@ -402,4 +402,10 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
 - **Rechnung mit Wochenkarten selbst geschrieben (Roadmap 14 ✔):** `observationDays()` (Tageskarten + 5 je Wochenkarte), `observationSum()` (Summe über beide Karten, die Spalten heißen gleich), `selfTestedShare()` (jetzt einfach `observationSum('self_tested_count')` ÷ Beobachtungstage, wie die Formel der Excel) und `isObservationCountReliable()` (mit `min_weekly_cards` entscheiden die Wochenkarten).
 - **Stolpersteine dabei:** Die Konstante ohne `self::` angesprochen; zuerst nur die Wochenkarten gezählt und die Tageskarten vergessen; beim TE-Anteil Wochen gezählt statt der Tage, die auf der Wochenkarte stehen, dann jede Woche als 5 Tage; bei der Belastbarkeit die Tageskarten statt der Wochenkarten gezählt. Gelernt: Auf der Wochenkarte steht schon die Zahl der Tage, und `sum()` ist eine Methode der Collection.
 - **Gefragt:** Warum hängt die Mindestzahl an der Zielgruppe und nicht an der Dauer? Die Regel steht in 09 beim Praxissemester, und ein Praktikum über 3 Wochen hat nur eine Wochenkarte und wäre sonst nie belastbar. Die Dauer sagt, welche Wochen es gibt, die Zielgruppe, was darauf steht und wie viele es braucht.
-- **Stand:** 337 Tests grün.
+- **Offene Punkte beantwortet:**
+  - **O29 entschieden:** Ohne Schnitt persönlich ist die Schwelle (Festanstellungs-Regel) „nicht erfüllt“. Während der Bogen in Arbeit ist, ist das nur eine Vorschau. Steht am Ende im Persönlichen nur n.b., bleibt es dabei. So war es schon gebaut, bewusst anders als die Excel.
+  - **O30 entschieden:** Ein Fehler, der erst nach der Abgabe des Eichteils gefunden wird, zählt für den Prüfblick mit. Der Eichteil ist bis zum Abschließen änderbar.
+  - **O34:** frage ich beim Betreuer nach, bis dahin bleibt es bei 10 Tageskarten und danach Wochenkarten.
+  - **O38 erledigt:** Meine Notiz („Dauer und von/bis getrennt wählen wird verkorkst, vor allem beim Bearbeiten“) als Frage ausformuliert. Dabei aufgefallen: Beim Bearbeiten der Kopfdaten wurden nur die Tageskarten gegen den neuen Zeitraum geprüft. Jetzt auch, dass sie in Woche 1 oder 2 bleiben, und dass es für jede Wochenkarte die Woche bei der neuen Dauer noch gibt (z. B. W5 bei 3 Wochen nicht). Vom Werkzeug ergänzt, mit zwei Tests.
+- **Stand:** 339 Tests grün.
+

@@ -14,6 +14,7 @@ use App\Models\InternshipDuration;
 use App\Models\InternshipType;
 use App\Models\Score;
 use App\Models\User;
+use App\Models\WeeklyCard;
 use Illuminate\Testing\TestResponse;
 
 /*
@@ -154,7 +155,7 @@ it('speichert nichts, sobald die Bewertung abgeschlossen ist', function () {
     expect($this->intern->fresh()->first_name)->toBe('Anna');
 });
 
-// --- Vorhandene Tageskarten (UpdateInternRequest) ---
+// --- Vorhandene Tages- und Wochenkarten (UpdateInternRequest, O38) ---
 
 it('lehnt einen Zeitraum ab, außerhalb dessen schon Tageskarten liegen', function (array $changes, string $message) {
     $evaluation = Evaluation::factory()->for($this->intern)->create();
@@ -167,15 +168,20 @@ it('lehnt einen Zeitraum ab, außerhalb dessen schon Tageskarten liegen', functi
 })->with([
     'späterer Beginn' => [
         ['start_date' => '2026-11-03'],
-        'Die Tageskarte T1 (02.11.2026) läge außerhalb des neuen Zeitraums. Der Betreuer muss sie zuerst auf der Seite Belegkarte ändern oder löschen.',
+        'Die Tageskarte T1 (02.11.2026) läge nicht mehr in Woche 1 oder 2 des neuen Zeitraums. Der Betreuer muss sie zuerst auf der Seite Belegkarte ändern oder löschen.',
     ],
     'früheres Ende' => [
         fn () => ['internship_duration_id' => $this->oneWeek->id],
-        'Die Tageskarte T2 (10.11.2026) läge außerhalb des neuen Zeitraums. Der Betreuer muss sie zuerst auf der Seite Belegkarte ändern oder löschen.',
+        'Die Tageskarte T2 (10.11.2026) läge nicht mehr in Woche 1 oder 2 des neuen Zeitraums. Der Betreuer muss sie zuerst auf der Seite Belegkarte ändern oder löschen.',
+    ],
+    'Karte rutscht in Woche 3' => [
+        // früher begonnen und 3 Wochen: der 10.11. liegt dann in Woche 3, dort gilt die Wochenkarte
+        fn () => ['start_date' => '2026-10-26', 'internship_duration_id' => InternshipDuration::factory()->create(['weeks' => 3])->id],
+        'Die Tageskarte T2 (10.11.2026) läge nicht mehr in Woche 1 oder 2 des neuen Zeitraums. Der Betreuer muss sie zuerst auf der Seite Belegkarte ändern oder löschen.',
     ],
     'ganz verschoben' => [
         ['start_date' => '2026-11-16'],
-        'Die Tageskarten T1 (02.11.2026) und T2 (10.11.2026) lägen außerhalb des neuen Zeitraums. Der Betreuer muss sie zuerst auf der Seite Belegkarte ändern oder löschen.',
+        'Die Tageskarten T1 (02.11.2026) und T2 (10.11.2026) lägen nicht mehr in Woche 1 oder 2 des neuen Zeitraums. Der Betreuer muss sie zuerst auf der Seite Belegkarte ändern oder löschen.',
     ],
 ]);
 
@@ -187,6 +193,16 @@ it('lehnt eine kürzere Dauer ab, wenn es schon mehr Tageskarten gibt, als sie e
 
     updateIntern($this->head, $this->intern, ['internship_duration_id' => $this->oneWeek->id])
         ->assertSessionHasErrors(['daily_cards' => 'Es gibt schon 6 Tageskarten, bei 1 Woche sind höchstens 5 möglich. Der Betreuer muss zuerst welche auf der Seite Belegkarte löschen.']);
+});
+
+it('lehnt eine kürzere Dauer ab, wenn es Wochenkarten für Wochen gibt, die dann wegfallen', function () {
+    $this->intern->update(['internship_duration_id' => InternshipDuration::factory()->create(['weeks' => 9])->id]);
+    $evaluation = Evaluation::factory()->for($this->intern)->create();
+    WeeklyCard::factory()->for($evaluation)->create(['week' => 3]);
+    WeeklyCard::factory()->for($evaluation)->create(['week' => 5]);
+
+    updateIntern($this->head, $this->intern->fresh(), ['internship_duration_id' => InternshipDuration::factory()->create(['weeks' => 3])->id])
+        ->assertSessionHasErrors(['weekly_cards' => 'Die Wochenkarte W5 gäbe es bei 3 Wochen nicht mehr. Der Betreuer muss sie zuerst auf der Seite Belegkarte löschen.']);
 });
 
 it('lässt den Zeitraum ändern, wenn alle Tageskarten darin bleiben', function () {

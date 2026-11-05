@@ -52,8 +52,8 @@
     @enderror
 </div>
 
-{{-- Nur beim Bearbeiten: vorhandene Tageskarten passen nicht zum neuen Zeitraum (UpdateInternRequest). Alle Meldungen, nicht nur die erste. --}}
-@foreach ($errors->get('daily_cards') as $message)
+{{-- Nur beim Bearbeiten: vorhandene Tages- oder Wochenkarten passen nicht zum neuen Zeitraum (UpdateInternRequest). Alle Meldungen, nicht nur die erste. --}}
+@foreach ([...$errors->get('daily_cards'), ...$errors->get('weekly_cards')] as $message)
     <p class="mt-2 bg-red-50 px-3 py-2 text-sm text-red-800">{{ $message }}</p>
 @endforeach
 
