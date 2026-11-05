@@ -103,6 +103,10 @@ class EvaluationResult
      */
     public function isObservationCountReliable(): bool
     {
+        if ($this->internshipType->min_weekly_cards) {
+            return $this->dailyCards()->count() >= $this->internshipType->min_weekly_cards;
+        }
+        
         return $this->observationDays() >= self::MIN_OBSERVATION_DAYS;
     }
 
@@ -147,7 +151,7 @@ class EvaluationResult
             ->count();
         $weeksWithSelfTest = $this->weeklyCards()
             ->filter(fn (WeeklyCard $card): bool => $card->self_tested_count > 0)
-            ->count();
+            ->count() * self::DAYS_PER_WEEKLY_CARD;
 
         return ($daysWithSelfTest + $weeksWithSelfTest) / $observationDays;
     }
