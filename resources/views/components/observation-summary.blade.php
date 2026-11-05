@@ -7,7 +7,15 @@
 
 {{-- Auszählung der Belegkarte als Zeilen einer <dl>. Leer (keine Beobachtungstage) zeigt einen Strich. --}}
 <dt class="font-semibold">Beobachtungstage</dt>
-<dd>{{ $result->observationDays() }}</dd>
+<dd>
+    {{ $result->observationDays() }}
+    {{-- Unter 4 Tagen zählen die Noten aus der Belegkarte als n.b. (O20) --}}
+    @unless ($result->isObservationCountReliable())
+        <span class="ml-2 bg-yellow-50 px-1.5 py-0.5 text-yellow-900">
+            Auszählung nicht belastbar, mindestens {{ App\Services\EvaluationResult::MIN_OBSERVATION_DAYS }} Beobachtungstage nötig
+        </span>
+    @endunless
+</dd>
 
 <dt class="font-semibold">TE-Anteil</dt>
 <dd>

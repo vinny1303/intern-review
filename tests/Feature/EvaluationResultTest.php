@@ -288,6 +288,34 @@ it('rechnet die Belegkarte der Beispielzeile aus der Excel nach', function () {
         ->and($result->neededPushPerDay())->toBe(0.1);
 });
 
+/*
+ * Auszählung nicht belastbar (O20, O21; Aufgabe S. 2, 09 S. 2): Unter 4 Beobachtungstagen
+ * zählen die Noten der Kriterien aus der Belegkarte als n.b.
+ */
+
+it('hält die Auszählung erst ab 4 Beobachtungstagen für belastbar', function (int $dailyCardCount, bool $expected) {
+    expect(evaluationResultWithObservationGrades($dailyCardCount)->isObservationCountReliable())->toBe($expected);
+})->with([
+    'keine Tageskarte' => [0, false],
+    '3 Tageskarten' => [3, false],
+    '4 Tageskarten' => [4, true],
+])->todo();
+
+it('zählt unter 4 Beobachtungstagen die Noten aus der Belegkarte als n.b.', function () {
+    // Nachfragen 4 kommt aus der Belegkarte und zählt als n.b., Sorgfalt 2 zählt weiter
+    $result = evaluationResultWithObservationGrades(3);
+
+    expect($result->average(CriterionArea::WorkHabits))->toBe(2.0)
+        ->and($result->notObservedCount(CriterionArea::WorkHabits))->toBe(1);
+})->todo();
+
+it('rechnet ab 4 Beobachtungstagen wieder mit der eingetragenen Note', function () {
+    $result = evaluationResultWithObservationGrades(4);
+
+    expect($result->average(CriterionArea::WorkHabits))->toBe(3.0)
+        ->and($result->notObservedCount(CriterionArea::WorkHabits))->toBe(0);
+})->todo();
+
 it('zählt n.b. auch je Bereich', function () {
     $result = evaluationResultWithGrades([
         CriterionArea::Technical->value => [3, 'n.b.'],
@@ -704,4 +732,24 @@ function evaluationResultWithDailyCards(array $dailyCards): EvaluationResult
 function internshipTypeWithThresholdRule(InternshipTypeThresholdRule $rule): InternshipType
 {
     return InternshipType::factory()->withoutCalibration()->create(['threshold_rule' => $rule]);
+}
+
+/**
+ * Eine Bewertung mit zwei Noten im Sachlichen und der angegebenen Zahl Tageskarten:
+ * Nachfragen 4 (kommt aus der Belegkarte) und Sorgfalt 2 (nicht).
+ */
+function evaluationResultWithObservationGrades(int $dailyCardCount): EvaluationResult
+{
+    $internshipType = InternshipType::factory()->create();
+    $evaluation = Evaluation::factory()->for(Intern::factory()->for($internshipType))->create();
+
+    Score::factory()->for($evaluation)
+        ->for(Criterion::factory()->basedOnObservations()->state(['area' => CriterionArea::WorkHabits, 'name' => 'Nachfragen']))
+        ->create(['grade' => 4]);
+    Score::factory()->for($evaluation)
+        ->for(Criterion::factory()->state(['area' => CriterionArea::WorkHabits, 'name' => 'Sorgfalt']))
+        ->create(['grade' => 2]);
+    DailyCard::factory()->for($evaluation)->count($dailyCardCount)->create();
+
+    return new EvaluationResult($evaluation->load('scores.criterion', 'dailyCards'), $internshipType);
 }

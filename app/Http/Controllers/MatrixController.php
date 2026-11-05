@@ -20,7 +20,7 @@ class MatrixController extends Controller
 
         return view('matrix', [
             'interns' => Intern::visibleTo($user)
-                ->with(['mentor', 'internshipType', 'internshipDuration', 'evaluation.scores.criterion'])
+                ->with(['mentor', 'internshipType', 'internshipDuration', 'evaluation.scores.criterion', 'evaluation.dailyCards'])
                 ->orderBy('start_date')
                 ->orderBy('id')
                 ->get(),

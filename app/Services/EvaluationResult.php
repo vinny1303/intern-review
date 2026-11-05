@@ -22,7 +22,7 @@ use Illuminate\Support\Collection;
  * Ändert sich eine Note, stimmt der Schnitt sofort.
  *
  * Erwartet die Noten samt Kriterium, also vorher evaluation.scores.criterion laden.
- * Für die Auszählung der Belegkarte zusätzlich evaluation.dailyCards.
+ * Dazu evaluation.dailyCards: für die Auszählung der Belegkarte und, ob deren Noten zählen (O20).
  * Die Zielgruppe entscheidet mit, welche Regeln gelten (z. B. ob es einen Eichteil gibt).
  *
  * Aufbau in der Reihenfolge, in der die Werte aufeinander aufbauen: Belegkarte, Eichteil und Prüfblick,
@@ -59,6 +59,11 @@ class EvaluationResult
     public const PROPOSAL_OPEN_MIN_TECHNICAL_AVERAGE = 2.5;
 
     /**
+     * Belegkarte: Unter so vielen Beobachtungstagen ist die Auszählung nicht belastbar (Aufgabe S. 2, 09 S. 2, O20).
+     */
+    public const MIN_OBSERVATION_DAYS = 4;
+
+    /**
      * @param  Evaluation|null  $evaluation  null, solange für den Praktikanten noch nichts erfasst ist
      * @param  InternshipType  $internshipType  die Zielgruppe des Praktikanten
      */
@@ -77,6 +82,22 @@ class EvaluationResult
     public function observationDays(): int
     {
         return $this->dailyCards()->count();
+    }
+
+    /**
+     * Auszählung belastbar?: Gibt es genug Beobachtungstage, um aus der Belegkarte Noten abzuleiten?
+     *
+     * Unter MIN_OBSERVATION_DAYS nicht (Aufgabe S. 2; 09 S. 2: „in der Maske dann n.b. eintragen“).
+     * Dann zählen die Noten der Kriterien aus der Belegkarte als n.b., siehe scores() (O20, O21).
+     * Beim Praxissemester zählen laut O20 Wochenkarten. Die gibt es noch nicht (Roadmap 14),
+     * bis dahin zählen auch dort die Tageskarten.
+     *
+     * In der Excel keine Formel, dort trägt der Betreuer die n.b. von Hand ein.
+     */
+    public function isObservationCountReliable(): bool
+    {
+        // TODO (du): true ab MIN_OBSERVATION_DAYS Beobachtungstagen, sonst false
+        return true;
     }
 
     /**
@@ -596,6 +617,10 @@ class EvaluationResult
      * Prüfblick, solange er nicht von Hand überschrieben ist. So zählen Schnitt fachlich und die
      * Zähler den Prüfblick mit, wie in der Excel, ohne dass sie ihn kennen müssen.
      *
+     * Ist die Auszählung der Belegkarte nicht belastbar (isObservationCountReliable), zählt jede Note eines
+     * Kriteriums aus der Belegkarte als n.b. (O20). Gespeichert bleibt die Note des Betreuers,
+     * ab dem 4. Beobachtungstag zählt sie wieder. Offene Kriterien bleiben offen.
+     *
      * Bei Zielgruppen ohne Noten keine, auch wenn noch welche gespeichert sind
      * (Härtefall: Zielgruppe nachträglich geändert). Dann bleiben alle Schnitte leer und alle Zähler 0.
      *
@@ -607,13 +632,28 @@ class EvaluationResult
             return new Collection;
         }
 
+        $scores = $this->storedScores();
         $calibrationGrade = $this->calibrationGrade();
 
-        if ($calibrationGrade === null || $this->calibrationGradeIsOverridden()) {
-            return $this->storedScores();
+        if ($calibrationGrade !== null && ! $this->calibrationGradeIsOverridden()) {
+            $scores = $scores->concat([$this->calculatedCalibrationScore($calibrationGrade)]);
         }
 
-        return $this->storedScores()->concat([$this->calculatedCalibrationScore($calibrationGrade)]);
+        // TODO (du): Ist die Auszählung nicht belastbar, jede Note eines Kriteriums aus der Belegkarte
+        // (based_on_observations) durch notObservedScore() ersetzen. Alle anderen bleiben, wie sie sind.
+
+        return $scores;
+    }
+
+    /**
+     * Eine Einzelnote „n.b.“ für ein Kriterium, nur für die Rechnung, nicht gespeichert.
+     * Für die Kriterien aus der Belegkarte, solange die Auszählung nicht belastbar ist (O20).
+     */
+    private function notObservedScore(Criterion $criterion): Score
+    {
+        $score = new Score(['grade' => null, 'not_observed' => true]);
+
+        return $score->setRelation('criterion', $criterion);
     }
 
     /**

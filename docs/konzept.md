@@ -154,7 +154,10 @@ Die Belegkarte hält Beobachtungen fest, während sie passieren. Am Ende wird au
 - **TE-Anteil** = Tage mit TE ÷ Beobachtungstage. Weil TE je Tag nur angekreuzt wird (O15), liegt der Anteil höchstens bei 100 %. *Hinweis:* Über 50 % ist die Schwelle für Note 4 im Testverhalten.
 - **AN je Tag** = Tage mit AN ÷ Beobachtungstage, auf 2 Stellen gerundet, also höchstens 1,00 (jeden Tag). *Hinweis für „Mentoring-Aufwand“:* kein AN = 4, unter 0,3 = 3, fast täglich = 2, ständig = 1.
 - Beide Hinweise sind **Orientierungshilfen**. Die Note setzt weiterhin der Betreuer.
-- **Nicht belastbar** bei weniger als 4 Beobachtungstagen, beim Praxissemester bei weniger als 4 Wochenkarten. Die Anwendung setzt Teil B dann selbst auf n.b. (O20).
+- **Auszählung nicht belastbar** bei weniger als 4 Beobachtungstagen (Aufgabe S. 2, 09 S. 2). Dann zählen die Noten der Kriterien aus der Belegkarte als n.b. (O20): Nachfragen (NF), Testverhalten (TE), Mentoring-Aufwand und Selbstständigkeit (AN), Interaktion im Team (KO), Eigeninitiative (EI). Code-Verständnis nicht, SF stützt es nur (O21). Erkannt an `criteria.based_on_observations`, die Grenze 4 steht als `MIN_OBSERVATION_DAYS` in `EvaluationResult`.
+  - **Gerechnet, nicht gespeichert:** Die eingetragene Note bleibt gespeichert und zählt ab dem 4. Beobachtungstag wieder. Offene Kriterien bleiben offen.
+  - **Zu sehen:** neben den Beobachtungstagen auf Übersicht, Entscheidung und Belegkarte, auf der Seite Einzelnoten als Hinweis oben und „zählt als n.b.“ bei den sechs Kriterien.
+  - **Praxissemester:** Laut O20 zählen dort 4 Wochenkarten. Bis es die Wochenkarte gibt (Roadmap 14), zählen auch dort die Tageskarten.
 
 | Kürzel | Bedeutung |
 |---|---|
@@ -251,7 +254,7 @@ Der Code ist durchgehend englisch benannt (Laravel-Konvention): Tabellen, Spalte
 | DAUER | `internship_durations` | `weeks` |
 | PRAKTIKANT | `interns` | `first_name`, `last_name`, `start_date` (von), `end_date` (bis), `internship_duration_id` (Dauer), `tasks`, `tool`, `mentor_id` (Betreuer) |
 | BEWERTUNG | `evaluations` | Eichteil: `found_error_obvious`, `found_error_edge_case`, `found_error_illogical` · Entscheidung: `recommendation`, `justification`, `final_review_date` (Endabnahme) · Ablauf: `status`, `submitted_at` (abgeschlossen am) |
-| KRITERIUM | `criteria` | `area`, `name`, `sort_order`, `is_calculated`, `active` |
+| KRITERIUM | `criteria` | `area`, `name`, `sort_order`, `is_calculated`, `based_on_observations` (Note kommt aus der Belegkarte, O20), `active` |
 | EINZELNOTE | `scores` | `grade`, `not_observed` |
 | TAGESKARTE | `daily_cards` | `observed_on` (Datum, daraus die Nummer T1, T2, …), `asked_unprompted_count` (NF), `self_tested_count` (TE), `needed_push_count` (AN), `talked_to_colleagues_count` (KO), `found_own_errors_count` (SF), `extra_initiative_count` (EI), `note` (was aufgefallen ist) |
 
@@ -330,8 +333,8 @@ Wegen der späteren Integration in die Plattform gilt:
 | O17 | Reviewbefunde: Was bedeuten D und S (steht in Dokument 26, das fehlt)? Warum hat die Tabelle nur W3 bis W8 statt W3 bis W9? | offen |
 | O18 | 3 Wochen sind 15 Tage, die Tageskarte hat aber nur T1 bis T10. | 10 Tageskarten und eine Wochenkarte |
 | O19 | Die Belegkarte sagt „alle im Raum tragen ein“. Wer trägt in der Anwendung ein? | nur der Betreuer |
-| O20 | Unter 4 Beobachtungstagen (Praxissemester: 4 Wochenkarten) ist die Auszählung nicht belastbar. Setzt die Anwendung n.b. selbst? | ja, die Anwendung setzt n.b. |
-| O21 | Ist die Auszählung nicht belastbar, werden dann auch die Noten n.b., die aus der Belegkarte kommen (Nachfragen, Testverhalten, Mentoring-Aufwand, Selbstständigkeit, Interaktion im Team, Eigeninitiative)? Oder setzt sie weiter der Betreuer? | offen |
+| O20 | Unter 4 Beobachtungstagen (Praxissemester: 4 Wochenkarten) ist die Auszählung nicht belastbar. Setzt die Anwendung n.b. selbst? | ja, die Anwendung setzt n.b. Gerechnet, nicht gespeichert: Die Noten der Kriterien aus der Belegkarte zählen als n.b., solange es weniger als 4 Beobachtungstage gibt (Kapitel 5, Belegkarte). Beim Praxissemester vorerst auch Tageskarten. So umgesetzt |
+| O21 | Ist die Auszählung nicht belastbar, werden dann auch die Noten n.b., die aus der Belegkarte kommen (Nachfragen, Testverhalten, Mentoring-Aufwand, Selbstständigkeit, Interaktion im Team, Eigeninitiative)? Oder setzt sie weiter der Betreuer? | entschieden (05.11., nach 09 S. 2): ja, die Noten nach der Tabelle in 09: Nachfragen, Testverhalten, Mentoring-Aufwand, Selbstständigkeit, Interaktion im Team, Eigeninitiative. Code-Verständnis nicht, SF stützt es nur. So umgesetzt |
 | O22 | Zeitraum: von–bis nur beim Praxissemester, sonst feste Dauer? Und was, wenn ein Praxissemester länger als den Grundtakt von 9 Wochen läuft? | von und Dauer. „bis“ wird nur beim Praxissemester eingetragen, frühestens von + Dauer − 1 Tag (Kapitel 5, Zeitraum) |
 | O23 | Praxissemester: 10 Tageskarten (T1 bis T10), danach 7 Wochenkarten (W3 bis W9)? | ja |
 | O24 | Wie funktionieren Tages- und Wochenkarten in der Anwendung? Idee: Auf der Belegkarte fügt man eine Tageskarte oder Wochenkarte hinzu. | Tageskarten so gebaut (Kapitel 5, Belegkarte). Wochenkarten folgen mit Roadmap-Schritt 14 |

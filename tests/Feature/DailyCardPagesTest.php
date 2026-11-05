@@ -6,6 +6,7 @@ use App\Models\Evaluation;
 use App\Models\Intern;
 use App\Models\InternshipDuration;
 use App\Models\User;
+use Database\Seeders\CriterionSeeder;
 
 /*
  * Tageskarten auf der Seite Belegkarte (Roadmap-Schritt 7, Teil 2: Oberfläche).
@@ -290,3 +291,36 @@ function internWithDuration(User $mentor, int $weeks): Intern
         ->for(InternshipDuration::firstOrCreate(['weeks' => $weeks]))
         ->create(['start_date' => '2026-10-19']);
 }
+
+/*
+ * Auszählung nicht belastbar (O20): Unter 4 Beobachtungstagen zählen die Noten aus der Belegkarte als n.b.
+ */
+
+it('sagt unter 4 Beobachtungstagen, dass die Auszählung nicht belastbar ist', function () {
+    $evaluation = Evaluation::factory()->for($this->intern)->create();
+    DailyCard::factory()->for($evaluation)->count(3)->create();
+
+    $this->actingAs($this->mentor)
+        ->get(route('interns.evaluation.observations', $this->intern))
+        ->assertSeeInOrder(['Beobachtungstage', '3', 'Auszählung nicht belastbar, mindestens 4 Beobachtungstage nötig']);
+
+    DailyCard::factory()->for($evaluation)->create();
+
+    $this->actingAs($this->mentor)
+        ->get(route('interns.evaluation.observations', $this->intern))
+        ->assertDontSee('Auszählung nicht belastbar');
+})->todo();
+
+it('markiert auf der Seite Einzelnoten die Kriterien, die bis dahin als n.b. zählen', function () {
+    $this->seed(CriterionSeeder::class);
+    $evaluation = Evaluation::factory()->for($this->intern)->create();
+    DailyCard::factory()->for($evaluation)->count(2)->create();
+
+    $response = $this->actingAs($this->mentor)
+        ->get(route('interns.evaluation.scores', $this->intern))
+        ->assertSee('Auszählung nicht belastbar: erst 2 von mindestens')
+        ->assertSeeInOrder(['Nachfragen', 'zählt als n.b.', 'Sorgfalt']);
+
+    // die sechs Kriterien aus der Belegkarte, nicht mehr
+    expect(substr_count($response->getContent(), 'zählt als n.b.'))->toBe(6);
+})->todo();

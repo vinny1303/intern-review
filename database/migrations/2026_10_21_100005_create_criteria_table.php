@@ -18,6 +18,8 @@ return new class extends Migration
             $table->unsignedTinyInteger('sort_order');
             // true für Prüfblick: die Note wird aus Eichteil errechnet
             $table->boolean('is_calculated')->default(false);
+            // true, wenn die Note aus der Belegkarte kommt (09, S. 2). Unter 4 Beobachtungstagen zählt sie als n.b. (O20)
+            $table->boolean('based_on_observations')->default(false);
 
             // Kriterien werden deaktiviert, nicht gelösch, alte Evaluationen bleiben vollständig
             $table->boolean('active')->default(true);

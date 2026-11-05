@@ -12,9 +12,15 @@ class CriterionSeeder extends Seeder
      * Die 16 Kriterien aus dem Blatt "Bewertungen" der Excel, in der Reihenfolge der Spalten.
      *
      * Der Prüfblick wird aus dem Eichteil berechnet (Treffer + 1).
+     *
+     * Aus der Belegkarte kommen die Noten nach der Tabelle in 09, S. 2: NF → Nachfragen, TE → Testverhalten,
+     * AN → Mentoring-Aufwand und Selbstständigkeit, KO → Interaktion im Team, EI → Eigeninitiative.
+     * Code-Verständnis nicht, SF stützt es dort nur (O21).
      */
     public function run(): void
     {
+        $basedOnObservations = ['Nachfragen', 'Testverhalten', 'Mentoring-Aufwand', 'Selbstständigkeit', 'Interaktion im Team', 'Eigeninitiative'];
+
         /** @var array<string, list<string>> $criteriaByArea */
         $criteriaByArea = [
             CriterionArea::Technical->value => [
@@ -45,7 +51,11 @@ class CriterionSeeder extends Seeder
             foreach ($names as $index => $name) {
                 Criterion::updateOrCreate(
                     ['area' => $area, 'name' => $name],
-                    ['sort_order' => $index + 1, 'is_calculated' => $name === 'Prüfblick'],
+                    [
+                        'sort_order' => $index + 1,
+                        'is_calculated' => $name === 'Prüfblick',
+                        'based_on_observations' => in_array($name, $basedOnObservations, true),
+                    ],
                 );
             }
         }

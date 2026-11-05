@@ -3,6 +3,7 @@
 use App\Enums\EvaluationRecommendation;
 use App\Enums\EvaluationStatus;
 use App\Models\Criterion;
+use App\Models\DailyCard;
 use App\Models\Department;
 use App\Models\Evaluation;
 use App\Models\Intern;
@@ -28,6 +29,8 @@ it('schließt die Bewertung ab und setzt das Datum', function () {
     foreach (Criterion::gradable()->get() as $criterion) {
         Score::factory()->for($this->evaluation)->for($criterion)->create(['grade' => 3]);
     }
+    // ein vollständiger Bogen: ab 4 Beobachtungstagen zählen auch die Noten aus der Belegkarte (O20)
+    DailyCard::factory()->for($this->evaluation)->count(4)->create();
 
     $this->actingAs($this->mentor)
         ->put(route('interns.evaluation.submit', $this->intern), $this->decision)

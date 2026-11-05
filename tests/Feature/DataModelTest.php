@@ -192,6 +192,10 @@ class DataModelTest extends TestCase
         $this->assertSame(5, Criterion::where('area', CriterionArea::WorkHabits)->count());
         $this->assertSame(4, Criterion::where('area', CriterionArea::Personal)->count());
         $this->assertSame(['Prüfblick'], Criterion::where('is_calculated', true)->pluck('name')->all());
+        $this->assertEqualsCanonicalizing(
+            ['Nachfragen', 'Testverhalten', 'Mentoring-Aufwand', 'Selbstständigkeit', 'Interaktion im Team', 'Eigeninitiative'],
+            Criterion::where('based_on_observations', true)->pluck('name')->all(),
+        );
     }
 
     public function test_area_and_recommendation_are_cast_to_enums(): void

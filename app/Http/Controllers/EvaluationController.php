@@ -139,7 +139,10 @@ class EvaluationController extends Controller
         Gate::authorize('evaluate', $intern);
         $this->ensureGradingApplies($intern);
 
+        $intern->load('evaluation.dailyCards');
+
         return $this->sectionView('evaluations.scores', $intern, [
+            'result' => $intern->evaluationResult(),
             'criteriaByArea' => $this->gradableCriteria()->groupBy(fn (Criterion $criterion) => $criterion->area->value),
             'areas' => CriterionArea::cases(),
             'scoresByCriterion' => $intern->evaluation?->scores->keyBy('criterion_id') ?? collect(),

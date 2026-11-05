@@ -9,6 +9,15 @@
         n.b. nicht beobachtet (zählt nicht in den Schnitt)
     </p>
 
+    {{-- Unter 4 Beobachtungstagen zählen die Noten aus der Belegkarte als n.b. (O20) --}}
+    @unless ($result->isObservationCountReliable())
+        <p class="bg-yellow-50 px-3 py-2 text-yellow-900">
+            Auszählung nicht belastbar: erst {{ $result->observationDays() }} von mindestens
+            {{ App\Services\EvaluationResult::MIN_OBSERVATION_DAYS }} Beobachtungstagen.
+            Die Noten bei den markierten Kriterien zählen bis dahin als n.b.
+        </p>
+    @endunless
+
     @foreach ($errors->all() as $message)
         <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
     @endforeach
@@ -36,7 +45,12 @@
                     @foreach ($criteriaByArea->get($area->value, []) as $criterion)
                         @php($score = $scoresByCriterion->get($criterion->id))
                         <tr>
-                            <td>{{ $criterion->name }}</td>
+                            <td>
+                                {{ $criterion->name }}
+                                @if ($criterion->based_on_observations && ! $result->isObservationCountReliable())
+                                    <span class="text-sm text-yellow-800">zählt als n.b.</span>
+                                @endif
+                            </td>
                             <td><input type="radio" name="scores[{{ $criterion->id }}]" value="" aria-label="{{ $criterion->name }}: offen" @checked($score === null)></td>
                             @foreach ([1, 2, 3, 4] as $grade)
                                 <td><input type="radio" name="scores[{{ $criterion->id }}]" value="{{ $grade }}" aria-label="{{ $criterion->name }}: {{ $grade }}" @checked($score?->grade === $grade)></td>

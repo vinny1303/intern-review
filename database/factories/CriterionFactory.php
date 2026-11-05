@@ -23,8 +23,20 @@ class CriterionFactory extends Factory
             'name' => fake()->unique()->words(2, true),
             'sort_order' => fake()->numberBetween(1, 10),
             'is_calculated' => false,
+            'based_on_observations' => false,
             'active' => true,
         ];
+    }
+
+    /**
+     * Kriterium, dessen Note aus der Belegkarte kommt, z. B. Nachfragen.
+     * Unter 4 Beobachtungstagen zählt seine Note als n.b. (O20).
+     */
+    public function basedOnObservations(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'based_on_observations' => true,
+        ]);
     }
 
     /**
