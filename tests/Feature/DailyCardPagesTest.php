@@ -31,6 +31,16 @@ it('listet die Tageskarten nach Tag und bietet eine neue an', function () {
         ->assertSee(route('interns.evaluation.daily-cards.create', $this->intern));
 });
 
+it('bietet vor dem ersten Tag des Praktikums noch keine Tageskarte an', function () {
+    $this->travelTo('2026-11-05');
+    $intern = Intern::factory()->for($this->mentor, 'mentor')->create(['start_date' => '2026-11-09']);
+
+    $this->actingAs($this->mentor)
+        ->get(route('interns.evaluation.observations', $intern))
+        ->assertSee('Tageskarten gibt es ab dem 09.11.2026, dem ersten Tag des Praktikums.')
+        ->assertDontSee(route('interns.evaluation.daily-cards.create', $intern));
+});
+
 it('zeigt unter den Tageskarten die Summen und die Auszählung', function () {
     $evaluation = Evaluation::factory()->for($this->intern)->create();
     DailyCard::factory()->for($evaluation)->withoutObservations()

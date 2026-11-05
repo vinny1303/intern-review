@@ -397,4 +397,5 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
   - **Seite Belegkarte:** zweite Tabelle mit „+ Wochenkarte“, Bearbeiten und Löschen. Zur Auswahl stehen nur Wochen, die schon begonnen haben und noch frei sind. Die Reviewbefunde stehen Woche für Woche untereinander, „gelesen wird die Bewegung, nicht die Summe“. Auf der Übersicht steht „10 von 10 Tageskarten · 3 von 7 Wochenkarten“.
   - **Beispieldaten:** Paula Beispiel im Praxissemester, Woche 6, mit 10 Tageskarten und den Wochenkarten W3 bis W5. Bei ihr steht deshalb „Auszählung nicht belastbar, mindestens 4 Wochenkarten nötig“, bis W6 angelegt ist.
   - **Selbst zu schreiben, vier kleine Stellen in `EvaluationResult`:** `observationDays()` (5 Tage je Wochenkarte), `observationSum()` (Wochenkarten mitzählen), `selfTestedShare()` (über `observationSum()`), `isObservationCountReliable()` (mit `min_weekly_cards`). Dazu 4 Tests als todo.
-- **Stand:** 335 Tests, 331 grün, 4 als todo.
+- **Aufgefallen beim Ausprobieren:** Bei einem Praktikum, das erst in ein paar Tagen beginnt, bot die Belegkarte „+ Tageskarte“ an. Im Formular ließ sich dann kein Datum wählen, weil der erste Tag nach heute liegt (O37). Jetzt steht dort „Tageskarten gibt es ab dem …, dem ersten Tag des Praktikums.“
+- **Stand:** 336 Tests, 332 grün, 4 als todo.

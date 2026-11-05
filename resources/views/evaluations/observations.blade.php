@@ -70,10 +70,13 @@
         </table>
     @endif
 
-    @if ($dailyCards->count() < $maxDailyCards)
-        <p><a href="{{ route('interns.evaluation.daily-cards.create', $intern) }}">+ Tageskarte</a></p>
-    @else
+    @if ($dailyCards->count() >= $maxDailyCards)
         <p class="text-gray-500">Alle {{ $maxDailyCards }} Tageskarten sind angelegt.</p>
+    @elseif ($intern->start_date->isAfter(today()))
+        {{-- Tageskarten gibt es nur für heute und frühere Tage im Praktikum (O37) --}}
+        <p class="text-gray-500">Tageskarten gibt es ab dem {{ $intern->start_date->format('d.m.Y') }}, dem ersten Tag des Praktikums.</p>
+    @else
+        <p><a href="{{ route('interns.evaluation.daily-cards.create', $intern) }}">+ Tageskarte</a></p>
     @endif
 
     {{-- Ab Woche 3 je Woche eine Karte, nur bei Praktika ab 3 Wochen (09, S. 2; O18) --}}
