@@ -103,10 +103,10 @@ class EvaluationResult
      */
     public function isObservationCountReliable(): bool
     {
-        if ($this->internshipType->min_weekly_cards) {
-            return $this->dailyCards()->count() >= $this->internshipType->min_weekly_cards;
+        if ($this->internshipType->min_weekly_cards !== null) {
+            return $this->weeklyCards()->count() >= $this->internshipType->min_weekly_cards;
         }
-        
+
         return $this->observationDays() >= self::MIN_OBSERVATION_DAYS;
     }
 
@@ -145,15 +145,7 @@ class EvaluationResult
             return null;
         }
 
-        // damit es nie Anteile über 100 Prozent gibt
-        $daysWithSelfTest = $this->dailyCards()
-            ->filter(fn (DailyCard $card): bool => $card->self_tested_count > 0)
-            ->count();
-        $weeksWithSelfTest = $this->weeklyCards()
-            ->filter(fn (WeeklyCard $card): bool => $card->self_tested_count > 0)
-            ->count() * self::DAYS_PER_WEEKLY_CARD;
-
-        return ($daysWithSelfTest + $weeksWithSelfTest) / $observationDays;
+        return $this->observationSum('self_tested_count') / $observationDays;
     }
 
     /**
