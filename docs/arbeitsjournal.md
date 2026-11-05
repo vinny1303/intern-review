@@ -378,7 +378,7 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
 - **Matrix und Übersicht ohne Noten** (vom Werkzeug): In der Matrix steht bei der Empfehlung „entfällt“, grau wie bei der Schwelle. Die Zeile Entscheidung auf der Übersicht sagt „noch keine Beobachtung“ oder „Beobachtung eingetragen“ statt immer „noch nicht entschieden“.
 - **Stand:** 308 Tests grün.
 
-### 05.11.2026: O35
+### 05.11.2026: Auszählung nicht belastbar, Wochenkarte, alle Funktionen fertig
 
 - **O35 entschieden (Betreuer):** Aufgabe(n) kommt nicht in die Matrix, sie steht in den Kopfdaten auf der Übersicht des Praktikanten. Das weicht bewusst von der Aufgabe ab (Abschnitt 6). Der lange Freitext würde die Vergleichstabelle unübersichtlich machen.
 - **In den Unterlagen nachgesehen, für die nächsten Schritte:**
@@ -407,5 +407,7 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
   - **O30 entschieden:** Ein Fehler, der erst nach der Abgabe des Eichteils gefunden wird, zählt für den Prüfblick mit. Der Eichteil ist bis zum Abschließen änderbar.
   - **O34:** frage ich beim Betreuer nach, bis dahin bleibt es bei 10 Tageskarten und danach Wochenkarten.
   - **O38 erledigt:** Meine Notiz („Dauer und von/bis getrennt wählen wird verkorkst, vor allem beim Bearbeiten“) als Frage ausformuliert. Dabei aufgefallen: Beim Bearbeiten der Kopfdaten wurden nur die Tageskarten gegen den neuen Zeitraum geprüft. Jetzt auch, dass sie in Woche 1 oder 2 bleiben, und dass es für jede Wochenkarte die Woche bei der neuen Dauer noch gibt (z. B. W5 bei 3 Wochen nicht). Vom Werkzeug ergänzt, mit zwei Tests.
+- **Vorführung vorbereitet:** Die ganze Anwendung einmal mit frischen Daten durchgespielt (Leiter, Betreuer, zweiter Betreuer; Anlegen, Tageskarte, Einzelnoten, Entscheidung, Abschließen, Freigeben, Wochenkarte, fremder Bogen, Schülerpraktikum). Kein Serverfehler. Ablauf für die Demo steht.
+- **Rundgang durch den Code angefangen**, damit ich die Teile verstehe, die das Werkzeug gebaut hat: zuerst Aufbau und Weg einer Anfrage (Route → Form Request → Policy → Controller → Model → `EvaluationResult` → View). Eine Liste der Bereiche, die ich kaum angeschaut habe, steht: Prüfblick, Einzelnoten speichern, Anmeldung, Rechte im Detail, Tages- und Wochenkarten, Zähler, Hilfsmethoden im Controller, Dashboard und Matrix, Models, Datenbank, Views, Tests.
+- **Dabei aufgefallen, noch zu erledigen:** 60 englische Standardkommentare von Laravel in 40 Dateien (die Abnahme verlangt deutsche Kommentare), die Pakete `laravel/boost` und `laravel/pao` sind nur für das Werkzeug da (begründen oder entfernen), `welcome.blade.php` wird nicht benutzt.
 - **Stand:** 339 Tests grün.
-
