@@ -361,13 +361,3 @@ Wegen der späteren Integration in die Plattform gilt:
 O13 und O14 sind nicht mehr vergeben (am 26.10. gestrichen). O8, O9, O10 und O12 sind am 28.10. gestrichen, sie werden nicht mehr gebraucht. O34 ist am 09.11. gestrichen, die Frage ist mit O18, O23 und O40 beantwortet. Nummern werden nie neu vergeben, damit Verweise im Code und im Arbeitsjournal stimmen.
 
 ## 9. Nächste Schritte
-
-1. Die offenen Punkte klären
-2. Funktionen umsetzen: Login → Praktikanten → Bewertungsformular → Berechnungen → Übersicht
-
-
-kannst du vielleicht mir ein paar fragen stellen wie dinge an welcher stelle funktionieren vielleicht auch in fällen wo ich nicht so genau navhgesehen habe und um zu zeigen dass ich weiß was läuft
-
-
-Tageskarte in der Zukunft: Soll das eine Regel werden, oder ein offener Punkt?
-
