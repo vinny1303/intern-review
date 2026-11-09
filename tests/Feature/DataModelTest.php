@@ -9,16 +9,13 @@ use App\Models\Criterion;
 use App\Models\Department;
 use App\Models\Evaluation;
 use App\Models\Intern;
-use App\Models\InternshipDuration;
 use App\Models\InternshipType;
 use App\Models\Score;
 use App\Models\User;
 use Database\Seeders\CriterionSeeder;
-use Database\Seeders\InternshipDurationSeeder;
 use Database\Seeders\InternshipTypeSeeder;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class DataModelTest extends TestCase
@@ -52,51 +49,64 @@ class DataModelTest extends TestCase
         $this->assertSame('Anna Beispiel', $intern->full_name);
     }
 
-    public function test_the_last_day_is_the_start_plus_the_duration_minus_one_day(): void
+    public function test_the_weeks_count_every_started_week_including_both_days(): void
     {
-        $lastDay = fn (int $weeks, string $start): string => InternshipDuration::factory()
-            ->make(['weeks' => $weeks])
-            ->lastDayFrom(Carbon::parse($start))
-            ->toDateString();
+        $weeks = fn (string $start, string $end): int => Intern::factory()->make(['start_date' => $start, 'end_date' => $end])->weeks();
 
-        $this->assertSame('2026-09-20', $lastDay(1, '2026-09-14'));
-        $this->assertSame('2026-09-27', $lastDay(2, '2026-09-14'));
-        $this->assertSame('2026-09-22', $lastDay(1, '2026-09-16'));
-        $this->assertSame('2026-05-03', $lastDay(9, '2026-03-02'));
+        $this->assertSame(1, $weeks('2026-11-02', '2026-11-02'));
+        $this->assertSame(1, $weeks('2026-11-02', '2026-11-08'));
+        // ein Tag in die zweite Woche: angefangen, zählt also mit
+        $this->assertSame(2, $weeks('2026-11-02', '2026-11-09'));
+        // Montag bis Freitag der Folgewoche, wie die Beispielzeile der Excel
+        $this->assertSame(2, $weeks('2026-09-14', '2026-09-25'));
+        $this->assertSame(9, $weeks('2026-10-05', '2026-12-06'));
     }
 
     public function test_the_duration_label_uses_singular_and_plural(): void
     {
-        $this->assertSame('1 Woche', InternshipDuration::factory()->make(['weeks' => 1])->label);
-        $this->assertSame('9 Wochen', InternshipDuration::factory()->make(['weeks' => 9])->label);
+        $label = fn (string $end): string => Intern::factory()->make(['start_date' => '2026-11-02', 'end_date' => $end])->durationLabel();
+
+        $this->assertSame('1 Woche', $label('2026-11-06'));
+        $this->assertSame('9 Wochen', $label('2027-01-03'));
     }
 
-    public function test_the_factory_end_date_matches_the_duration(): void
+    public function test_daily_and_weekly_cards_follow_the_weeks(): void
     {
-        $intern = Intern::factory()
-            ->for(InternshipDuration::factory()->state(['weeks' => 2]))
-            ->create(['start_date' => '2026-09-14']);
+        $intern = fn (string $end): Intern => Intern::factory()->make(['start_date' => '2026-11-02', 'end_date' => $end]);
+
+        // 5 Tageskarten je Woche, höchstens 10, weil es sie nur in Woche 1 und 2 gibt
+        $this->assertSame(5, $intern('2026-11-06')->maxDailyCards());
+        $this->assertSame(10, $intern('2026-11-13')->maxDailyCards());
+        $this->assertSame(10, $intern('2027-01-03')->maxDailyCards());
+
+        // Wochenkarten ab W3 bis zum Ende: bei 3 Wochen nur W3 (O18), bei 9 Wochen W3 bis W9
+        $this->assertSame([], $intern('2026-11-13')->weeklyCardWeeks());
+        $this->assertSame([3], $intern('2026-11-20')->weeklyCardWeeks());
+        $this->assertSame([3, 4, 5, 6, 7, 8, 9], $intern('2027-01-03')->weeklyCardWeeks());
+    }
+
+    public function test_the_factory_makes_a_two_week_internship(): void
+    {
+        $intern = Intern::factory()->create(['start_date' => '2026-09-14']);
 
         $this->assertSame('2026-09-27', $intern->end_date->toDateString());
+        $this->assertSame(2, $intern->weeks());
     }
 
     public function test_intern_is_linked_to_mentor_internship_type_and_evaluation(): void
     {
         $mentor = User::factory()->create();
         $internshipType = InternshipType::factory()->create();
-        $duration = InternshipDuration::factory()->create();
-        $intern = Intern::factory()->for($mentor, 'mentor')->for($internshipType)->for($duration)->create();
+        $intern = Intern::factory()->for($mentor, 'mentor')->for($internshipType)->create();
         $evaluation = Evaluation::factory()->for($intern)->create();
         Score::factory()->count(2)->for($evaluation)->create();
 
         $this->assertTrue($intern->mentor->is($mentor));
         $this->assertTrue($intern->internshipType->is($internshipType));
-        $this->assertTrue($intern->internshipDuration->is($duration));
         $this->assertTrue($intern->evaluation->is($evaluation));
         $this->assertCount(2, $intern->evaluation->scores);
         $this->assertTrue($mentor->mentoredInterns->contains($intern));
         $this->assertTrue($internshipType->interns->contains($intern));
-        $this->assertTrue($duration->interns->contains($intern));
     }
 
     public function test_a_new_evaluation_starts_with_open_answers(): void
@@ -139,15 +149,6 @@ class DataModelTest extends TestCase
         $score->criterion->delete();
     }
 
-    public function test_a_duration_with_interns_cannot_be_deleted(): void
-    {
-        $intern = Intern::factory()->create();
-
-        $this->expectException(QueryException::class);
-
-        $intern->internshipDuration->delete();
-    }
-
     public function test_deleting_an_intern_deletes_their_evaluation_and_scores(): void
     {
         $score = Score::factory()->create();
@@ -158,9 +159,9 @@ class DataModelTest extends TestCase
         $this->assertDatabaseCount('scores', 0);
     }
 
-    public function test_reference_data_seeders_create_internship_types_durations_and_criteria(): void
+    public function test_reference_data_seeders_create_internship_types_and_criteria(): void
     {
-        $this->seed([InternshipTypeSeeder::class, InternshipDurationSeeder::class, CriterionSeeder::class]);
+        $this->seed([InternshipTypeSeeder::class, CriterionSeeder::class]);
 
         $this->assertEqualsCanonicalizing(
             ['Azubi-Anwärter', 'Festanstellung / Dual-Studium', 'Praxissemester', 'Schülerpraktikum', 'Orientierung'],
@@ -170,7 +171,6 @@ class DataModelTest extends TestCase
             ['Schülerpraktikum', 'Orientierung'],
             InternshipType::where('is_graded', false)->pluck('name')->all(),
         );
-        $this->assertSame(['Praxissemester'], InternshipType::where('requires_end_date', true)->pluck('name')->all());
         $this->assertEqualsCanonicalizing(
             ['Azubi-Anwärter', 'Festanstellung / Dual-Studium', 'Praxissemester'],
             InternshipType::where('has_calibration', true)->pluck('name')->all(),
@@ -187,12 +187,6 @@ class DataModelTest extends TestCase
                 'Schülerpraktikum' => null,
             ],
             InternshipType::orderBy('name')->pluck('threshold_rule', 'name')->all(),
-        );
-        $this->assertSame([1, 2, 3, 9], InternshipDuration::orderBy('weeks')->pluck('weeks')->all());
-        // Wochenkarten ab W3 bis zum Ende: bei 3 Wochen nur W3 (O18), bei 9 Wochen W3 bis W9
-        $this->assertSame(
-            [1 => [], 2 => [], 3 => [3], 9 => [3, 4, 5, 6, 7, 8, 9]],
-            InternshipDuration::orderBy('weeks')->get()->mapWithKeys(fn (InternshipDuration $duration) => [$duration->weeks => $duration->weeklyCardWeeks()])->all(),
         );
 
         $this->assertSame(7, Criterion::where('area', CriterionArea::Technical)->count());
@@ -230,11 +224,10 @@ class DataModelTest extends TestCase
 
     public function test_reference_data_seeders_can_run_twice(): void
     {
-        $this->seed([InternshipTypeSeeder::class, InternshipDurationSeeder::class, CriterionSeeder::class]);
-        $this->seed([InternshipTypeSeeder::class, InternshipDurationSeeder::class, CriterionSeeder::class]);
+        $this->seed([InternshipTypeSeeder::class, CriterionSeeder::class]);
+        $this->seed([InternshipTypeSeeder::class, CriterionSeeder::class]);
 
         $this->assertSame(5, InternshipType::count());
-        $this->assertSame(4, InternshipDuration::count());
         $this->assertSame(16, Criterion::count());
     }
 
@@ -245,7 +238,8 @@ class DataModelTest extends TestCase
         $intern = Intern::where('last_name', 'Praktikant')->sole();
 
         $this->assertSame('Azubi-Anwärter', $intern->internshipType->name);
-        $this->assertSame('2 Wochen', $intern->internshipDuration->label);
+        $this->assertSame('14.09.2026 – 25.09.2026', $intern->start_date->format('d.m.Y').' – '.$intern->end_date->format('d.m.Y'));
+        $this->assertSame('2 Wochen', $intern->durationLabel());
         $this->assertSame('Entwicklung', $intern->mentor->department->name);
         $this->assertCount(15, $intern->evaluation->scores);
         $this->assertSame(1, $intern->evaluation->scores->where('not_observed', true)->count());

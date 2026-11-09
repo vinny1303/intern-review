@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Department;
-use App\Models\InternshipDuration;
+use App\Models\Intern;
 use App\Models\InternshipType;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -48,7 +48,7 @@ class CreateInternTest extends TestCase
                 'last_name' => 'Beispiel',
                 'internship_type_id' => InternshipType::factory()->create()->id,
                 'start_date' => '2026-11-02',
-                'internship_duration_id' => InternshipDuration::factory()->create()->id,
+                'end_date' => '2026-11-13',
                 'mentor_id' => $mentor->id,
             ])
             ->assertForbidden();
@@ -61,7 +61,6 @@ class CreateInternTest extends TestCase
         $department = Department::factory()->create();
         $mentor = User::factory()->for($department)->create();
         $internshipType = InternshipType::factory()->create();
-        $twoWeeks = InternshipDuration::factory()->create(['weeks' => 2]);
 
         $this->actingAs($department->head)
             ->post(route('interns.store'), [
@@ -69,7 +68,7 @@ class CreateInternTest extends TestCase
                 'last_name' => 'Beispiel',
                 'internship_type_id' => $internshipType->id,
                 'start_date' => '2026-11-02',
-                'internship_duration_id' => $twoWeeks->id,
+                'end_date' => '2026-11-13',
                 'tasks' => 'Projekt-Tool',
                 'tool' => 'Laravel',
                 'mentor_id' => $mentor->id,
@@ -81,8 +80,10 @@ class CreateInternTest extends TestCase
             'first_name' => 'Anna',
             'last_name' => 'Beispiel',
             'internship_type_id' => $internshipType->id,
-            'internship_duration_id' => $twoWeeks->id,
             'mentor_id' => $mentor->id,
         ]);
+
+        $this->assertSame('2026-11-02', Intern::sole()->start_date->toDateString());
+        $this->assertSame('2026-11-13', Intern::sole()->end_date->toDateString());
     }
 }

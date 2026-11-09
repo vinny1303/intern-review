@@ -4,10 +4,10 @@ use App\Enums\EvaluationStatus;
 use App\Models\Department;
 use App\Models\Evaluation;
 use App\Models\Intern;
-use App\Models\InternshipDuration;
 use App\Models\InternshipType;
 use App\Models\User;
 use App\Models\WeeklyCard;
+use Illuminate\Support\Carbon;
 
 /*
  * Wochenkarten auf der Seite Belegkarte (Roadmap-Schritt 14; 09, S. 3).
@@ -18,7 +18,7 @@ beforeEach(function () {
     $this->travelTo('2026-11-05');
     $this->mentor = User::factory()->for(Department::factory())->create();
     // Praxissemester über 9 Wochen ab Montag, 28.09.: W3 ab 12.10., W6 ab 02.11., W7 erst ab 09.11.
-    $this->intern = internForWeeklyCards($this->mentor, weeks: 9, internshipType: InternshipType::factory()->requiringEndDate()->withReviewFindings()->create());
+    $this->intern = internForWeeklyCards($this->mentor, weeks: 9, internshipType: InternshipType::factory()->withReviewFindings()->create());
     $this->evaluation = Evaluation::factory()->for($this->intern)->create();
 });
 
@@ -144,13 +144,12 @@ it('sperrt die Wochenkarten, sobald die Bewertung abgeschlossen ist', function (
 });
 
 /**
- * Ein Praktikant ab Montag, 28.09.2026, mit der angegebenen Dauer und Zielgruppe.
+ * Ein Praktikant ab Montag, 28.09.2026, so viele Wochen lang (bis = von + Wochen − 1 Tag), mit der angegebenen Zielgruppe.
  */
 function internForWeeklyCards(User $mentor, int $weeks, InternshipType $internshipType): Intern
 {
     return Intern::factory()
         ->for($mentor, 'mentor')
-        ->for(InternshipDuration::firstOrCreate(['weeks' => $weeks]))
         ->for($internshipType)
-        ->create(['start_date' => '2026-09-28']);
+        ->create(['start_date' => '2026-09-28', 'end_date' => Carbon::parse('2026-09-28')->addWeeks($weeks)->subDay()]);
 }

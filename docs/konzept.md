@@ -45,13 +45,13 @@ Das Blatt *Bewertungen* besteht aus den Blöcken: Kopfdaten, Belegkarte, Eichtei
 | Nr | Anforderung |
 |---|---|
 | F1 | **Anmeldung** mit E-Mail und Passwort, ohne Registrierung und ohne E-Mail-Bestätigung |
-| F2 | **Praktikanten anlegen (Abteilungsleiter) und bearbeiten**: Name, Zielgruppe, von, Dauer, Aufgabe(n), Werkzeug, Betreuer. „bis“ wird berechnet, nur beim Praxissemester eingetragen (siehe Kapitel 5, Zeitraum). |
+| F2 | **Praktikanten anlegen (Abteilungsleiter) und bearbeiten**: Name, Zielgruppe, von, bis, Aufgabe(n), Werkzeug, Betreuer. Die Dauer in Wochen wird aus von und bis berechnet (siehe Kapitel 5, Zeitraum; O38). |
 | F3 | **Bewertung erfassen**: Belegkarte, Eichteil, Einzelnoten (1–4 oder n.b.), Empfehlung, Begründung, Endabnahme. Die Bewertung kann schrittweise gefüllt werden, passend zum Ablauf über das Praktikum. |
 | F4 | **Automatische Berechnung** aller abgeleiteten Werte (siehe Kapitel 5). Berechnete Werte können nicht von Hand überschrieben werden. |
 | F5 | **Abweichung kennzeichnen**, wenn die Empfehlung vom Vorschlag abweicht |
 | F6 | **Übersicht** als Ersatz für das Blatt *Matrix*: Nr, Name, von, bis, Zielgruppe, Dauer, Schnitt fachlich, sachlich und persönlich, Schwelle, Empfehlung, Belastbar?, Betreuer. Aufgabe(n) nicht, die steht in den Kopfdaten (O35). |
 | F7 | **Sichtbarkeit nach Zuständigkeit** (siehe Kapitel 4) |
-| F8 | **Kriterien, Zielgruppen und Dauern sind Daten, kein Code.** Sie lassen sich ändern, ohne die Anwendung anzupassen. Im Prototyp werden sie per Seeder angelegt. |
+| F8 | **Kriterien und Zielgruppen sind Daten, kein Code.** Sie lassen sich ändern, ohne die Anwendung anzupassen. Im Prototyp werden sie per Seeder angelegt. Die Dauer ist keine Liste mehr, sie ergibt sich aus von und bis (O38). |
 
 ## 3. Nicht-Ziele
 
@@ -108,7 +108,7 @@ Es gibt keine Rollen-Spalte. Die Rolle ergibt sich aus den Daten:
 Beim Anlegen wählt der Abteilungsleiter den Betreuer aus den Mitgliedern seiner Abteilung (siehe O11).
 
 Beim **Bearbeiten der Kopfdaten** gelten dieselben Regeln wie beim Anlegen. Dazu:
-- Liegen vorhandene Tageskarten außerhalb des neuen Zeitraums, oder gibt es mehr Karten, als die neue Dauer erlaubt, wird nicht gespeichert. Die Meldung nennt die Karten. Ändern oder löschen kann sie nur der Betreuer.
+- Läge eine vorhandene Tageskarte nicht mehr in Woche 1 oder 2 des neuen Zeitraums, gibt es mehr Tageskarten, als er erlaubt, oder eine Wochenkarte für eine Woche, die wegfällt, wird nicht gespeichert. Die Meldung nennt die Karten. Ändern oder löschen kann sie nur der Betreuer (O38).
 - Die Zielgruppe darf sich auch ändern, wenn schon Noten gesetzt sind (Härtefall der Aufgabe). Gerechnet wird immer mit der aktuellen Zielgruppe. Hat sie keine Noten, bleiben die Schnitte leer, die Noten bleiben aber gespeichert.
 
 ---
@@ -119,9 +119,9 @@ Die Regeln sind aus den Formeln und Kommentaren des Blatts *Bewertungen* abgelei
 
 ### Zeitraum
 
-- Die **Dauer** wird aus einer festen Liste gewählt: 1, 2, 3 oder 9 Wochen (Blatt *Listen*). 9 Wochen ist der Grundtakt des Praxissemesters.
-- **bis** = von + Dauer − 1 Tag. Beispiel: Montag, 14.09. + 2 Wochen ergibt Sonntag, 27.09.
-- Beim **Praxissemester** wird „bis“ eingetragen. Es darf nicht vor von + Dauer − 1 Tag liegen und höchstens sechs Monate nach „von“ (O36).
+- **von** und **bis** werden bei allen Zielgruppen eingetragen (O38). „bis“ liegt frühestens am Tag „von“ und höchstens sechs Monate danach (O36). Eine Mindestdauer gibt es nicht.
+- Die **Dauer** wird nicht gespeichert, sondern aus von und bis berechnet, in angefangenen Wochen. Beide Tage zählen mit. Beispiel: Montag, 14.09. bis Freitag, 25.09. sind 12 Tage, also 2 Wochen. Aus der Dauer folgen die Höchstzahl der Tageskarten (5 je Woche, nur in Woche 1 und 2) und die Wochen mit Wochenkarte (ab W3 bis zur letzten angefangenen Woche).
+- Die Excel wählt die Dauer aus einer Liste: 1, 2, 3 oder 9 Wochen (Blatt *Listen*). Das ist entfallen (O38): Ein Praxissemester läuft oft länger als den Grundtakt von 9 Wochen, und beim Bearbeiten mussten Dauer und Datum zusammen passen.
 - **von** liegt zwischen dem 01.01.2000 und einem Jahr ab heute (O36). Ein Tippfehler im Jahr (9999, 20026) wird so abgelehnt, statt die Anwendung zum Absturz zu bringen oder still ein falsches Jahr zu speichern.
 
 ### Noten
@@ -147,7 +147,7 @@ Die Regeln sind aus den Formeln und Kommentaren des Blatts *Bewertungen* abgelei
 Die Belegkarte hält Beobachtungen fest, während sie passieren. Am Ende wird ausgezählt, nicht erinnert. Die Auszählung ist Teil B des Bogens. Eingetragen wird nur vom Betreuer (O19).
 
 - **Tageskarte** für jeden Beobachtungstag in Woche 1 und 2: T1 bis T10, bei einer Woche T1 bis T5. Je Kürzel ein Kreuz, wenn es an dem Tag vorkam, keine Anzahl (O15). Das weicht bewusst von der Belegkarte ab, dort ist Mehrfachnennung erlaubt (09). Dazu ein Satz „Was ist heute aufgefallen“.
-- **Wochenkarte** ab Woche 3, gleiche Kürzel je Woche, dazu ein bis zwei Sätze. Praxissemester: W3 bis W9, zusätzlich abgeschlossene Tickets und die Reviewbefunde F, T, A, D, S, W. Bei 3 Wochen: eine Wochenkarte W3 (O18).
+- **Wochenkarte** ab Woche 3, gleiche Kürzel je Woche, dazu ein bis zwei Sätze. Praxissemester: W3 bis W9, läuft es länger, bis zur letzten angefangenen Woche (O38), zusätzlich abgeschlossene Tickets und die Reviewbefunde F, T, A, D, S, W. Bei 3 Wochen: eine Wochenkarte W3 (O18).
   - **Gezählt** wird je Kürzel, an wie vielen Tagen der Woche es vorkam, 0 bis 5 (O40). Weil eine Wochenkarte als 5 Beobachtungstage zählt (O16), bleibt der TE-Anteil so bei höchstens 100 %.
   - **In der Anwendung:** Auf der Seite Belegkarte steht unter den Tageskarten eine zweite Tabelle W3 bis Wn mit „+ Wochenkarte“, Bearbeiten und Löschen. Zur Auswahl stehen nur Wochen, die schon begonnen haben und noch keine Karte haben, je Woche gibt es eine Karte.
   - **Tickets und Reviewbefunde** nur bei Zielgruppen mit `has_review_findings` (Praxissemester). Die Reviewbefunde stehen Woche für Woche untereinander, denn „gelesen wird die Bewegung, nicht die Summe“ (09). Vorläufig bei jeder Wochenkarte, auch W9, und D und S ohne Erklärung (O17).
@@ -236,13 +236,13 @@ Das vollständige Diagramm (Krähenfuß-Notation) liegt in [`datenmodell.drawio`
 |---|---|---|
 | **BENUTZER** | Name, E-Mail | gehört zu genau 1 Abteilung, betreut 0..n Praktikanten, leitet 0..1 Abteilung |
 | **ABTEILUNG** | Name, Leiter (eindeutig) | hat 1..n Mitglieder |
-| **ZIELGRUPPE** | Name, wird benotet?, Schwellenregel, n.b.-Grenze je Bereich, bis eingetragen?, Eichteil? | ordnet 0..n Praktikanten ein |
-| **DAUER** | Wochen (eindeutig) | legt die Dauer von 0..n Praktikanten fest |
-| **PRAKTIKANT** | Kopfdaten | hat 1 Betreuer, 1 Zielgruppe und 1 Dauer, erhält 0..1 Bewertung |
-| **BEWERTUNG** | Eichteil, Entscheidung, abgeleitete Werte (darunter die Belegkarte) | gehört zu genau 1 Praktikanten, enthält 0..n Einzelnoten und 0..n Tageskarten |
+| **ZIELGRUPPE** | Name, wird benotet?, Schwellenregel, n.b.-Grenze je Bereich, Eichteil?, Reviewbefunde?, Mindestzahl Wochenkarten | ordnet 0..n Praktikanten ein |
+| **PRAKTIKANT** | Kopfdaten mit von und bis, die Dauer wird daraus berechnet | hat 1 Betreuer und 1 Zielgruppe, erhält 0..1 Bewertung |
+| **BEWERTUNG** | Eichteil, Entscheidung, abgeleitete Werte (darunter die Belegkarte) | gehört zu genau 1 Praktikanten, enthält 0..n Einzelnoten, 0..n Tageskarten und 0..n Wochenkarten |
 | **KRITERIUM** | Bereich, Bezeichnung, Reihenfolge, berechnet?, aktiv | wird in 0..n Einzelnoten bewertet |
 | **EINZELNOTE** | Note 1–4 oder n.b. | je Bewertung und Kriterium höchstens einmal |
 | **TAGESKARTE** | Tag (T1–T10), Datum, Anzahl NF, TE, AN, KO, SF, EI, ein Satz | gehört zu genau 1 Bewertung, je Tag höchstens einmal |
+| **WOCHENKARTE** | Woche (ab W3), je Kürzel 0 bis 5 Tage, ein bis zwei Sätze, beim Praxissemester Tickets und Reviewbefunde | gehört zu genau 1 Bewertung, je Woche höchstens einmal |
 
 Abgeleitete Werte (im Diagramm `/name`) werden berechnet und nicht eingegeben. Kriterien werden deaktiviert, nie gelöscht, damit alte Bewertungen vollständig bleiben.
 
@@ -254,9 +254,8 @@ Der Code ist durchgehend englisch benannt (Laravel-Konvention): Tabellen, Spalte
 |---|---|---|
 | BENUTZER | `users` | `department_id` |
 | ABTEILUNG | `departments` | `head_id` (Leiter) |
-| ZIELGRUPPE | `internship_types` | `is_graded` (wird benotet), `threshold_rule` (Schwellenregel), `max_not_observed_per_area`, `requires_end_date` (bis eingetragen), `has_calibration` (Eichteil), `has_review_findings` (Tickets und Reviewbefunde je Wochenkarte), `min_weekly_cards` (ab so vielen Wochenkarten ist die Auszählung belastbar) |
-| DAUER | `internship_durations` | `weeks` |
-| PRAKTIKANT | `interns` | `first_name`, `last_name`, `start_date` (von), `end_date` (bis), `internship_duration_id` (Dauer), `tasks`, `tool`, `mentor_id` (Betreuer) |
+| ZIELGRUPPE | `internship_types` | `is_graded` (wird benotet), `threshold_rule` (Schwellenregel), `max_not_observed_per_area`, `has_calibration` (Eichteil), `has_review_findings` (Tickets und Reviewbefunde je Wochenkarte), `min_weekly_cards` (ab so vielen Wochenkarten ist die Auszählung belastbar) |
+| PRAKTIKANT | `interns` | `first_name`, `last_name`, `start_date` (von), `end_date` (bis), `tasks`, `tool`, `mentor_id` (Betreuer) |
 | BEWERTUNG | `evaluations` | Eichteil: `found_error_obvious`, `found_error_edge_case`, `found_error_illogical` · Entscheidung: `recommendation`, `justification`, `final_review_date` (Endabnahme) · Ablauf: `status`, `submitted_at` (abgeschlossen am) |
 | KRITERIUM | `criteria` | `area`, `name`, `sort_order`, `is_calculated`, `based_on_observations` (Note kommt aus der Belegkarte, O20), `observation_field` (zugehöriges Kürzel der Tageskarte, wird angezeigt), `active` |
 | EINZELNOTE | `scores` | `grade`, `not_observed` |
@@ -340,7 +339,7 @@ Wegen der späteren Integration in die Plattform gilt:
 | O19 | Die Belegkarte sagt „alle im Raum tragen ein“. Wer trägt in der Anwendung ein? | nur der Betreuer |
 | O20 | Unter 4 Beobachtungstagen (Praxissemester: 4 Wochenkarten) ist die Auszählung nicht belastbar. Setzt die Anwendung n.b. selbst? | ja, die Anwendung setzt n.b. Gerechnet, nicht gespeichert: Die Noten der Kriterien aus der Belegkarte zählen als n.b., solange es weniger als 4 Beobachtungstage gibt (Kapitel 5, Belegkarte). Beim Praxissemester vorerst auch Tageskarten. So umgesetzt |
 | O21 | Ist die Auszählung nicht belastbar, werden dann auch die Noten n.b., die aus der Belegkarte kommen (Nachfragen, Testverhalten, Mentoring-Aufwand, Selbstständigkeit, Interaktion im Team, Eigeninitiative)? Oder setzt sie weiter der Betreuer? | vorläufig so gebaut (05.11., nach 09 S. 2): alle sechs Noten aus der Tabelle in 09 zählen als n.b., Code-Verständnis nicht. Der Betreuer will sich Idee und Ablauf noch einmal ansehen (09.11.). Zu klären: 09 S. 3 sagt beim Praxissemester „n.b. in Teil B“, also in der Auszählung, und 08 S. 1 sagt „Jede Note hat eine Quelle in Teil A oder B — wo keine Quelle steht, wird n.b. eingetragen“. Danach würden nur die Noten n.b., deren einzige Quelle die Belegkarte ist (Mentoring-Aufwand, Eigeninitiative, Interaktion im Team) |
-| O22 | Zeitraum: von–bis nur beim Praxissemester, sonst feste Dauer? Und was, wenn ein Praxissemester länger als den Grundtakt von 9 Wochen läuft? | von und Dauer. „bis“ wird nur beim Praxissemester eingetragen, frühestens von + Dauer − 1 Tag (Kapitel 5, Zeitraum) |
+| O22 | Zeitraum: von–bis nur beim Praxissemester, sonst feste Dauer? Und was, wenn ein Praxissemester länger als den Grundtakt von 9 Wochen läuft? | entschieden, am 09.11. durch O38 geändert: von und bis bei allen Zielgruppen, die Dauer wird daraus berechnet. Läuft ein Praxissemester länger als 9 Wochen, gibt es Wochenkarten bis zur letzten Woche (Kapitel 5, Zeitraum) |
 | O23 | Praxissemester: 10 Tageskarten (T1 bis T10), danach 7 Wochenkarten (W3 bis W9)? | ja |
 | O24 | Wie funktionieren Tages- und Wochenkarten in der Anwendung? Idee: Auf der Belegkarte fügt man eine Tageskarte oder Wochenkarte hinzu. | Tages- und Wochenkarten so gebaut (Kapitel 5, Belegkarte) |
 | O25 | Die Schwelle bleibt ohne Zielgruppe leer. Ist die Zielgruppe also optional? | nein, die Zielgruppe ist Pflicht (nicht nullable) |
@@ -353,9 +352,9 @@ Wegen der späteren Integration in die Plattform gilt:
 | O32 | Was bedeutet die Empfehlung „offen“ in der Praxis, und was passiert danach mit dem Praktikanten (z. B. ein zweites Gespräch, später neu entscheiden)? Die Unterlagen nennen nur die Regel für den Vorschlag: Schwelle nicht erfüllt, fachlich aber mindestens 2,5 (10, S. 5). Das kann bei jeder Zielgruppe mit Noten vorkommen. | entschieden (04.11.): „offen“ heißt noch nicht entschieden. Als Empfehlung ist es der leere Wert und wird nicht gespeichert, zum Abschließen braucht es weiterverfolgen oder nicht weiterverfolgen. Als Vorschlag bleibt „offen“ der Grenzfall, in dem der Betreuer entscheidet. Folgt er dann einer Seite, steht wie in der Aufgabe „abweichend“. So umgesetzt |
 | O33 | Aktuell wird in Fachlich (Anzahl 4 im Fachlichen) das Prüfblickergebnis mit einbezogen | geklärt durch die Unterlagen: Der Prüfblick ist eines der sieben fachlichen Kriterien, und „Anzahl Noten 4 im Fachlichen“ zählt „nur die sieben fachlichen“ (Aufgabe; 10, Fachlich W–AC; 08, „sechs statt sieben“ ohne Prüfblick). So umgesetzt. Folge: Ein Prüfblick 4 allein erfüllt „mindestens eine 4 im Fachlichen“ |
 | O35 | Soll Aufgaben wirklich in Matrix stehen ------ Die Aufgabe nennt Aufgabe(n) ausdrücklich als Spalte der Matrix (Abschnitt 6). Als Freitext kann sie lang werden und macht die Vergleichstabelle unübersichtlich. Muss sie in der Matrix stehen, oder reichen die Kopfdaten auf der Übersicht des Praktikanten? | entschieden (Betreuer, 05.11.): nicht in der Matrix. Aufgabe(n) steht in den Kopfdaten auf der Übersicht des Praktikanten. Bewusste Abweichung von der Aufgabe (Abschnitt 6) |
-| O36 | Grenzen beim Zeitraum: Wie weit im Voraus wird ein Praktikum angelegt, und wie lang darf ein Praxissemester höchstens sein? Ohne Grenze ging ein Start im Jahr 9999 durch und legte Dashboard und Matrix lahm. | entschieden: von ab 01.01.2000 und höchstens ein Jahr ab heute, Praxissemester höchstens sechs Monate nach „von“ (nicht nach heute). So umgesetzt |
+| O36 | Grenzen beim Zeitraum: Wie weit im Voraus wird ein Praktikum angelegt, und wie lang darf ein Praxissemester höchstens sein? Ohne Grenze ging ein Start im Jahr 9999 durch und legte Dashboard und Matrix lahm. | entschieden: von ab 01.01.2000 und höchstens ein Jahr ab heute, bis höchstens sechs Monate nach „von“ (nicht nach heute). Seit O38 für alle Zielgruppen. So umgesetzt |
 | O37 | Wann darf eine Tageskarte angelegt werden? Nur am Tag selbst, oder auch nachträglich für frühere Tage, an denen sie vergessen wurde? Und für Tage in der Zukunft? Zurzeit geht jeder Tag im Praktikum, auch morgen. Je Tag gibt es schon jetzt höchstens eine Karte. | entschieden: heute und frühere Tage im Praktikum (nachtragen erlaubt), keine Tage in der Zukunft |
-| O38 | Dauer und von/bis werden getrennt gewählt. Das wird vor allem beim Bearbeiten umständlich, besonders wenn es schon Karten gibt. | offen. Vorschlag (09.11.): Beim Praxissemester keine Dauer wählen, sondern direkt von und bis eintragen, mit einer Mindestdauer von 9 Wochen, oder ohne Mindestdauer, dann ergibt sich die Dauer aus von und bis. Bisher gebaut (05.11.): „bis“ wird aus von + Dauer berechnet und nur beim Praxissemester eingetragen (frühestens von + Dauer − 1 Tag, höchstens 6 Monate; O22, O36). Beim Bearbeiten prüft die Anwendung, dass vorhandene Tages- und Wochenkarten in den neuen Zeitraum passen (F2) |
+| O38 | Dauer und von/bis werden getrennt gewählt. Das wird vor allem beim Bearbeiten umständlich, besonders wenn es schon Karten gibt. | entschieden (09.11.): Die Dauer wird bei keiner Zielgruppe mehr gewählt. Eingetragen und gespeichert werden nur von und bis, die Dauer in Wochen wird für die Anzeige berechnet (angefangene Wochen), ebenso die Höchstzahl der Tageskarten und die Wochen mit Wochenkarte. Keine Mindestdauer, höchstens sechs Monate (O36). Die Tabelle der Dauern und `requires_end_date` sind entfallen. Beim Bearbeiten prüft die Anwendung weiter, dass vorhandene Tages- und Wochenkarten in den neuen Zeitraum passen (F2). So umgesetzt |
 | O39 | Schülerpraktikum und Orientierung: Laut 08 (S. 6 f.) und 10 (Nachtrag 28.09.) gibt es dort keine Noten und **keine Empfehlung**. Stattdessen gibt es einen Kurzbogen: erreichte Etappen S1 bis S7, AN, KO und NF aus der Belegkarte, drei Fragen zur Beobachtung und drei Sätze Freitext. Die Anwendung verlangt zum Abschließen bei jeder Zielgruppe Empfehlung und Begründung. Soll die Empfehlung bei Zielgruppen ohne Noten entfallen? Und soll der Kurzbogen in die Anwendung? | entschieden (04.11., nach 08 und 10): Bei Zielgruppen ohne Noten gibt es keine Empfehlung. Statt der Begründung trägt der Betreuer die Beobachtung ein, drei Sätze wie im Kurzbogen, zum Abschließen Pflicht. Den übrigen Kurzbogen (Etappen S1 bis S7, Fragen zur Beobachtung) bildet der Prototyp vorerst nicht ab (Kapitel 3). So umgesetzt |
 | O40 | Wochenkarte: 09 sagt „je Woche gezählt statt je Tag“. Wie wird gezählt, nachdem die Tageskarte nur noch Häkchen hat (O15)? Und wer bekommt Tickets und Reviewbefunde? | entschieden (05.11.): je Kürzel die Zahl der Tage der Woche, 0 bis 5. Tickets und Reviewbefunde vorläufig nur beim Praxissemester, wie in 09. So umgesetzt |
 

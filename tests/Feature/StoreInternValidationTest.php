@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Department;
-use App\Models\InternshipDuration;
 use App\Models\InternshipType;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -23,15 +22,12 @@ class StoreInternValidationTest extends TestCase
 
     private User $mentor;
 
-    private InternshipDuration $twoWeeks;
-
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->department = Department::factory()->create();
         $this->mentor = User::factory()->for($this->department)->create();
-        $this->twoWeeks = InternshipDuration::factory()->create(['weeks' => 2]);
     }
 
     public function test_valid_input_is_accepted(): void
@@ -47,7 +43,7 @@ class StoreInternValidationTest extends TestCase
     public function test_required_fields_must_be_filled_in(): void
     {
         $this->submit([])->assertSessionHasErrors([
-            'first_name', 'last_name', 'internship_type_id', 'start_date', 'internship_duration_id', 'mentor_id',
+            'first_name', 'last_name', 'internship_type_id', 'start_date', 'end_date', 'mentor_id',
         ]);
     }
 
@@ -60,11 +56,6 @@ class StoreInternValidationTest extends TestCase
     public function test_the_internship_type_must_exist(): void
     {
         $this->submit($this->validInput(['internship_type_id' => 999]))->assertSessionHasErrors('internship_type_id');
-    }
-
-    public function test_the_duration_must_exist(): void
-    {
-        $this->submit($this->validInput(['internship_duration_id' => 999]))->assertSessionHasErrors('internship_duration_id');
     }
 
     public function test_the_mentor_must_belong_to_the_department_of_the_head(): void
@@ -104,7 +95,7 @@ class StoreInternValidationTest extends TestCase
             'last_name' => 'Beispiel',
             'internship_type_id' => InternshipType::factory()->create()->id,
             'start_date' => '2026-11-02',
-            'internship_duration_id' => $this->twoWeeks->id,
+            'end_date' => '2026-11-13',
             'tasks' => 'Projekt-Tool',
             'tool' => 'Laravel',
             'mentor_id' => $this->mentor->id,

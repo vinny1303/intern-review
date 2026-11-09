@@ -45,7 +45,7 @@ class SaveWeeklyCardRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * Die Woche muss es beim Praktikum geben: ab W3 bis zur letzten Woche der Dauer (InternshipDuration::weeklyCardWeeks).
+     * Die Woche muss es beim Praktikum geben: ab W3 bis zur letzten, auch angefangenen Woche des Praktikums (Intern::weeklyCardWeeks).
      * Ohne Tickets und Reviewbefunde bei der Zielgruppe dürfen sie nicht mitkommen.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
