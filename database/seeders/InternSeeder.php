@@ -8,7 +8,6 @@ use App\Models\Criterion;
 use App\Models\DailyCard;
 use App\Models\Evaluation;
 use App\Models\Intern;
-use App\Models\InternshipDuration;
 use App\Models\InternshipType;
 use App\Models\User;
 use App\Models\WeeklyCard;
@@ -21,8 +20,9 @@ class InternSeeder extends Seeder
      * Testdaten: die Beispielzeile aus der Excel und weitere Praktikanten.
      *
      * Die Praktikanten verteilen sich so auf Betreuer und Abteilungen, dass sich
-     * die Sichtbarkeit von Hand prüfen lässt. Erwartet, dass Zielgruppen, Dauern,
-     * Kriterien und die Test-Benutzer bereits angelegt sind. "bis" ergibt sich aus von + Dauer.
+     * die Sichtbarkeit von Hand prüfen lässt. Erwartet, dass Zielgruppen, Kriterien und
+     * die Test-Benutzer bereits angelegt sind. Anna, Ben und Clara haben 2 Wochen (so legt die Factory
+     * "bis" an), Paula hat 9 Wochen.
      *
      * Anna, Ben, Clara und Paula liegen um die laufende Woche herum. So gibt es nach migrate:fresh --seed immer
      * laufende Praktika, und Tageskarten lassen sich bis heute anlegen. Die Beispielzeile behält die Daten der Excel.
@@ -38,13 +38,11 @@ class InternSeeder extends Seeder
         Intern::factory()
             ->for(User::where('email', 'betreuer@example.com')->sole(), 'mentor')
             ->for($permanent)
-            ->for($twoWeeks)
             ->create(['first_name' => 'Anna', 'last_name' => 'Beispiel', 'start_date' => $thisMonday]);
 
         $ben = Intern::factory()
             ->for(User::where('email', 'betreuer2@example.com')->sole(), 'mentor')
             ->for($azubi)
-            ->for($twoWeeks)
             ->has(Evaluation::factory()->state([
                 'found_error_obvious' => true,
                 'found_error_edge_case' => false,
@@ -64,13 +62,17 @@ class InternSeeder extends Seeder
 
         // Paula ist im Praxissemester in Woche 6: 10 Tageskarten aus Woche 1 und 2, dazu die Wochenkarten W3 bis W5 (09, S. 3)
         $praxissemester = InternshipType::where('name', 'Praxissemester')->sole();
-        $nineWeeks = InternshipDuration::where('weeks', 9)->sole();
         $paula = Intern::factory()
             ->for(User::where('email', 'betreuer@example.com')->sole(), 'mentor')
             ->for($praxissemester)
-            ->for($nineWeeks)
             ->has(Evaluation::factory(), 'evaluation')
-            ->create(['first_name' => 'Paula', 'last_name' => 'Beispiel', 'start_date' => $thisMonday->copy()->subWeeks(5)]);
+            ->create([
+                'first_name' => 'Paula',
+                'last_name' => 'Beispiel',
+                'start_date' => $thisMonday->copy()->subWeeks(5),
+                // 9 Wochen: von + 9 Wochen − 1 Tag
+                'end_date' => $thisMonday->copy()->addWeeks(4)->subDay(),
+            ]);
 
         $this->createDailyCards($paula->evaluation, [
             [0, 0, 1, 0, 0, 0, 'Erster Tag, Umgebung eingerichtet.'],
@@ -93,26 +95,23 @@ class InternSeeder extends Seeder
         Intern::factory()
             ->for(User::where('email', 'betreuer.vertrieb@example.com')->sole(), 'mentor')
             ->for($permanent)
-            ->for($twoWeeks)
             ->create(['first_name' => 'Clara', 'last_name' => 'Beispiel', 'start_date' => $thisMonday]);
     }
 
     /**
      * Die Beispielzeile aus dem Blatt "Bewertungen" der Excel, mit abgeschlossener Bewertung.
      *
-     * In der Excel endet sie am Freitag, 25.09. Nach der Regel von + Dauer − 1 Tag ist es Sonntag, 27.09.
+     * Von Montag, 14.09., bis Freitag, 25.09., wie in der Excel. Das sind 2 Wochen.
      */
     private function createExampleFromExcel(): void
     {
-        $twoWeeks = InternshipDuration::where('weeks', 2)->sole();
         $startDate = Carbon::parse('2026-09-14');
 
         $intern = Intern::create([
             'first_name' => 'Beispiel',
             'last_name' => 'Praktikant',
             'start_date' => $startDate,
-            'end_date' => $twoWeeks->lastDayFrom($startDate),
-            'internship_duration_id' => $twoWeeks->id,
+            'end_date' => Carbon::parse('2026-09-25'),
             'tasks' => 'Projekt-Tool (Laravel), Runden 1–3',
             'tool' => 'noch festzulegen',
             'internship_type_id' => InternshipType::where('name', 'Azubi-Anwärter')->sole()->id,
