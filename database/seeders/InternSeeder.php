@@ -33,7 +33,6 @@ class InternSeeder extends Seeder
 
         $azubi = InternshipType::where('name', 'Azubi-Anwärter')->sole();
         $permanent = InternshipType::where('name', 'Festanstellung / Dual-Studium')->sole();
-        $twoWeeks = InternshipDuration::where('weeks', 2)->sole();
         $thisMonday = Carbon::today()->startOfWeek(Carbon::MONDAY);
 
         Intern::factory()
