@@ -43,7 +43,7 @@
                         <td><a href="{{ route('interns.evaluation.show', $intern) }}">{{ $intern->full_name }}</a></td>
                         <td>
                             {{ $intern->start_date->format('d.m.Y') }} – {{ $intern->end_date->format('d.m.Y') }}
-                            ({{ $intern->internshipDuration->label }})
+                            ({{ $intern->durationLabel() }})
                         </td>
                         <td>{{ $intern->internshipType->name }}</td>
                         @if ($showMentorColumn)

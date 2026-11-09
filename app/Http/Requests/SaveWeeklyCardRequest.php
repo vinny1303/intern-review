@@ -58,7 +58,7 @@ class SaveWeeklyCardRequest extends FormRequest
             : ['prohibited'];
 
         return [
-            'week' => ['required', 'integer', Rule::in($intern->internshipDuration->weeklyCardWeeks())],
+            'week' => ['required', 'integer', Rule::in($intern->weeklyCardWeeks())],
             ...array_fill_keys(array_keys(DailyCard::COUNT_FIELDS), ['integer', 'between:0,'.WeeklyCard::MAX_DAYS_PER_WEEK]),
             'note' => ['nullable', 'string', 'max:500'],
             'closed_tickets_count' => $projectFieldRules,

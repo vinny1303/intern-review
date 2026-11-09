@@ -82,7 +82,7 @@ class SaveDailyCardRequest extends FormRequest
             function (Validator $validator): void {
                 $intern = $this->intern();
                 $currentCard = $this->route('dailyCard');
-                $maxDailyCards = $intern->internshipDuration->maxDailyCards();
+                $maxDailyCards = $intern->maxDailyCards();
 
                 if ($currentCard === null && $intern->dailyCards()->count() >= $maxDailyCards) {
                     $validator->errors()->add('observed_on', "Es sind schon alle {$maxDailyCards} Tageskarten angelegt.");

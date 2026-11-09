@@ -38,7 +38,7 @@
                         <td>{{ $intern->start_date->format('d.m.Y') }}</td>
                         <td>{{ $intern->end_date->format('d.m.Y') }}</td>
                         <td>{{ $intern->internshipType->name }}</td>
-                        <td>{{ $intern->internshipDuration->label }}</td>
+                        <td>{{ $intern->durationLabel() }}</td>
                         @foreach (App\Enums\CriterionArea::cases() as $area)
                             <td><x-average :value="$result->average($area)" /></td>
                         @endforeach

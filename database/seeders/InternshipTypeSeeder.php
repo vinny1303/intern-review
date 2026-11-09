@@ -20,7 +20,7 @@ class InternshipTypeSeeder extends Seeder
      */
     public function run(): void
     {
-        /** @var list<array{name: string, is_graded: bool, threshold_rule: ?InternshipTypeThresholdRule, max_not_observed_per_area: int, requires_end_date: bool, has_calibration: bool, has_review_findings: bool, min_weekly_cards: ?int}> $internshipTypes */
+        /** @var list<array{name: string, is_graded: bool, threshold_rule: ?InternshipTypeThresholdRule, max_not_observed_per_area: int, has_calibration: bool, has_review_findings: bool, min_weekly_cards: ?int}> $internshipTypes */
         $internshipTypes = [
             ['name' => 'Schülerpraktikum', 'is_graded' => false, 'threshold_rule' => null, 'max_not_observed_per_area' => 0, 'has_calibration' => false, 'has_review_findings' => false, 'min_weekly_cards' => null],
             ['name' => 'Orientierung', 'is_graded' => false, 'threshold_rule' => null, 'max_not_observed_per_area' => 0, 'has_calibration' => false, 'has_review_findings' => false, 'min_weekly_cards' => null],
