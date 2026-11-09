@@ -415,5 +415,6 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
 ### 09.11.2026: Fundstellen geprüft
 
 - **Korrigiert:** Die Wochenkarte steht in 09 auf S. 3, nicht auf S. 2. Auf S. 2 stehen die Auszählung, die Tabelle „überträgt in“ (mit SF „stützend“) und „unter vier Beobachtungstagen nicht belastbar“. In Kommentaren, Konzept und Tests stand bei der Wochenkarte S. 2, das Werkzeug hatte die Seite falsch übernommen. Aufgefallen beim Zusammenstellen der Fundstellen für das Gespräch.
+- **O21 wieder offen:** Der Betreuer will sich Idee und Ablauf noch einmal ansehen. Beim Nachlesen gefunden: 08 S. 1 („Jede Note hat eine Quelle in Teil A oder B — wo keine Quelle steht, wird n.b. eingetragen, nicht geschätzt“) und die Quellen der sechs Kriterien in 08 S. 4 f. Danach hätten nur Mentoring-Aufwand (AN), Eigeninitiative (EI) und Interaktion im Team (KO) gar keine andere Quelle als die Belegkarte. Testverhalten (A5), Nachfragen (A2) und Selbstständigkeit (Morgenrunden) haben noch eine in Teil A. Drei mögliche Lesarten für das Gespräch aufgeschrieben.
 - **Stand:** 339 Tests grün.
 
