@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name', 'is_graded', 'threshold_rule', 'max_not_observed_per_area', 'requires_end_date', 'has_calibration', 'has_review_findings', 'min_weekly_cards'])]
+#[Fillable(['name', 'is_graded', 'threshold_rule', 'max_not_observed_per_area', 'has_calibration', 'has_review_findings', 'min_weekly_cards'])]
 class InternshipType extends Model
 {
     /** @use HasFactory<InternshipTypeFactory> */
@@ -26,7 +26,6 @@ class InternshipType extends Model
             'is_graded' => 'boolean',
             'threshold_rule' => InternshipTypeThresholdRule::class,
             'max_not_observed_per_area' => 'integer',
-            'requires_end_date' => 'boolean',
             'has_calibration' => 'boolean',
             'has_review_findings' => 'boolean',
             'min_weekly_cards' => 'integer',

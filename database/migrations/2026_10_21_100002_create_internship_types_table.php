@@ -20,8 +20,6 @@ return new class extends Migration
             $table->enum('threshold_rule', ['apprentice', 'employment'])->nullable();
             // öfter "n.b" als default hier in einem Abschnitt, heißt Evaluation ist nicht zuverlässig
             $table->unsignedTinyInteger('max_not_observed_per_area')->default(2);
-            // wahr für Praxissemester: "bis" wird eingetragen, sonst aus von + Dauer berechnet
-            $table->boolean('requires_end_date')->default(false);
             // wahr für Festanstellung und Praxissemester: es gibt einen Eichteil, daraus der Prüfblick
             $table->boolean('has_calibration')->default(false);
             // wahr für Praxissemester: Wochenkarten mit abgeschlossenen Tickets und Reviewbefunden (09, S. 3)

@@ -20,7 +20,6 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'last_name',
     'start_date',
     'end_date',
-    'internship_duration_id',
     'tasks',
     'tool',
     'internship_type_id',
@@ -99,13 +98,51 @@ class Intern extends Model
     }
 
     /**
-     * Die gewählte Dauer, z. B. 2 Wochen. Daraus ergibt sich "bis", außer beim Praxissemester.
-     *
-     * @return BelongsTo<InternshipDuration, $this>
+     * Dauer in angefangenen Wochen, aus von und bis. Beide Tage zählen mit,
+     * 02.11.–13.11. sind also 12 Tage und damit 2 Wochen.
      */
-    public function internshipDuration(): BelongsTo
+    public function weeks(): int
     {
-        return $this->belongsTo(InternshipDuration::class);
+        $days = $this->start_date->startOfDay()->diffInDays($this->end_date->startOfDay(), true) + 1;
+
+        return (int) ceil($days / 7);
+    }
+
+    /**
+     * Die Dauer für die Anzeige: „1 Woche“ oder z. B. „9 Wochen“.
+     */
+    public function durationLabel(): string
+    {
+        $weeks = $this->weeks();
+
+        return $weeks === 1 ? $weeks.' Woche' : $weeks.' Wochen';
+    }
+
+    /**
+     * Höchstzahl der Tageskarten: 5 je Woche, höchstens 10, denn Tageskarten gibt es nur
+     * in Woche 1 und 2 (Konzept, Kapitel 5: T1 bis T10, bei einer Woche T1 bis T5).
+     */
+    public function maxDailyCards(): int
+    {
+        return min($this->weeks(), 2) * 5;
+    }
+
+    /**
+     * Die Wochen mit Wochenkarte: ab Woche 3 bis zur letzten Woche des Praktikums (09, S. 3).
+     * In Woche 1 und 2 gelten die Tageskarten.
+     *
+     * Bei 3 Wochen also nur W3 (O18), bei 9 Wochen W3 bis W9. Läuft ein Praxissemester länger,
+     * gibt es Wochenkarten bis zum Ende (O38). Bei 1 und 2 Wochen gibt es keine.
+     *
+     * @return list<int>
+     */
+    public function weeklyCardWeeks(): array
+    {
+        if ($this->weeks() < WeeklyCard::FIRST_WEEK) {
+            return [];
+        }
+
+        return range(WeeklyCard::FIRST_WEEK, $this->weeks());
     }
 
     /**

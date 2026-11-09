@@ -22,11 +22,11 @@ class InternshipTypeSeeder extends Seeder
     {
         /** @var list<array{name: string, is_graded: bool, threshold_rule: ?InternshipTypeThresholdRule, max_not_observed_per_area: int, requires_end_date: bool, has_calibration: bool, has_review_findings: bool, min_weekly_cards: ?int}> $internshipTypes */
         $internshipTypes = [
-            ['name' => 'Schülerpraktikum', 'is_graded' => false, 'threshold_rule' => null, 'max_not_observed_per_area' => 0, 'requires_end_date' => false, 'has_calibration' => false, 'has_review_findings' => false, 'min_weekly_cards' => null],
-            ['name' => 'Orientierung', 'is_graded' => false, 'threshold_rule' => null, 'max_not_observed_per_area' => 0, 'requires_end_date' => false, 'has_calibration' => false, 'has_review_findings' => false, 'min_weekly_cards' => null],
-            ['name' => 'Azubi-Anwärter', 'is_graded' => true, 'threshold_rule' => InternshipTypeThresholdRule::Apprentice, 'max_not_observed_per_area' => 2, 'requires_end_date' => false, 'has_calibration' => true, 'has_review_findings' => false, 'min_weekly_cards' => null],
-            ['name' => 'Festanstellung / Dual-Studium', 'is_graded' => true, 'threshold_rule' => InternshipTypeThresholdRule::Employment, 'max_not_observed_per_area' => 2, 'requires_end_date' => false, 'has_calibration' => true, 'has_review_findings' => false, 'min_weekly_cards' => null],
-            ['name' => 'Praxissemester', 'is_graded' => true, 'threshold_rule' => InternshipTypeThresholdRule::Employment, 'max_not_observed_per_area' => 1, 'requires_end_date' => true, 'has_calibration' => true, 'has_review_findings' => true, 'min_weekly_cards' => 4],
+            ['name' => 'Schülerpraktikum', 'is_graded' => false, 'threshold_rule' => null, 'max_not_observed_per_area' => 0, 'has_calibration' => false, 'has_review_findings' => false, 'min_weekly_cards' => null],
+            ['name' => 'Orientierung', 'is_graded' => false, 'threshold_rule' => null, 'max_not_observed_per_area' => 0, 'has_calibration' => false, 'has_review_findings' => false, 'min_weekly_cards' => null],
+            ['name' => 'Azubi-Anwärter', 'is_graded' => true, 'threshold_rule' => InternshipTypeThresholdRule::Apprentice, 'max_not_observed_per_area' => 2, 'has_calibration' => true, 'has_review_findings' => false, 'min_weekly_cards' => null],
+            ['name' => 'Festanstellung / Dual-Studium', 'is_graded' => true, 'threshold_rule' => InternshipTypeThresholdRule::Employment, 'max_not_observed_per_area' => 2, 'has_calibration' => true, 'has_review_findings' => false, 'min_weekly_cards' => null],
+            ['name' => 'Praxissemester', 'is_graded' => true, 'threshold_rule' => InternshipTypeThresholdRule::Employment, 'max_not_observed_per_area' => 1, 'has_calibration' => true, 'has_review_findings' => true, 'min_weekly_cards' => 4],
         ];
 
         foreach ($internshipTypes as $internshipType) {
