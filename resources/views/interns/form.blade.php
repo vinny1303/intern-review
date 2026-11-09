@@ -30,13 +30,11 @@
     <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
 @enderror
 
-<div id="end_date">
-    <label for="end_date">bis</label>
-    <input id="end_date" type="date" name="end_date" value="{{ old('end_date', $intern->end_date?->format('Y-m-d')) }}" required>
-    @error('end_date')
-        <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
-    @enderror
-</div>
+<label for="end_date">bis</label>
+<input id="end_date" type="date" name="end_date" value="{{ old('end_date', $intern->end_date?->format('Y-m-d')) }}" required>
+@error('end_date')
+    <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
+@enderror
 
 {{-- Nur beim Bearbeiten: vorhandene Tages- oder Wochenkarten passen nicht zum neuen Zeitraum (UpdateInternRequest). Alle Meldungen, nicht nur die erste. --}}
 @foreach ([...$errors->get('daily_cards'), ...$errors->get('weekly_cards')] as $message)
