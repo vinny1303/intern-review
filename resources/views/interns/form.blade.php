@@ -30,7 +30,7 @@
     <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
 @enderror
 
-<div id="end_date_field">
+<div id="end_date">
     <label for="end_date">bis</label>
     <input id="end_date" type="date" name="end_date" value="{{ old('end_date', $intern->end_date?->format('Y-m-d')) }}" required>
     @error('end_date')
