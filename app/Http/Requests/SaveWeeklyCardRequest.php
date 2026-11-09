@@ -13,7 +13,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 /**
- * Speichern einer Wochenkarte, neu oder geändert (09, S. 2).
+ * Speichern einer Wochenkarte, neu oder geändert (09, S. 3).
  *
  * Je Kürzel steht da, an wie vielen Tagen der Woche es vorkam, 0 bis 5. Ein leeres Feld zählt als 0.
  * Tickets und Reviewbefunde gibt es nur bei Zielgruppen mit has_review_findings (Praxissemester).

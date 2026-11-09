@@ -10,7 +10,7 @@ use App\Models\User;
 use App\Models\WeeklyCard;
 
 /*
- * Wochenkarten auf der Seite Belegkarte (Roadmap-Schritt 14; 09, S. 2).
+ * Wochenkarten auf der Seite Belegkarte (Roadmap-Schritt 14; 09, S. 3).
  * Ab Woche 3 eine Karte je Woche, je Kürzel 0 bis 5 Tage. Beim Praxissemester dazu Tickets und Reviewbefunde.
  */
 

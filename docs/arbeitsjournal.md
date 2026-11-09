@@ -390,7 +390,7 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
 - **Selbst geschrieben:** `isObservationCountReliable()` (mit der Konstante und über `observationDays()`, damit später auch die Wochenkarten mitzählen) und in `scores()` das Ersetzen durch n.b. mit `map()`. Die 7 Tests laufen. O20 ist damit fertig.
 - **Gefragt:** Trägt die Belegkarte die Noten vor? Nein. Die Ableitungen in 08 brauchen meist mehr als die Kreuze (z. B. Testliste aus A5, „von selbst“ bei KO). Nur Eigeninitiative ließe sich allein aus den Kreuzen ableiten. Die Note setzt weiter der Betreuer.
 - **Zahlen aus der Belegkarte auf der Seite Einzelnoten** (vom Werkzeug, auf meine Frage hin): Neben jedem Kriterium, das aus der Belegkarte kommt, steht das Kürzel mit „an x von y Tagen“, wie die Spalte „Quelle“ in der Maske (08). Die Note setzt weiter der Betreuer, nichts wird vorgetragen. Dafür neue Spalte `criteria.observation_field` (welches Kürzel zu welchem Kriterium gehört, Tabelle in 09). SF bei Code-Verständnis steht als „(stützend)“ dabei. Nach dem Pull `php artisan migrate:fresh --seed`.
-- **Wochenkarte (Roadmap 14), Gerüst vom Werkzeug.** Grundlage ist 09, S. 2: ab Woche 3 eine Karte je Woche, gleiche sechs Kürzel, ein bis zwei Sätze, beim Praxissemester dazu abgeschlossene Tickets und die Reviewbefunde F, T, A, D, S, W.
+- **Wochenkarte (Roadmap 14), Gerüst vom Werkzeug.** Grundlage ist 09, S. 3: ab Woche 3 eine Karte je Woche, gleiche sechs Kürzel, ein bis zwei Sätze, beim Praxissemester dazu abgeschlossene Tickets und die Reviewbefunde F, T, A, D, S, W.
   - **Entschieden (O40):** Je Kürzel steht da, an wie vielen Tagen der Woche es vorkam, 0 bis 5. Weil eine Wochenkarte als 5 Beobachtungstage zählt (O16), bleibt der TE-Anteil damit bei höchstens 100 %.
   - **Vorläufig, bis O17 geklärt ist:** Reviewbefunde bei jeder Wochenkarte, auch W9, D und S nur als Buchstaben. Tickets und Reviewbefunde nur beim Praxissemester, wie in 09.
   - **Neu in der Datenbank:** Tabelle `weekly_cards` (eine Zeile je Woche, eindeutig je Bogen) und an den Zielgruppen `has_review_findings` und `min_weekly_cards`. Beim Praxissemester ist die Auszählung erst ab 4 Wochenkarten belastbar, das steht so an der Zielgruppe statt im Code. Welche Wochen es gibt, ergibt sich aus der Dauer: W3 bis zur letzten Woche, bei 3 Wochen nur W3 (O18).
@@ -411,3 +411,9 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
 - **Rundgang durch den Code angefangen**, damit ich die Teile verstehe, die das Werkzeug gebaut hat: zuerst Aufbau und Weg einer Anfrage (Route → Form Request → Policy → Controller → Model → `EvaluationResult` → View). Eine Liste der Bereiche, die ich kaum angeschaut habe, steht: Prüfblick, Einzelnoten speichern, Anmeldung, Rechte im Detail, Tages- und Wochenkarten, Zähler, Hilfsmethoden im Controller, Dashboard und Matrix, Models, Datenbank, Views, Tests.
 - **Dabei aufgefallen, noch zu erledigen:** 60 englische Standardkommentare von Laravel in 40 Dateien (die Abnahme verlangt deutsche Kommentare), die Pakete `laravel/boost` und `laravel/pao` sind nur für das Werkzeug da (begründen oder entfernen), `welcome.blade.php` wird nicht benutzt.
 - **Stand:** 339 Tests grün.
+
+### 09.11.2026: Fundstellen geprüft
+
+- **Korrigiert:** Die Wochenkarte steht in 09 auf S. 3, nicht auf S. 2. Auf S. 2 stehen die Auszählung, die Tabelle „überträgt in“ (mit SF „stützend“) und „unter vier Beobachtungstagen nicht belastbar“. In Kommentaren, Konzept und Tests stand bei der Wochenkarte S. 2, das Werkzeug hatte die Seite falsch übernommen. Aufgefallen beim Zusammenstellen der Fundstellen für das Gespräch.
+- **Stand:** 339 Tests grün.
+

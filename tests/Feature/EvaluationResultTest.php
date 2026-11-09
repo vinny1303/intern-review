@@ -318,7 +318,7 @@ it('rechnet ab 4 Beobachtungstagen wieder mit der eingetragenen Note', function 
 });
 
 /*
- * Wochenkarten (Roadmap 14; 09 S. 2; O16, O20): Eine Wochenkarte zählt als 5 Beobachtungstage,
+ * Wochenkarten (Roadmap 14; 09 S. 3; O16, O20): Eine Wochenkarte zählt als 5 Beobachtungstage,
  * ihre Kürzel als Tage der Woche. Beim Praxissemester entscheiden 4 Wochenkarten über die Auszählung.
  */
 

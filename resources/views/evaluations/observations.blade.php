@@ -79,7 +79,7 @@
         <p><a href="{{ route('interns.evaluation.daily-cards.create', $intern) }}">+ Tageskarte</a></p>
     @endif
 
-    {{-- Ab Woche 3 je Woche eine Karte, nur bei Praktika ab 3 Wochen (09, S. 2; O18) --}}
+    {{-- Ab Woche 3 je Woche eine Karte, nur bei Praktika ab 3 Wochen (09, S. 3; O18) --}}
     @if ($weeklyCardWeeks !== [])
         <h2>Wochenkarten</h2>
         <p class="text-gray-500">

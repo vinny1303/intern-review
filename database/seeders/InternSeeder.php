@@ -63,7 +63,7 @@ class InternSeeder extends Seeder
             [0, 0, 1, 0, 0, 1, 'Hat von sich aus eine Fehlermeldung ergänzt.'],
         ]);
 
-        // Paula ist im Praxissemester in Woche 6: 10 Tageskarten aus Woche 1 und 2, dazu die Wochenkarten W3 bis W5 (09, S. 2)
+        // Paula ist im Praxissemester in Woche 6: 10 Tageskarten aus Woche 1 und 2, dazu die Wochenkarten W3 bis W5 (09, S. 3)
         $praxissemester = InternshipType::where('name', 'Praxissemester')->sole();
         $nineWeeks = InternshipDuration::where('weeks', 9)->sole();
         $paula = Intern::factory()
@@ -180,7 +180,7 @@ class InternSeeder extends Seeder
     }
 
     /**
-     * Wochenkarten ab W3 (09, S. 2). Je Zeile: Woche, die sechs Kürzel als Tage der Woche (NF, TE, AN, KO, SF, EI),
+     * Wochenkarten ab W3 (09, S. 3). Je Zeile: Woche, die sechs Kürzel als Tage der Woche (NF, TE, AN, KO, SF, EI),
      * abgeschlossene Tickets, die Reviewbefunde F, T, A und W und ein Satz.
      * D und S bleiben leer, was sie bedeuten, ist offen (O17).
      *

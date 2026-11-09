@@ -34,7 +34,7 @@ class InternshipTypeFactory extends Factory
 
     /**
      * Wie das Praxissemester: Wochenkarten mit Tickets und Reviewbefunden,
-     * belastbar ist die Auszählung erst ab 4 Wochenkarten (09, S. 2).
+     * belastbar ist die Auszählung erst ab 4 Wochenkarten (09, S. 3).
      */
     public function withReviewFindings(): static
     {

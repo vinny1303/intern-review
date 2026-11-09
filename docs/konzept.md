@@ -161,7 +161,7 @@ Die Belegkarte hält Beobachtungen fest, während sie passieren. Am Ende wird au
 - **Auszählung nicht belastbar** bei weniger als 4 Beobachtungstagen (Aufgabe S. 2, 09 S. 2). Dann zählen die Noten der Kriterien aus der Belegkarte als n.b. (O20): Nachfragen (NF), Testverhalten (TE), Mentoring-Aufwand und Selbstständigkeit (AN), Interaktion im Team (KO), Eigeninitiative (EI). Code-Verständnis nicht, SF stützt es nur (O21). Erkannt an `criteria.based_on_observations`, die Grenze 4 steht als `MIN_OBSERVATION_DAYS` in `EvaluationResult`.
   - **Gerechnet, nicht gespeichert:** Die eingetragene Note bleibt gespeichert und zählt ab dem 4. Beobachtungstag wieder. Offene Kriterien bleiben offen.
   - **Zu sehen:** neben den Beobachtungstagen auf Übersicht, Entscheidung und Belegkarte, auf der Seite Einzelnoten als Hinweis oben und „zählt als n.b.“ bei den sechs Kriterien.
-  - **Praxissemester:** Dort entscheiden die Wochenkarten: Belastbar ist die Auszählung erst ab 4 Wochenkarten (09, S. 2; O20), auch wenn es schon 10 Tageskarten gibt. Die Zahl steht an der Zielgruppe (`min_weekly_cards`).
+  - **Praxissemester:** Dort entscheiden die Wochenkarten: Belastbar ist die Auszählung erst ab 4 Wochenkarten (09, S. 3; O20), auch wenn es schon 10 Tageskarten gibt. Die Zahl steht an der Zielgruppe (`min_weekly_cards`).
 
 | Kürzel | Bedeutung |
 |---|---|
