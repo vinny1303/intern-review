@@ -17,7 +17,6 @@ class DatabaseSeeder extends Seeder
         $this->call([
             // Stammdaten aus der Excel
             InternshipTypeSeeder::class,
-            InternshipDurationSeeder::class,
             CriterionSeeder::class,
 
             // Testdaten
