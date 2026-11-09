@@ -21,7 +21,7 @@ use Illuminate\View\View;
 class DailyCardController extends Controller
 {
     /**
-     * Formular für eine neue Tageskarte. Das Datum ist mit heute vorbelegt, wenn heute in Woche 1 oder 2 liegt.
+     * Formular für eine neue Tageskarte. Das Datum ist mit heute vorbelegt, wenn heute ein Werktag in Woche 1 oder 2 ist.
      */
     public function create(Intern $intern): View
     {
@@ -29,7 +29,7 @@ class DailyCardController extends Controller
 
         $today = today();
         $dailyCard = new DailyCard([
-            'observed_on' => $today->between($intern->start_date, $intern->lastDailyCardDay()) ? $today : null,
+            'observed_on' => $today->isWeekday() && $today->between($intern->start_date, $intern->lastDailyCardDay()) ? $today : null,
         ]);
 
         return $this->formView($intern, $dailyCard);

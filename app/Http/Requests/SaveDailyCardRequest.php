@@ -72,6 +72,8 @@ class SaveDailyCardRequest extends FormRequest
      * Prüfungen, die über die eine Karte hinausgehen.
      *
      * Eine neue Karte gibt es nur, solange noch nicht alle Tageskarten angelegt sind.
+     * Tageskarten gibt es nur von Montag bis Freitag: Ausgefüllt wird die Karte im Tagesabschluss,
+     * zwei Wochen sind T1 bis T10 (09, S. 1 f.). Jede Woche des Praktikums hat genau 5 Werktage, das passt zu 5 Karten je Woche.
      * Je Datum gibt es höchstens eine Tageskarte, sonst zählte derselbe Tag doppelt.
      *
      * @return array<int, callable(Validator): void>
@@ -91,6 +93,12 @@ class SaveDailyCardRequest extends FormRequest
                 }
 
                 if ($validator->errors()->has('observed_on')) {
+                    return;
+                }
+
+                if ($this->date('observed_on')->isWeekend()) {
+                    $validator->errors()->add('observed_on', 'Tageskarten gibt es nur von Montag bis Freitag.');
+
                     return;
                 }
 

@@ -134,6 +134,17 @@ it('nimmt nur ein Datum im Zeitraum des Praktikums an', function (?string $obser
     'nach dem Ende' => ['2026-11-02', 'Das Datum muss im Praktikum liegen, also bis zum 01.11.2026.'],
 ]);
 
+it('lässt keine Tageskarte am Wochenende zu', function (string $observedOn) {
+    $this->actingAs($this->mentor)
+        ->post(route('interns.evaluation.daily-cards.store', $this->intern), ['observed_on' => $observedOn])
+        ->assertSessionHasErrors(['observed_on' => 'Tageskarten gibt es nur von Montag bis Freitag.']);
+
+    expect(DailyCard::count())->toBe(0);
+})->with([
+    'Samstag' => '2026-10-24',
+    'Sonntag' => '2026-10-25',
+]);
+
 it('nimmt Tageskarten für heute und frühere Tage an, aber nicht für die Zukunft (O37)', function () {
     $this->travelTo('2026-10-21');
     $url = route('interns.evaluation.daily-cards.store', $this->intern);
@@ -220,7 +231,7 @@ it('bietet bei einer Woche nur T1 bis T5 an', function () {
     expect($evaluation->dailyCards()->count())->toBe(5);
 });
 
-it('belegt das Datum mit heute vor, wenn heute im Praktikum liegt', function (string $today, string $expectedValue) {
+it('belegt das Datum mit heute vor, wenn heute ein Werktag im Praktikum ist', function (string $today, string $expectedValue) {
     $this->travelTo($today);
 
     $this->actingAs($this->mentor)
@@ -230,6 +241,7 @@ it('belegt das Datum mit heute vor, wenn heute im Praktikum liegt', function (st
         ->assertSee('value="'.$expectedValue.'"', false);
 })->with([
     'heute im Praktikum' => ['2026-10-21', '2026-10-21'],
+    'heute Samstag, dafür gibt es keine Karte' => ['2026-10-24', ''],
     'Praktikum vorbei' => ['2026-11-10', ''],
 ]);
 
