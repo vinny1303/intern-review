@@ -15,7 +15,7 @@ class InternshipTypeSeeder extends Seeder
      * wird "bis" eingetragen, und es ist höchstens ein n.b. je Bereich erlaubt.
      * Einen Eichteil (und damit einen Prüfblick) haben alle Zielgruppen mit Noten (O28).
      * Nur beim Praxissemester gehören zu den Wochenkarten Tickets und Reviewbefunde, und die Auszählung
-     * ist erst ab 4 Wochenkarten belastbar (09, S. 2).
+     * ist erst ab 4 Wochenkarten belastbar (09, S. 3).
      * Schülerpraktikum und Orientierung haben keine Noten: Schwelle, Belastbar? und Eichteil entfallen.
      */
     public function run(): void

@@ -138,7 +138,7 @@ class Intern extends Model
 
     /**
      * Der letzte Tag, für den es eine Tageskarte geben kann: Tageskarten gelten in Woche 1 und 2,
-     * ab Woche 3 die Wochenkarte (09, S. 2; O18, O23). Bei kürzeren Praktika das Ende des Praktikums.
+     * ab Woche 3 die Wochenkarte (09, S. 3; O18, O23). Bei kürzeren Praktika das Ende des Praktikums.
      */
     public function lastDailyCardDay(): CarbonInterface
     {

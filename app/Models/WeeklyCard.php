@@ -32,7 +32,7 @@ class WeeklyCard extends Model
     use HasFactory;
 
     /**
-     * Ab dieser Woche gibt es Wochenkarten, davor Tageskarten (09, S. 2).
+     * Ab dieser Woche gibt es Wochenkarten, davor Tageskarten (09, S. 3).
      */
     public const FIRST_WEEK = 3;
 
@@ -42,7 +42,7 @@ class WeeklyCard extends Model
     public const MAX_DAYS_PER_WEEK = 5;
 
     /**
-     * Die Reviewbefunde je Woche, nur beim Praxissemester (09, S. 2). Was D und S bedeuten, steht
+     * Die Reviewbefunde je Woche, nur beim Praxissemester (09, S. 3). Was D und S bedeuten, steht
      * in Dokument 26, das fehlt (O17). Erklärt ist dort, wohin sie in der Maske gehen.
      *
      * @var array<string, array{code: string, meaning: string}>

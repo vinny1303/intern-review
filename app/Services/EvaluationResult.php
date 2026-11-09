@@ -97,7 +97,7 @@ class EvaluationResult
      * Dann zählen die Noten der Kriterien aus der Belegkarte als n.b., siehe scores() (O20, O21).
      *
      * Hat die Zielgruppe min_weekly_cards (Praxissemester: 4), zählen stattdessen die Wochenkarten:
-     * „weniger als vier ausgefüllte Wochenkarten heißt n.b.“ (09, S. 2; O20).
+     * „weniger als vier ausgefüllte Wochenkarten heißt n.b.“ (09, S. 3; O20).
      *
      * In der Excel keine Formel, dort trägt der Betreuer die n.b. von Hand ein.
      */

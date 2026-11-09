@@ -318,13 +318,13 @@ it('rechnet ab 4 Beobachtungstagen wieder mit der eingetragenen Note', function 
 });
 
 /*
- * Wochenkarten (Roadmap 14; 09 S. 2; O16, O20): Eine Wochenkarte zählt als 5 Beobachtungstage,
+ * Wochenkarten (Roadmap 14; 09 S. 3; O16, O20): Eine Wochenkarte zählt als 5 Beobachtungstage,
  * ihre Kürzel als Tage der Woche. Beim Praxissemester entscheiden 4 Wochenkarten über die Auszählung.
  */
 
 it('zählt eine Wochenkarte als 5 Beobachtungstage', function () {
     expect(evaluationResultWithCards([[], []], [[]])->observationDays())->toBe(7);
-})->todo();
+});
 
 it('zählt in Summen und Anteilen die Tage der Wochenkarten mit', function () {
     // TE an 1 von 2 Tagen der Tageskarten und an 3 Tagen der Wochenkarte: TE an 4 von 7 Tagen
@@ -333,7 +333,7 @@ it('zählt in Summen und Anteilen die Tage der Wochenkarten mit', function () {
     expect($result->observationSum('self_tested_count'))->toBe(4)
         ->and($result->selfTestedShare())->toBe(4 / 7)
         ->and($result->neededPushPerDay())->toBe(0.29);
-})->todo();
+});
 
 it('hält beim Praxissemester die Auszählung erst ab 4 Wochenkarten für belastbar', function (int $weeklyCardCount, bool $expected) {
     // 10 Tageskarten allein reichen nicht, es zählen die Wochenkarten
@@ -347,7 +347,7 @@ it('hält beim Praxissemester die Auszählung erst ab 4 Wochenkarten für belast
 })->with([
     '3 Wochenkarten' => [3, false],
     '4 Wochenkarten' => [4, true],
-])->todo();
+]);
 
 it('zählt n.b. auch je Bereich', function () {
     $result = evaluationResultWithGrades([
