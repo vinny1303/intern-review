@@ -45,7 +45,7 @@ class EvaluationController extends Controller
     {
         Gate::authorize('view', $intern);
 
-        $intern->load(['mentor', 'internshipType', 'internshipDuration', 'evaluation.scores.criterion', 'evaluation.dailyCards', 'evaluation.weeklyCards']);
+        $intern->load(['mentor', 'internshipType', 'evaluation.scores.criterion', 'evaluation.dailyCards', 'evaluation.weeklyCards']);
 
         $evaluation = $intern->evaluation;
         $result = $intern->evaluationResult();
@@ -122,13 +122,13 @@ class EvaluationController extends Controller
      */
     public function showObservations(Intern $intern): View
     {
-        $intern->load(['internshipDuration', 'evaluation.dailyCards', 'evaluation.weeklyCards']);
+        $intern->load(['evaluation.dailyCards', 'evaluation.weeklyCards']);
         $weeklyCards = $intern->evaluation?->weeklyCards ?? collect();
-        $weeklyCardWeeks = $intern->internshipDuration->weeklyCardWeeks();
+        $weeklyCardWeeks = $intern->weeklyCardWeeks();
 
         return $this->sectionView('evaluations.observations', $intern, [
             'dailyCards' => $intern->evaluation?->dailyCards ?? collect(),
-            'maxDailyCards' => $intern->internshipDuration->maxDailyCards(),
+            'maxDailyCards' => $intern->maxDailyCards(),
             'weeklyCards' => $weeklyCards,
             'weeklyCardWeeks' => $weeklyCardWeeks,
             // die erste Woche ab W3 ohne Karte, null wenn alle da sind
@@ -382,13 +382,13 @@ class EvaluationController extends Controller
     {
         $dailyCardCount = $intern->evaluation?->dailyCards->count() ?? 0;
         $weeklyCardCount = $intern->evaluation?->weeklyCards->count() ?? 0;
-        $weeklyCardWeekCount = count($intern->internshipDuration->weeklyCardWeeks());
+        $weeklyCardWeekCount = count($intern->weeklyCardWeeks());
 
         if ($dailyCardCount === 0 && $weeklyCardCount === 0) {
             return 'noch nicht ausgefüllt';
         }
 
-        $status = $dailyCardCount.' von '.$intern->internshipDuration->maxDailyCards().' Tageskarten';
+        $status = $dailyCardCount.' von '.$intern->maxDailyCards().' Tageskarten';
 
         if ($weeklyCardWeekCount > 0) {
             $status .= ' · '.$weeklyCardCount.' von '.$weeklyCardWeekCount.' Wochenkarten';

@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Intern;
+use App\Models\InternshipType;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
@@ -115,5 +116,13 @@ class StoreInternRequest extends FormRequest
             'mentor_id.required' => 'Bitte einen Betreuer auswählen.',
             'mentor_id.exists' => 'Bitte einen Betreuer aus deiner Abteilung auswählen.',
         ];
+    }
+
+    /**
+     * Die im Formular gewählte Zielgruppe, oder null, wenn keine gültige gewählt ist.
+     */
+    protected function selectedInternshipType(): ?InternshipType
+    {
+        return InternshipType::find($this->input('internship_type_id'));
     }
 }

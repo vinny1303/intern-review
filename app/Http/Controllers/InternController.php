@@ -17,8 +17,7 @@ use Illuminate\View\View;
  * Praktikanten anlegen und ihre Kopfdaten bearbeiten (F2). Das darf nur der Abteilungsleiter
  * (InternPolicy::create und InternPolicy::update).
  */
-class InternController extends 
-Controller
+class InternController extends Controller
 {
     /**
      * Zeigt das Formular "Praktikant anlegen".
@@ -36,8 +35,7 @@ Controller
     /**
      * Speichert den neuen Praktikanten.
      *
-     * Berechtigung und Eingaben hat StoreInternRequest schon geprüft. Ohne eingetragenes
-     * "bis" (alle Zielgruppen außer dem Praxissemester) wird es aus von + Dauer berechnet.
+     * Berechtigung und Eingaben hat StoreInternRequest schon geprüft.
      */
     public function store(StoreInternRequest $request): RedirectResponse
     {
@@ -63,8 +61,7 @@ Controller
     /**
      * Speichert die geänderten Kopfdaten und führt zurück zur Übersicht des Praktikanten.
      *
-     * Berechtigung, Eingaben und die vorhandenen Tageskarten hat UpdateInternRequest schon geprüft.
-     * Hat die Zielgruppe kein eigenes "bis", wird es neu aus von + Dauer berechnet, denn beide können sich geändert haben.
+     * Berechtigung, Eingaben und die vorhandenen Tages- und Wochenkarten hat UpdateInternRequest schon geprüft.
      *
      * Hat die neue Zielgruppe keine Noten, es sind aber schon welche gespeichert, sagt die Meldung,
      * dass sie nicht mehr zählen. Gelöscht werden sie nicht, falls die Zielgruppe zurückgeändert wird.
@@ -72,7 +69,7 @@ Controller
     public function update(UpdateInternRequest $request, Intern $intern): RedirectResponse
     {
         $intern->fill($request->validated());
-        $intern->load(['internshipType', 'internshipDuration']);
+        $intern->load('internshipType');
 
         $message = 'Kopfdaten gespeichert.';
 
@@ -91,7 +88,7 @@ Controller
      *
      * Zur Auswahl als Betreuer stehen alle Mitglieder der eigenen Abteilung, auch der Leiter selbst (O11).
      *
-     * @return array{mentors: Collection<int, User>, internshipTypes: Collection<int>}
+     * @return array{mentors: Collection<int, User>, internshipTypes: Collection<int, InternshipType>}
      */
     private function formOptions(User $head): array
     {

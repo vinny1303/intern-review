@@ -29,7 +29,7 @@ class WeeklyCardController extends Controller
     public function create(Intern $intern): View
     {
         Gate::authorize('evaluate', $intern);
-        abort_if($intern->internshipDuration->weeklyCardWeeks() === [], 404);
+        abort_if($intern->weeklyCardWeeks() === [], 404);
 
         $weeklyCard = new WeeklyCard(['week' => $this->selectableWeeks($intern)[0] ?? null]);
 
@@ -83,7 +83,7 @@ class WeeklyCardController extends Controller
      */
     private function formView(Intern $intern, WeeklyCard $weeklyCard): View
     {
-        $intern->load(['internshipType', 'internshipDuration']);
+        $intern->load('internshipType');
 
         return view('weekly-cards.form', [
             'intern' => $intern,
@@ -108,7 +108,7 @@ class WeeklyCardController extends Controller
             ->all();
 
         return array_values(array_filter(
-            $intern->internshipDuration->weeklyCardWeeks(),
+            $intern->weeklyCardWeeks(),
             fn (int $week): bool => ! in_array($week, $takenWeeks, true) && ! $intern->weekStartsOn($week)->isAfter(today()),
         ));
     }
