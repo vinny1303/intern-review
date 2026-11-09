@@ -114,7 +114,7 @@ class EvaluationPagesTest extends TestCase
         Score::factory()->for($evaluation)->for($criteria[0])->create(['grade' => 3]);
         Score::factory()->for($evaluation)->for($criteria[1])->notObserved()->create();
         DailyCard::factory()->for($evaluation)->count(2)->create();
-        $maxDailyCards = $this->intern->internshipDuration->maxDailyCards();
+        $maxDailyCards = $this->intern->maxDailyCards();
 
         $this->actingAs($this->mentor)
             ->get(route('interns.evaluation.show', $this->intern))

@@ -10,7 +10,6 @@ use App\Models\DailyCard;
 use App\Models\Department;
 use App\Models\Evaluation;
 use App\Models\Intern;
-use App\Models\InternshipDuration;
 use App\Models\InternshipType;
 use App\Models\Score;
 use App\Models\User;
@@ -19,7 +18,7 @@ use Illuminate\Testing\TestResponse;
 
 /*
  * Kopfdaten bearbeiten (F2): nur der Leiter der Abteilung, nur solange die Bewertung in Arbeit ist (O7).
- * Ändern sich Zeitraum oder Dauer, müssen die vorhandenen Tageskarten noch passen.
+ * Ändert sich der Zeitraum, müssen die vorhandenen Tages- und Wochenkarten noch passen (O38).
  */
 
 beforeEach(function () {
@@ -27,14 +26,11 @@ beforeEach(function () {
     $this->department = Department::factory()->create();
     $this->head = $this->department->head;
     $this->mentor = User::factory()->for($this->department)->create();
-    $this->oneWeek = InternshipDuration::factory()->create(['weeks' => 1]);
-    $this->twoWeeks = InternshipDuration::factory()->create(['weeks' => 2]);
-    // Montag, 02.11. bis Sonntag, 15.11.2026
+    // Montag, 02.11. bis Sonntag, 15.11.2026: 2 Wochen
     $this->intern = Intern::factory()
         ->for($this->mentor, 'mentor')
-        ->for($this->twoWeeks)
         ->for(InternshipType::factory())
-        ->create(['first_name' => 'Anna', 'last_name' => 'Beispiel', 'start_date' => '2026-11-02']);
+        ->create(['first_name' => 'Anna', 'last_name' => 'Beispiel', 'start_date' => '2026-11-02', 'end_date' => '2026-11-15']);
 });
 
 // --- Wer darf bearbeiten? (InternPolicy::update) ---
@@ -99,23 +95,18 @@ it('speichert die geänderten Kopfdaten', function () {
         ->tool->toBe('PHP');
 });
 
-it('rechnet bis neu aus, wenn sich von oder Dauer ändern', function (array $changes, string $expectedEndDate) {
+it('speichert einen geänderten Zeitraum, die Dauer ergibt sich daraus', function (array $changes, string $expectedStartDate, string $expectedEndDate, string $expectedDuration) {
     updateIntern($this->head, $this->intern, $changes)->assertSessionHasNoErrors();
 
-    expect($this->intern->fresh()->end_date->toDateString())->toBe($expectedEndDate);
+    expect($this->intern->fresh())
+        ->start_date->toDateString()->toBe($expectedStartDate)
+        ->end_date->toDateString()->toBe($expectedEndDate)
+        ->durationLabel()->toBe($expectedDuration);
 })->with([
-    'kürzere Dauer' => [fn () => ['internship_duration_id' => $this->oneWeek->id], '2026-11-08'],
-    'späterer Beginn' => [['start_date' => '2026-11-09'], '2026-11-22'],
+    'früheres Ende' => [['end_date' => '2026-11-08'], '2026-11-02', '2026-11-08', '1 Woche'],
+    'ganz verschoben' => [['start_date' => '2026-11-09', 'end_date' => '2026-11-22'], '2026-11-09', '2026-11-22', '2 Wochen'],
+    'länger, endet mitten in der Woche' => [['end_date' => '2026-12-16'], '2026-11-02', '2026-12-16', '7 Wochen'],
 ]);
-
-it('übernimmt beim Wechsel zum Praxissemester das eingetragene bis', function () {
-    updateIntern($this->head, $this->intern, [
-        'internship_type_id' => InternshipType::factory()->requiringEndDate()->create()->id,
-        'end_date' => '2026-12-20',
-    ])->assertSessionHasNoErrors();
-
-    expect($this->intern->fresh()->end_date->toDateString())->toBe('2026-12-20');
-});
 
 it('sagt bei einer Zielgruppe ohne Noten, dass die eingetragenen Noten nicht mehr zählen', function () {
     $evaluation = Evaluation::factory()->for($this->intern)->create();
@@ -171,16 +162,16 @@ it('lehnt einen Zeitraum ab, außerhalb dessen schon Tageskarten liegen', functi
         'Die Tageskarte T1 (02.11.2026) läge nicht mehr in Woche 1 oder 2 des neuen Zeitraums. Der Betreuer muss sie zuerst auf der Seite Belegkarte ändern oder löschen.',
     ],
     'früheres Ende' => [
-        fn () => ['internship_duration_id' => $this->oneWeek->id],
+        ['end_date' => '2026-11-08'],
         'Die Tageskarte T2 (10.11.2026) läge nicht mehr in Woche 1 oder 2 des neuen Zeitraums. Der Betreuer muss sie zuerst auf der Seite Belegkarte ändern oder löschen.',
     ],
     'Karte rutscht in Woche 3' => [
-        // früher begonnen und 3 Wochen: der 10.11. liegt dann in Woche 3, dort gilt die Wochenkarte
-        fn () => ['start_date' => '2026-10-26', 'internship_duration_id' => InternshipDuration::factory()->create(['weeks' => 3])->id],
+        // früher begonnen und damit 3 Wochen: der 10.11. liegt dann in Woche 3, dort gilt die Wochenkarte
+        ['start_date' => '2026-10-26'],
         'Die Tageskarte T2 (10.11.2026) läge nicht mehr in Woche 1 oder 2 des neuen Zeitraums. Der Betreuer muss sie zuerst auf der Seite Belegkarte ändern oder löschen.',
     ],
     'ganz verschoben' => [
-        ['start_date' => '2026-11-16'],
+        ['start_date' => '2026-11-16', 'end_date' => '2026-11-29'],
         'Die Tageskarten T1 (02.11.2026) und T2 (10.11.2026) lägen nicht mehr in Woche 1 oder 2 des neuen Zeitraums. Der Betreuer muss sie zuerst auf der Seite Belegkarte ändern oder löschen.',
     ],
 ]);
@@ -191,18 +182,28 @@ it('lehnt eine kürzere Dauer ab, wenn es schon mehr Tageskarten gibt, als sie e
         DailyCard::factory()->for($evaluation)->create(['observed_on' => $date]);
     }
 
-    updateIntern($this->head, $this->intern, ['internship_duration_id' => $this->oneWeek->id])
+    updateIntern($this->head, $this->intern, ['end_date' => '2026-11-08'])
         ->assertSessionHasErrors(['daily_cards' => 'Es gibt schon 6 Tageskarten, bei 1 Woche sind höchstens 5 möglich. Der Betreuer muss zuerst welche auf der Seite Belegkarte löschen.']);
 });
 
-it('lehnt eine kürzere Dauer ab, wenn es Wochenkarten für Wochen gibt, die dann wegfallen', function () {
-    $this->intern->update(['internship_duration_id' => InternshipDuration::factory()->create(['weeks' => 9])->id]);
+it('lehnt ein früheres Ende ab, wenn es Wochenkarten für Wochen gibt, die dann wegfallen', function () {
+    // 9 Wochen, bis Sonntag, 03.01.2027
+    $this->intern->update(['end_date' => '2027-01-03']);
     $evaluation = Evaluation::factory()->for($this->intern)->create();
     WeeklyCard::factory()->for($evaluation)->create(['week' => 3]);
     WeeklyCard::factory()->for($evaluation)->create(['week' => 5]);
 
-    updateIntern($this->head, $this->intern->fresh(), ['internship_duration_id' => InternshipDuration::factory()->create(['weeks' => 3])->id])
+    updateIntern($this->head, $this->intern->fresh(), ['end_date' => '2026-11-22'])
         ->assertSessionHasErrors(['weekly_cards' => 'Die Wochenkarte W5 gäbe es bei 3 Wochen nicht mehr. Der Betreuer muss sie zuerst auf der Seite Belegkarte löschen.']);
+});
+
+it('behält die Wochenkarte der letzten Woche, auch wenn das Ende mitten in diese Woche rückt', function () {
+    $this->intern->update(['end_date' => '2027-01-03']);
+    $evaluation = Evaluation::factory()->for($this->intern)->create();
+    WeeklyCard::factory()->for($evaluation)->create(['week' => 9]);
+
+    // W9 beginnt am Montag, 28.12. Endet das Praktikum am Mittwoch, 30.12., ist W9 angefangen und zählt mit.
+    updateIntern($this->head, $this->intern->fresh(), ['end_date' => '2026-12-30'])->assertSessionHasNoErrors();
 });
 
 it('lässt den Zeitraum ändern, wenn alle Tageskarten darin bleiben', function () {
@@ -224,7 +225,7 @@ function updateIntern(User $user, Intern $intern, array $changes = []): TestResp
         'last_name' => $intern->last_name,
         'internship_type_id' => $intern->internship_type_id,
         'start_date' => $intern->start_date->toDateString(),
-        'internship_duration_id' => $intern->internship_duration_id,
+        'end_date' => $intern->end_date->toDateString(),
         'mentor_id' => $intern->mentor_id,
         'tasks' => $intern->tasks,
         'tool' => $intern->tool,

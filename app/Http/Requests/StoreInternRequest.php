@@ -3,7 +3,6 @@
 namespace App\Http\Requests;
 
 use App\Models\Intern;
-use App\Models\InternshipType;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
@@ -34,8 +33,7 @@ class StoreInternRequest extends FormRequest
      * Der Betreuer muss zur Abteilung gehören, die der angemeldete Benutzer leitet.
      * Das kann auch der Leiter selbst sein (O11).
      *
-     * "bis" wird nur bei Zielgruppen wie dem Praxissemester eingetragen. Sonst fällt es
-     * aus den geprüften Daten heraus (exclude), und der Controller berechnet es.
+     * "von" und "bis" werden bei allen Zielgruppen eingetragen, die Dauer in Wochen wird daraus nur berechnet (O38).
      *
      * Das Startdatum liegt zwischen dem 01.01.2000 und einem Jahr ab heute (O36).
      * Die Grenze nach oben fängt Tippfehler im Jahr ab: Ein Start im Jahr 9999 ergäbe ein Ende
@@ -76,7 +74,9 @@ class StoreInternRequest extends FormRequest
     {
         return [
             function (Validator $validator): void {
-                if ($validator->errors()->hasAny(['start_date', 'end_date']));
+                if ($validator->errors()->hasAny(['start_date', 'end_date'])) {
+                    return;
+                }
 
                 $latestEndDate = Carbon::parse($this->input('start_date'))->addMonthsNoOverflow(6)
                     ->subDay();
@@ -116,13 +116,5 @@ class StoreInternRequest extends FormRequest
             'mentor_id.required' => 'Bitte einen Betreuer auswählen.',
             'mentor_id.exists' => 'Bitte einen Betreuer aus deiner Abteilung auswählen.',
         ];
-    }
-
-    /**
-     * Die im Formular gewählte Zielgruppe, oder null, wenn keine gültige gewählt ist.
-     */
-    protected function selectedInternshipType(): ?InternshipType
-    {
-        return InternshipType::find($this->input('internship_type_id'));
     }
 }

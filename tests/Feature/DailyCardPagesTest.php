@@ -4,9 +4,9 @@ use App\Models\DailyCard;
 use App\Models\Department;
 use App\Models\Evaluation;
 use App\Models\Intern;
-use App\Models\InternshipDuration;
 use App\Models\User;
 use Database\Seeders\CriterionSeeder;
+use Illuminate\Support\Carbon;
 
 /*
  * Tageskarten auf der Seite Belegkarte (Roadmap-Schritt 7, Teil 2: Oberfläche).
@@ -306,15 +306,14 @@ it('lässt einen anderen Betreuer keine Tageskarte anlegen, ändern oder lösche
 });
 
 /**
- * Ein Praktikant des Betreuers, ab Montag, 19.10.2026, mit der angegebenen Dauer.
+ * Ein Praktikant des Betreuers, ab Montag, 19.10.2026, so viele Wochen lang (bis = von + Wochen − 1 Tag).
  * Bei 2 Wochen endet er am Sonntag, 01.11.2026.
  */
 function internWithDuration(User $mentor, int $weeks): Intern
 {
     return Intern::factory()
         ->for($mentor, 'mentor')
-        ->for(InternshipDuration::firstOrCreate(['weeks' => $weeks]))
-        ->create(['start_date' => '2026-10-19']);
+        ->create(['start_date' => '2026-10-19', 'end_date' => Carbon::parse('2026-10-19')->addWeeks($weeks)->subDay()]);
 }
 
 /*

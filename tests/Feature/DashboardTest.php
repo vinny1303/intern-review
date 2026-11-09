@@ -6,7 +6,6 @@ use App\Enums\EvaluationStatus;
 use App\Models\Department;
 use App\Models\Evaluation;
 use App\Models\Intern;
-use App\Models\InternshipDuration;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -76,13 +75,12 @@ class DashboardTest extends TestCase
         $mentor = User::factory()->for(Department::factory())->create();
         Intern::factory()
             ->for($mentor, 'mentor')
-            ->for(InternshipDuration::factory()->state(['weeks' => 2]))
-            ->create(['start_date' => '2026-09-14']);
+            ->create(['start_date' => '2026-09-14', 'end_date' => '2026-09-25']);
 
         $this->actingAs($mentor)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('14.09.2026 – 27.09.2026')
+            ->assertSee('14.09.2026 – 25.09.2026')
             ->assertSee('(2 Wochen)');
     }
 
