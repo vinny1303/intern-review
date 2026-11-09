@@ -4,9 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\DailyCard;
 use App\Models\Intern;
-use App\Models\InternshipDuration;
 use App\Models\WeeklyCard;
-use Illuminate\Support\Carbon;
 use Illuminate\Validation\Validator;
 
 /**
@@ -28,11 +26,14 @@ class UpdateInternRequest extends StoreInternRequest
     }
 
     /**
-     * Die Prüfungen vom Anlegen und dazu die der vorhandenen Tageskarten.
+     * Die Prüfungen vom Anlegen und dazu die der vorhandenen Tages- und Wochenkarten.
      *
-     * Ändert der Leiter Zeitraum oder Dauer, dürfen keine Tageskarten außerhalb des neuen Zeitraums liegen,
-     * und es dürfen nicht mehr Karten da sein, als die neue Dauer erlaubt. Löschen oder verschieben darf
-     * die Karten nur der Betreuer (O3), deshalb sagt die Meldung, welche es sind, und wer sie ändert.
+     * Ändert der Leiter von oder bis, dürfen keine Tageskarten außerhalb von Woche 1 und 2 des neuen Zeitraums liegen,
+     * es dürfen nicht mehr Tageskarten da sein, als der neue Zeitraum erlaubt, und jede Wochenkarte braucht ihre Woche.
+     * Löschen oder verschieben darf die Karten nur der Betreuer (O3), deshalb sagt die Meldung, welche es sind, und wer sie ändert.
+     *
+     * Gerechnet wird mit einem Praktikanten, der nur im Speicher den neuen Zeitraum hat ($newPeriod).
+     * So stehen die Regeln weiter nur in Intern.
      *
      * @return array<int, callable(Validator): void>
      */
@@ -41,32 +42,30 @@ class UpdateInternRequest extends StoreInternRequest
         return [
             ...parent::after(),
             function (Validator $validator): void {
-                $duration = InternshipDuration::find($this->input('internship_duration_id'));
-
-                if ($duration === null
-                    || $validator->errors()->hasAny(['internship_type_id', 'start_date', 'internship_duration_id', 'end_date'])) {
+                if ($validator->errors()->hasAny(['start_date', 'end_date'])) {
                     return;
                 }
+
+                // der Praktikant mit dem neuen Zeitraum, nur zum Rechnen, nicht gespeichert
+                $newPeriod = new Intern([
+                    'start_date' => $this->input('start_date'),
+                    'end_date' => $this->input('end_date'),
+                ]);
 
                 // nach Datum sortiert, der Platz in der Liste ist die Nummer T1, T2, … (O31)
                 $dailyCards = $this->intern()->dailyCards()->orderBy('observed_on')->get()->values();
 
-                if ($dailyCards->count() > $duration->maxDailyCards()) {
+                if ($dailyCards->count() > $newPeriod->maxDailyCards()) {
                     $validator->errors()->add(
                         'daily_cards',
-                        "Es gibt schon {$dailyCards->count()} Tageskarten, bei {$duration->label} sind höchstens {$duration->maxDailyCards()} möglich. "
+                        "Es gibt schon {$dailyCards->count()} Tageskarten, bei {$newPeriod->durationLabel()} sind höchstens {$newPeriod->maxDailyCards()} möglich. "
                             .'Der Betreuer muss zuerst welche auf der Seite Belegkarte löschen.',
                     );
                 }
 
-                $startDate = Carbon::parse($this->input('start_date'));
-                $endDate = $this->selectedInternshipType()->requires_end_date
-                    ? Carbon::parse($this->input('end_date'))
-                    : $duration->lastDayFrom($startDate);
-
                 // Tageskarten gibt es nur in Woche 1 und 2, gerechnet mit dem neuen Zeitraum (Intern::lastDailyCardDay)
-                $lastDailyCardDay = (new Intern(['start_date' => $startDate, 'end_date' => $endDate]))->lastDailyCardDay();
-                $cardsOutside = $dailyCards->reject(fn (DailyCard $card): bool => $card->observed_on->between($startDate, $lastDailyCardDay));
+                $lastDailyCardDay = $newPeriod->lastDailyCardDay();
+                $cardsOutside = $dailyCards->reject(fn (DailyCard $card): bool => $card->observed_on->between($newPeriod->start_date, $lastDailyCardDay));
 
                 if ($cardsOutside->isNotEmpty()) {
                     $list = $cardsOutside
@@ -78,16 +77,16 @@ class UpdateInternRequest extends StoreInternRequest
                         : "Die Tageskarten {$list} lägen nicht mehr in Woche 1 oder 2 des neuen Zeitraums. Der Betreuer muss sie zuerst auf der Seite Belegkarte ändern oder löschen.");
                 }
 
-                // Wochenkarten nur für Wochen, die es bei der neuen Dauer gibt (InternshipDuration::weeklyCardWeeks)
+                // Wochenkarten nur für Wochen, die es im neuen Zeitraum gibt (Intern::weeklyCardWeeks)
                 $weeklyCardsOutside = $this->intern()->weeklyCards()->orderBy('week')->get()
-                    ->reject(fn (WeeklyCard $card): bool => in_array($card->week, $duration->weeklyCardWeeks(), true));
+                    ->reject(fn (WeeklyCard $card): bool => in_array($card->week, $newPeriod->weeklyCardWeeks(), true));
 
                 if ($weeklyCardsOutside->isNotEmpty()) {
                     $list = $weeklyCardsOutside->map(fn (WeeklyCard $card): string => "W{$card->week}")->join(', ', ' und ');
 
                     $validator->errors()->add('weekly_cards', $weeklyCardsOutside->count() === 1
-                        ? "Die Wochenkarte {$list} gäbe es bei {$duration->label} nicht mehr. Der Betreuer muss sie zuerst auf der Seite Belegkarte löschen."
-                        : "Die Wochenkarten {$list} gäbe es bei {$duration->label} nicht mehr. Der Betreuer muss sie zuerst auf der Seite Belegkarte löschen.");
+                        ? "Die Wochenkarte {$list} gäbe es bei {$newPeriod->durationLabel()} nicht mehr. Der Betreuer muss sie zuerst auf der Seite Belegkarte löschen."
+                        : "Die Wochenkarten {$list} gäbe es bei {$newPeriod->durationLabel()} nicht mehr. Der Betreuer muss sie zuerst auf der Seite Belegkarte löschen.");
                 }
             },
         ];

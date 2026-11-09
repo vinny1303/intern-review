@@ -3,8 +3,6 @@
 namespace App\Http\Requests;
 
 use App\Models\Intern;
-use App\Models\InternshipDuration;
-use App\Models\InternshipType;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
@@ -52,13 +50,7 @@ class StoreInternRequest extends FormRequest
             'last_name' => ['required', 'string', 'max:255'],
             'internship_type_id' => ['required', Rule::exists('internship_types', 'id')],
             'start_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:2000-01-01', 'before_or_equal:+1 year'],
-            'internship_duration_id' => ['required', Rule::exists('internship_durations', 'id')],
-            'end_date' => [
-                Rule::excludeIf(fn (): bool => ! $this->selectedInternshipType()?->requires_end_date),
-                'required',
-                'date_format:Y-m-d',
-                'after_or_equal:start_date',
-            ],
+            'end_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:start_date'],
             'tasks' => ['nullable', 'string'],
             'tool' => ['nullable', 'string', 'max:255'],
             'mentor_id' => [
@@ -71,11 +63,10 @@ class StoreInternRequest extends FormRequest
     /**
      * Prüfungen, die mehrere Felder zusammen betreffen.
      *
-     * Beim Praxissemester liegt "bis" frühestens am Ende der gewählten Dauer und höchstens
-     * sechs Monate nach dem Beginn (O36). Das geht nur hier, nicht in rules(): Eine Regel
-     * kann ein anderes Feld nennen, aber nicht damit rechnen. "+1 year" in einer Regel zählt ab heute.
+     * "bis" liegt höchstens sechs Monate nach "von" (O36). Das geht nur hier, nicht in rules():
+     * Eine Regel kann ein anderes Feld nennen, aber nicht damit rechnen.
      *
-     * Läuft nur, wenn die beteiligten Felder für sich schon gültig sind, sonst würde Carbon::parse()
+     * Läuft nur, wenn beide Daten für sich schon gültig sind, sonst würde Carbon::parse()
      * an einer kaputten Eingabe scheitern.
      *
      * @return array<int, callable(Validator): void>
@@ -84,21 +75,7 @@ class StoreInternRequest extends FormRequest
     {
         return [
             function (Validator $validator): void {
-                $duration = InternshipDuration::find($this->input('internship_duration_id'));
-
-                if (! $this->selectedInternshipType()?->requires_end_date || $duration === null
-                    || $validator->errors()->hasAny(['start_date', 'end_date'])) {
-                    return;
-                }
-
-                $earliestEndDate = $duration->lastDayFrom(Carbon::parse($this->input('start_date')));
-
-                if (Carbon::parse($this->input('end_date'))->lt($earliestEndDate)) {
-                    $validator->errors()->add(
-                        'end_date',
-                        "Das Enddatum darf nicht vor dem Ende der Dauer liegen (frühestens {$earliestEndDate->format('d.m.Y')}).",
-                    );
-                }
+                if ($validator->errors()->hasAny(['start_date', 'end_date']));
 
                 $latestEndDate = Carbon::parse($this->input('start_date'))->addMonthsNoOverflow(6)
                     ->subDay();
@@ -132,21 +109,11 @@ class StoreInternRequest extends FormRequest
             'end_date.required' => 'Bitte das Enddatum eingeben.',
             'end_date.date_format' => 'Bitte ein gültiges Enddatum eingeben.',
             'end_date.after_or_equal' => 'Das Enddatum darf nicht vor dem Startdatum liegen.',
-            'internship_duration_id.required' => 'Bitte die Dauer auswählen.',
-            'internship_duration_id.exists' => 'Diese Dauer gibt es nicht.',
             'internship_type_id.required' => 'Bitte die Praktikumsart auswählen.',
             'internship_type_id.exists' => 'Diese Praktikumsart gibt es nicht.',
             'tool.max' => 'Das Werkzeug darf höchstens 255 Zeichen lang sein.',
             'mentor_id.required' => 'Bitte einen Betreuer auswählen.',
             'mentor_id.exists' => 'Bitte einen Betreuer aus deiner Abteilung auswählen.',
         ];
-    }
-
-    /**
-     * Die im Formular gewählte Zielgruppe, oder null, wenn keine gültige gewählt ist.
-     */
-    protected function selectedInternshipType(): ?InternshipType
-    {
-        return InternshipType::find($this->input('internship_type_id'));
     }
 }

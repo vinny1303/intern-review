@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreInternRequest;
 use App\Http\Requests\UpdateInternRequest;
 use App\Models\Intern;
-use App\Models\InternshipDuration;
 use App\Models\InternshipType;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
@@ -18,7 +17,8 @@ use Illuminate\View\View;
  * Praktikanten anlegen und ihre Kopfdaten bearbeiten (F2). Das darf nur der Abteilungsleiter
  * (InternPolicy::create und InternPolicy::update).
  */
-class InternController extends Controller
+class InternController extends 
+Controller
 {
     /**
      * Zeigt das Formular "Praktikant anlegen".
@@ -42,7 +42,6 @@ class InternController extends Controller
     public function store(StoreInternRequest $request): RedirectResponse
     {
         $intern = new Intern($request->validated());
-        $intern->end_date ??= $intern->internshipDuration->lastDayFrom($intern->start_date);
         $intern->save();
 
         return redirect()->route('dashboard')->with('status', 'Praktikant angelegt.');
@@ -77,10 +76,6 @@ class InternController extends Controller
 
         $message = 'Kopfdaten gespeichert.';
 
-        if (! $intern->internshipType->requires_end_date) {
-            $intern->end_date = $intern->internshipDuration->lastDayFrom($intern->start_date);
-        }
-
         $intern->save();
 
         if (! $intern->internshipType->is_graded &&
@@ -96,14 +91,13 @@ class InternController extends Controller
      *
      * Zur Auswahl als Betreuer stehen alle Mitglieder der eigenen Abteilung, auch der Leiter selbst (O11).
      *
-     * @return array{mentors: Collection<int, User>, internshipTypes: Collection<int, InternshipType>, internshipDurations: Collection<int, InternshipDuration>}
+     * @return array{mentors: Collection<int, User>, internshipTypes: Collection<int>}
      */
     private function formOptions(User $head): array
     {
         return [
             'mentors' => $head->ledDepartment->members()->orderBy('name')->get(),
             'internshipTypes' => InternshipType::orderBy('name')->get(),
-            'internshipDurations' => InternshipDuration::orderBy('weeks')->get(),
         ];
     }
 }
