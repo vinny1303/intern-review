@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Enums\EvaluationAskedWhenStuck;
 use App\Enums\EvaluationRecommendation;
+use App\Enums\EvaluationSelfTyping;
 use App\Enums\EvaluationStatus;
 use Database\Factories\EvaluationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -19,6 +21,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'found_error_illogical',
     'recommendation',
     'justification',
+    'self_typing',
+    'asked_when_stuck',
+    'tried_beyond_task',
+    'ai_use_detected',
+    'ai_switched_to',
     'final_review_date',
     'status',
     'submitted_at',
@@ -49,6 +56,10 @@ class Evaluation extends Model
             'found_error_edge_case' => 'boolean',
             'found_error_illogical' => 'boolean',
             'recommendation' => EvaluationRecommendation::class,
+            'self_typing' => EvaluationSelfTyping::class,
+            'asked_when_stuck' => EvaluationAskedWhenStuck::class,
+            'tried_beyond_task' => 'boolean',
+            'ai_use_detected' => 'boolean',
             'final_review_date' => 'date',
             'status' => EvaluationStatus::class,
             'submitted_at' => 'date',

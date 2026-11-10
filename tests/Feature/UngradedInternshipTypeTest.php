@@ -1,6 +1,8 @@
 <?php
 
 use App\Enums\CriterionArea;
+use App\Enums\EvaluationAskedWhenStuck;
+use App\Enums\EvaluationSelfTyping;
 use App\Enums\EvaluationStatus;
 use App\Models\Criterion;
 use App\Models\DailyCard;
@@ -100,9 +102,15 @@ it('zeigt auf der Seite Entscheidung statt der Empfehlung „entfällt“ und fr
         ->assertDontSee('Ein Grenzfall');
 });
 
-it('schließt ohne Empfehlung ab, sobald die Beobachtung eingetragen ist', function () {
+it('schließt ohne Empfehlung ab, sobald Kurzbogen und Beobachtung ausgefüllt sind', function () {
     $this->actingAs($this->mentor)
-        ->put(route('interns.evaluation.submit', $this->intern), ['justification' => 'Interessiert. Versteht schnell. Fragt viel nach.'])
+        ->put(route('interns.evaluation.submit', $this->intern), [
+            'self_typing' => 'throughout',
+            'asked_when_stuck' => 'yes',
+            'tried_beyond_task' => '1',
+            'ai_use_detected' => '0',
+            'justification' => 'Interessiert. Versteht schnell. Fragt viel nach.',
+        ])
         ->assertRedirect(route('interns.evaluation.show', $this->intern));
 
     expect($this->intern->evaluation()->sole())
@@ -230,3 +238,123 @@ it('zeigt ohne Noten nur die drei Kürzel, keinen TE-Anteil und keinen Hinweis a
         ->assertDontSee('TE-Anteil')
         ->assertDontSee('Auszählung nicht belastbar');
 });
+
+/*
+ * Kurzbogen auf der Seite Entscheidung (08, S. 6 f.; O42): AN, KO und NF aus der Belegkarte, die Fragen zur Beobachtung, die drei Sätze.
+ * Noch als todo markiert sind die Tests, die speichern: Sind die Regeln in UpdateDecisionRequest und SubmitEvaluationRequest fertig,
+ * ->todo() entfernen.
+ */
+
+it('zeigt auf der Seite Entscheidung den Kurzbogen mit den Summen aus der Belegkarte', function () {
+    $evaluation = Evaluation::factory()->for($this->intern)->create();
+    DailyCard::factory()->for($evaluation)->withoutObservations()->create(['needed_push_count' => 1, 'asked_unprompted_count' => 1]);
+    DailyCard::factory()->for($evaluation)->withoutObservations()->create(['needed_push_count' => 1]);
+
+    $this->actingAs($this->mentor)
+        ->get(route('interns.evaluation.decision', $this->intern))
+        ->assertOk()
+        ->assertSee('Kurzbogen')
+        ->assertSeeInOrder(['Aus der Belegkarte:', 'AN 2 an 2 Tagen', 'KO 0', 'NF 1'])
+        ->assertSeeInOrder(['Selbst getippt?', 'durchgehend', 'überwiegend', 'kaum'])
+        ->assertSeeInOrder(['Nachgefragt, wenn es hing?', 'ja', 'nur auf Ansprache', 'nein'])
+        ->assertSee('Ausprobiert, was nicht in der Aufgabe stand?')
+        ->assertSeeInOrder(['KI-Nutzung festgestellt?', 'umgeschwenkt auf'])
+        ->assertSee('Beobachtung');
+});
+
+it('zeigt gespeicherte Antworten des Kurzbogens als gewählt', function () {
+    Evaluation::factory()->for($this->intern)->withShortForm()->create();
+
+    $this->actingAs($this->mentor)
+        ->get(route('interns.evaluation.decision', $this->intern))
+        ->assertSee('value="mostly" checked', false)
+        ->assertSee('value="only_when_prompted" checked', false)
+        ->assertSee('name="tried_beyond_task" value="1" checked', false)
+        ->assertSee('name="ai_use_detected" value="1" checked', false)
+        ->assertSee('value="Aufgabe ohne Vorlage"', false);
+});
+
+it('hat den Kurzbogen nur bei Zielgruppen ohne Noten', function () {
+    $graded = Intern::factory()->for($this->mentor, 'mentor')->create();
+
+    $this->actingAs($this->mentor)
+        ->get(route('interns.evaluation.decision', $graded))
+        ->assertSee('Deine Entscheidung')
+        ->assertDontSee('Selbst getippt?');
+});
+
+it('zeigt dem Leiter bei der Endabnahme die Antworten des Kurzbogens', function () {
+    Evaluation::factory()->for($this->intern)->withShortForm()->create(['status' => EvaluationStatus::Submitted, 'submitted_at' => today()]);
+
+    $this->actingAs($this->mentor->department->head)
+        ->get(route('interns.evaluation.show', $this->intern))
+        ->assertSeeInOrder([
+            'Endabnahme',
+            'Selbst getippt', 'überwiegend',
+            'Nachgefragt, wenn es hing', 'nur auf Ansprache',
+            'Ausprobiert, was nicht in der Aufgabe stand', 'ja',
+            'KI-Nutzung festgestellt', 'ja, umgeschwenkt auf: Aufgabe ohne Vorlage',
+            'Beobachtung',
+        ]);
+});
+
+it('speichert die Antworten des Kurzbogens, leer heißt noch offen', function () {
+    $answers = [
+        'self_typing' => 'mostly',
+        'asked_when_stuck' => 'only_when_prompted',
+        'tried_beyond_task' => '0',
+        'ai_use_detected' => '1',
+        'ai_switched_to' => 'Aufgabe ohne Vorlage',
+        'justification' => 'Interessiert. Versteht schnell. Ruhig.',
+    ];
+
+    $this->actingAs($this->mentor)
+        ->put(route('interns.evaluation.decision.update', $this->intern), $answers)
+        ->assertSessionHasNoErrors();
+
+    expect($this->intern->fresh()->evaluation)
+        ->self_typing->toBe(EvaluationSelfTyping::Mostly)
+        ->asked_when_stuck->toBe(EvaluationAskedWhenStuck::OnlyWhenPrompted)
+        ->tried_beyond_task->toBeFalse()
+        ->ai_use_detected->toBeTrue()
+        ->ai_switched_to->toBe('Aufgabe ohne Vorlage');
+
+    $this->actingAs($this->mentor)
+        ->put(route('interns.evaluation.decision.update', $this->intern), [...$answers, 'self_typing' => '', 'tried_beyond_task' => ''])
+        ->assertSessionHasNoErrors();
+
+    expect($this->intern->fresh()->evaluation)
+        ->self_typing->toBeNull()
+        ->tried_beyond_task->toBeNull();
+})->todo();
+
+it('lehnt ungültige Antworten des Kurzbogens ab', function () {
+    $this->actingAs($this->mentor)
+        ->put(route('interns.evaluation.decision.update', $this->intern), ['self_typing' => 'manchmal', 'ai_use_detected' => 'vielleicht'])
+        ->assertSessionHasErrors([
+            'self_typing' => 'Bitte eine der vorgegebenen Antworten wählen.',
+            'ai_use_detected' => 'Bitte ja oder nein wählen.',
+        ]);
+})->todo();
+
+it('lehnt den Kurzbogen bei Zielgruppen mit Noten ab', function () {
+    $graded = Intern::factory()->for($this->mentor, 'mentor')->create();
+
+    $this->actingAs($this->mentor)
+        ->put(route('interns.evaluation.decision.update', $graded), ['self_typing' => 'mostly'])
+        ->assertSessionHasErrors(['self_typing' => 'Den Kurzbogen gibt es nur bei Zielgruppen ohne Noten.']);
+})->todo();
+
+it('verlangt zum Abschließen alle vier Fragen zur Beobachtung', function () {
+    // noch zu entscheiden, ob die Fragen Pflicht sind
+    $this->actingAs($this->mentor)
+        ->put(route('interns.evaluation.submit', $this->intern), ['justification' => 'Interessiert. Versteht schnell. Ruhig.', 'confirmed' => '1'])
+        ->assertSessionHasErrors([
+            'self_typing' => 'Zum Abschließen bitte alle Fragen zur Beobachtung beantworten.',
+            'asked_when_stuck' => 'Zum Abschließen bitte alle Fragen zur Beobachtung beantworten.',
+            'tried_beyond_task' => 'Zum Abschließen bitte alle Fragen zur Beobachtung beantworten.',
+            'ai_use_detected' => 'Zum Abschließen bitte alle Fragen zur Beobachtung beantworten.',
+        ]);
+
+    expect($this->intern->fresh()->evaluation?->status)->not->toBe(EvaluationStatus::Submitted);
+})->todo();

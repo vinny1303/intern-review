@@ -48,7 +48,7 @@
         <p class="mb-6 text-gray-500">Diese Zielgruppe hat keine Noten. Schwelle, Belastbar? und Vorschlag entfallen, eine Empfehlung gibt es nicht.</p>
     @endif
 
-    <h2>Deine Entscheidung</h2>
+    <h2>{{ $intern->internshipType->is_graded ? 'Deine Entscheidung' : 'Kurzbogen' }}</h2>
 
     <form id="decision" method="POST" action="{{ route('interns.evaluation.decision.update', $intern) }}">
         @csrf
@@ -69,7 +69,70 @@
             @enderror
             <p class="text-gray-500">„offen“ heißt noch nicht entschieden. Zum Abschließen wählst du weiterverfolgen oder nicht weiterverfolgen.</p>
         @else
+            {{-- Kurzbogen (08, S. 6 f.; O42). Antworten als Text: '' noch offen, bei ja/nein '1' und '0'. Nach einem Fehler gilt die eben gewählte (old). --}}
+            @php
+                $enumAnswer = fn (string $field): string => (string) old($field, $evaluation?->$field?->value ?? '');
+                $booleanAnswer = fn (string $field): string => (string) old($field, match ($evaluation?->$field) { true => '1', false => '0', default => '' });
+                $radioLabel = 'mt-1 mr-5 inline-flex items-center gap-1.5 font-normal';
+            @endphp
+
             <p><span class="font-semibold">Empfehlung:</span> entfällt für diese Zielgruppe</p>
+
+            {{-- Gerechnet aus den Tages- und Wochenkarten, nichts einzutragen --}}
+            <p>
+                <span class="font-semibold">Aus der Belegkarte:</span>
+                AN {{ $result->observationSum('needed_push_count') }} an {{ $result->observationDays() }} Tagen ·
+                KO {{ $result->observationSum('talked_to_colleagues_count') }} ·
+                NF {{ $result->observationSum('asked_unprompted_count') }}
+            </p>
+
+            <fieldset>
+                <legend>Selbst getippt?</legend>
+                <label class="{{ $radioLabel }}"><input type="radio" name="self_typing" value="" @checked($enumAnswer('self_typing') === '')> noch offen</label>
+                @foreach ($selfTypingOptions as $option)
+                    <label class="{{ $radioLabel }}"><input type="radio" name="self_typing" value="{{ $option->value }}" @checked($enumAnswer('self_typing') === $option->value)> {{ $option->label() }}</label>
+                @endforeach
+                @error('self_typing')
+                    <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
+                @enderror
+            </fieldset>
+
+            <fieldset>
+                <legend>Nachgefragt, wenn es hing?</legend>
+                <label class="{{ $radioLabel }}"><input type="radio" name="asked_when_stuck" value="" @checked($enumAnswer('asked_when_stuck') === '')> noch offen</label>
+                @foreach ($askedWhenStuckOptions as $option)
+                    <label class="{{ $radioLabel }}"><input type="radio" name="asked_when_stuck" value="{{ $option->value }}" @checked($enumAnswer('asked_when_stuck') === $option->value)> {{ $option->label() }}</label>
+                @endforeach
+                @error('asked_when_stuck')
+                    <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
+                @enderror
+            </fieldset>
+
+            <fieldset>
+                <legend>Ausprobiert, was nicht in der Aufgabe stand?</legend>
+                <label class="{{ $radioLabel }}"><input type="radio" name="tried_beyond_task" value="" @checked($booleanAnswer('tried_beyond_task') === '')> noch offen</label>
+                <label class="{{ $radioLabel }}"><input type="radio" name="tried_beyond_task" value="1" @checked($booleanAnswer('tried_beyond_task') === '1')> ja</label>
+                <label class="{{ $radioLabel }}"><input type="radio" name="tried_beyond_task" value="0" @checked($booleanAnswer('tried_beyond_task') === '0')> nein</label>
+                @error('tried_beyond_task')
+                    <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
+                @enderror
+            </fieldset>
+
+            <fieldset>
+                <legend>KI-Nutzung festgestellt?</legend>
+                <label class="{{ $radioLabel }}"><input type="radio" name="ai_use_detected" value="" @checked($booleanAnswer('ai_use_detected') === '')> noch offen</label>
+                <label class="{{ $radioLabel }}"><input type="radio" name="ai_use_detected" value="0" @checked($booleanAnswer('ai_use_detected') === '0')> nein</label>
+                <label class="{{ $radioLabel }}"><input type="radio" name="ai_use_detected" value="1" @checked($booleanAnswer('ai_use_detected') === '1')> ja</label>
+                @error('ai_use_detected')
+                    <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
+                @enderror
+
+                <label for="ai_switched_to">Bei ja: im Einzelfall umgeschwenkt auf</label>
+                <input id="ai_switched_to" type="text" name="ai_switched_to" maxlength="255" value="{{ old('ai_switched_to', $evaluation?->ai_switched_to) }}">
+                @error('ai_switched_to')
+                    <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
+                @enderror
+            </fieldset>
         @endif
 
         <label for="justification">{{ $intern->internshipType->is_graded ? 'Begründung' : 'Beobachtung' }}</label>

@@ -29,6 +29,15 @@ return new class extends Migration
             // Entscheidung. „offen“ heißt noch nicht entschieden, dann bleibt recommendation leer (O32)
             $table->enum('recommendation', ['pursue', 'do_not_pursue'])->nullable();
             $table->text('justification')->nullable();
+
+            // Kurzbogen bei Zielgruppen ohne Noten (08, S. 6 f.; O42). justification ist dort die Beobachtung (O39)
+            $table->enum('self_typing', ['throughout', 'mostly', 'rarely'])->nullable();
+            $table->enum('asked_when_stuck', ['yes', 'only_when_prompted', 'no'])->nullable();
+            $table->boolean('tried_beyond_task')->nullable();
+            $table->boolean('ai_use_detected')->nullable();
+            // nur bei KI-Nutzung: „dann im Einzelfall umgeschwenkt auf: …“
+            $table->string('ai_switched_to')->nullable();
+
             $table->date('final_review_date')->nullable();
 
             // Ablauf (O26): in Arbeit → zur Prüfung (Betreuer hat abgeschlossen) → freigegeben (Leiter, Endabnahme)

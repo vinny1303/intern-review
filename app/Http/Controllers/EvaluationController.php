@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Enums\CriterionArea;
+use App\Enums\EvaluationAskedWhenStuck;
 use App\Enums\EvaluationRecommendation;
+use App\Enums\EvaluationSelfTyping;
 use App\Enums\EvaluationStatus;
 use App\Http\Requests\SubmitEvaluationRequest;
 use App\Http\Requests\UpdateCalibrationRequest;
@@ -228,6 +230,8 @@ class EvaluationController extends Controller
     /**
      * Abschnitt Entscheidung: oben, was das System ausrechnet (Auswertung, Belastbar?, Schwelle, Vorschlag),
      * darunter Empfehlung, Begründung und der Button zum Abschließen.
+     * Bei Zielgruppen ohne Noten steht hier der Kurzbogen (08, S. 6 f.; O42): AN, KO und NF aus der Belegkarte,
+     * die Fragen zur Beobachtung und die Beobachtung in drei Sätzen.
      *
      * Sind noch Kriterien offen, ist der Vorschlag vorläufig. Die Seite zeigt dann, wie viele fehlen.
      */
@@ -237,6 +241,8 @@ class EvaluationController extends Controller
 
         return $this->sectionView('evaluations.decision', $intern, [
             'recommendations' => EvaluationRecommendation::decisions(),
+            'selfTypingOptions' => EvaluationSelfTyping::cases(),
+            'askedWhenStuckOptions' => EvaluationAskedWhenStuck::cases(),
             'result' => $intern->evaluationResult(),
             'gradableCriteriaCount' => $this->gradableCriteria()->count(),
             'openCriteriaCount' => $this->openCriteriaCount($intern),

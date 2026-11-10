@@ -35,6 +35,9 @@ class SubmitEvaluationRequest extends FormRequest
      *
      * Ohne Noten gibt es keine Empfehlung (O39), dann darf keine mitkommen. Der Text ist immer Pflicht.
      *
+     * Noch zu ergänzen: die Regeln des Kurzbogens wie in UpdateDecisionRequest. Ob die vier Fragen zum Abschließen
+     * Pflicht sind (required statt nullable), ist noch zu entscheiden. „umgeschwenkt auf“ bleibt freiwillig.
+     *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
@@ -62,6 +65,11 @@ class SubmitEvaluationRequest extends FormRequest
                 ? 'Zum Abschließen bitte die Empfehlung begründen.'
                 : 'Zum Abschließen bitte die Beobachtung eintragen.',
             'justification.max' => 'Die Begründung darf höchstens 2000 Zeichen lang sein.',
+            ...UpdateDecisionRequest::shortFormMessages(),
+            'self_typing.required' => 'Zum Abschließen bitte alle Fragen zur Beobachtung beantworten.',
+            'asked_when_stuck.required' => 'Zum Abschließen bitte alle Fragen zur Beobachtung beantworten.',
+            'tried_beyond_task.required' => 'Zum Abschließen bitte alle Fragen zur Beobachtung beantworten.',
+            'ai_use_detected.required' => 'Zum Abschließen bitte alle Fragen zur Beobachtung beantworten.',
         ];
     }
 
