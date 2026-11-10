@@ -11,7 +11,7 @@ use Illuminate\Testing\TestResponse;
 
 /*
  * Abschnitt Etappen (Kurzbogen, 08 S. 6 f.; O41, O42): An welchem Tag hat der Praktikant welche Etappe erreicht?
- * Noch als todo markiert sind die Tests, die speichern: Ist updateProgress() fertig, ->todo() entfernen.
+ * Bei Zielgruppen ohne Noten steht der Abschnitt auf der Übersicht an der Stelle der Einzelnoten.
  */
 
 beforeEach(function () {
@@ -49,7 +49,7 @@ it('speichert, an welchem Tag eine Etappe erreicht wurde, ein leeres Feld heißt
 
     expect($reached->pluck('code')->all())->toBe(['S1'])
         ->and($reached->first()->pivot->reached_on->toDateString())->toBe('2026-11-10');
-})->todo();
+});
 
 it('ändert das Datum und nimmt eine Etappe wieder heraus, wenn ihr Feld geleert wird', function () {
     $evaluation = Evaluation::factory()->for($this->intern)->create();
@@ -65,7 +65,7 @@ it('ändert das Datum und nimmt eine Etappe wieder heraus, wenn ihr Feld geleert
 
     expect($reached->pluck('code')->all())->toBe(['S1'])
         ->and($reached->first()->pivot->reached_on->toDateString())->toBe('2026-11-11');
-})->todo();
+});
 
 it('nimmt nur einen Tag im Praktikum an, der nicht in der Zukunft liegt', function (string $today, string $reachedOn, string $message) {
     $this->travelTo($today);
@@ -95,7 +95,7 @@ it('hat bei Zielgruppen ohne Etappen keine Seite Etappen', function () {
 
     $this->actingAs($this->mentor)->get(route('interns.evaluation.progress', $intern))->assertNotFound();
     saveProgress($this->mentor, $intern, [])->assertNotFound();
-})->todo();
+});
 
 it('lässt nur den Betreuer die Etappen bearbeiten, solange die Bewertung in Arbeit ist', function () {
     $otherMentor = User::factory()->for($this->mentor->department)->create();
@@ -109,11 +109,12 @@ it('lässt nur den Betreuer die Etappen bearbeiten, solange die Bewertung in Arb
     expect($this->intern->evaluation->milestones)->toBeEmpty();
 });
 
-it('zeigt auf der Übersicht, wie viele Etappen erreicht sind', function () {
+it('zeigt auf der Übersicht an der Stelle der Einzelnoten, wie viele Etappen erreicht sind', function () {
     $this->actingAs($this->mentor)
         ->get(route('interns.evaluation.show', $this->intern))
-        ->assertSeeInOrder(['Belegkarte', 'Etappen', '0 von 3 erreicht'])
-        ->assertSee(route('interns.evaluation.progress', $this->intern));
+        ->assertSeeInOrder(['Belegkarte', 'Etappen', '0 von 3 erreicht', 'Entscheidung'])
+        ->assertSee(route('interns.evaluation.progress', $this->intern))
+        ->assertDontSee('<td>Einzelnoten</td>', false);
 
     Evaluation::factory()->for($this->intern)->create()->milestones()->attach([
         $this->s1->id => ['reached_on' => '2026-11-10'],
@@ -125,14 +126,15 @@ it('zeigt auf der Übersicht, wie viele Etappen erreicht sind', function () {
         ->assertSee('2 von 3 erreicht');
 });
 
-it('zeigt bei Zielgruppen ohne Etappen „entfällt“ und keinen Link', function () {
+it('zeigt bei Zielgruppen mit Noten die Einzelnoten und keine Etappen', function () {
     $intern = Intern::factory()->for($this->mentor, 'mentor')->create();
 
     $this->actingAs($this->mentor)
         ->get(route('interns.evaluation.show', $intern))
         ->assertOk()
-        ->assertSeeInOrder(['Belegkarte', 'Etappen', 'entfällt für diese Zielgruppe', 'Einzelnoten'])
-        ->assertDontSee(route('interns.evaluation.progress', $intern));
+        ->assertSeeInOrder(['Belegkarte', 'Einzelnoten', 'Entscheidung'])
+        ->assertSee(route('interns.evaluation.scores', $intern))
+        ->assertDontSee('<td>Etappen</td>', false);
 });
 
 /**

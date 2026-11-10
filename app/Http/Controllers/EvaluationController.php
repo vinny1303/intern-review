@@ -51,7 +51,8 @@ class EvaluationController extends Controller
 
         $evaluation = $intern->evaluation;
         $result = $intern->evaluationResult();
-        $hasMilestones = $intern->internshipType->milestones->isNotEmpty();
+        // Zielgruppen ohne Noten mit Etappen (Schülerpraktikum, Orientierung): Etappen statt Einzelnoten (O41)
+        $showsMilestones = ! $intern->internshipType->is_graded && $intern->internshipType->milestones->isNotEmpty();
 
         return view('evaluations.show', [
             'intern' => $intern,
@@ -64,16 +65,13 @@ class EvaluationController extends Controller
                     'route' => $intern->internshipType->has_calibration ? 'interns.evaluation.calibration' : null,
                 ],
                 ['title' => 'Belegkarte', 'status' => $this->observationsStatus($intern), 'route' => 'interns.evaluation.observations'],
-                [
-                    'title' => 'Etappen',
-                    'status' => $hasMilestones ? $this->progressStatus($intern) : 'entfällt für diese Zielgruppe',
-                    'route' => $hasMilestones ? 'interns.evaluation.progress' : null,
-                ],
-                [
-                    'title' => 'Einzelnoten',
-                    'status' => $intern->internshipType->is_graded ? $this->scoresStatus($evaluation) : 'entfällt für diese Zielgruppe',
-                    'route' => $intern->internshipType->is_graded ? 'interns.evaluation.scores' : null,
-                ],
+                $showsMilestones
+                    ? ['title' => 'Etappen', 'status' => $this->progressStatus($intern), 'route' => 'interns.evaluation.progress']
+                    : [
+                        'title' => 'Einzelnoten',
+                        'status' => $intern->internshipType->is_graded ? $this->scoresStatus($evaluation) : 'entfällt für diese Zielgruppe',
+                        'route' => $intern->internshipType->is_graded ? 'interns.evaluation.scores' : null,
+                    ],
                 ['title' => 'Entscheidung', 'status' => $this->decisionStatus($intern), 'route' => 'interns.evaluation.decision'],
             ],
         ]);
