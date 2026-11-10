@@ -160,12 +160,17 @@
             Die Summe eines Kürzels ist die Zahl der Tage, an denen es vorkam: die Kreuze der Tageskarten
             (O15){{ $weeklyCardWeeks !== [] ? ' und die Tage auf den Wochenkarten' : '' }}.
         </li>
-        <li>
-            TE-Anteil = Tage mit TE ÷ Beobachtungstage. Über der Hälfte der Tage spricht für eine 4 im Testverhalten.
-        </li>
-        <li>
-            AN je Tag = Tage mit AN ÷ Beobachtungstage. Für den Mentoring-Aufwand: kein AN = 4, unter 0,3 = 3, fast täglich = 2, ständig = 1.
-        </li>
-        <li>Beides sind Orientierungshilfen. Die Note setzt der Betreuer auf der Seite Einzelnoten.</li>
+        {{-- Ohne Noten gibt es kein TE und keine Note, für die die Zahlen eine Hilfe wären (Kurzbogen, 08 S. 6 f.) --}}
+        @if ($intern->internshipType->is_graded)
+            <li>
+                TE-Anteil = Tage mit TE ÷ Beobachtungstage. Über der Hälfte der Tage spricht für eine 4 im Testverhalten.
+            </li>
+            <li>
+                AN je Tag = Tage mit AN ÷ Beobachtungstage. Für den Mentoring-Aufwand: kein AN = 4, unter 0,3 = 3, fast täglich = 2, ständig = 1.
+            </li>
+            <li>Beides sind Orientierungshilfen. Die Note setzt der Betreuer auf der Seite Einzelnoten.</li>
+        @else
+            <li>AN je Tag = Tage mit AN ÷ Beobachtungstage.</li>
+        @endif
     </ul>
 </x-layout>

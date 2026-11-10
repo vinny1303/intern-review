@@ -31,13 +31,12 @@ class SaveWeeklyCardRequest extends FormRequest
     }
 
     /**
-     * Leere Kürzel werden vor der Prüfung zu 0.
+     * Leere Kürzel werden vor der Prüfung zu 0, nur die, die es bei der Zielgruppe gibt (InternshipType::observationFields).
+     * Die anderen bleiben weg, sonst schlüge bei ihnen prohibited an.
      */
     protected function prepareForValidation(): void
     {
-        $countFields = $this->intern->internshipType->observationFields();
-
-        foreach (array_keys($countFields) as $field) {
+        foreach (array_keys($this->intern()->internshipType->observationFields()) as $field) {
             if ($this->input($field) === null) {
                 $this->merge([$field => 0]);
             }
@@ -49,6 +48,7 @@ class SaveWeeklyCardRequest extends FormRequest
      *
      * Die Woche muss es beim Praktikum geben: ab W3 bis zur letzten, auch angefangenen Woche des Praktikums (Intern::weeklyCardWeeks).
      * Ohne Tickets und Reviewbefunde bei der Zielgruppe dürfen sie nicht mitkommen.
+     * Ohne Noten gibt es nur NF, AN und KO (InternshipType::observationFields), die anderen Kürzel dürfen nicht mitkommen.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
@@ -59,12 +59,12 @@ class SaveWeeklyCardRequest extends FormRequest
             ? ['nullable', 'integer', 'between:0,999']
             : ['prohibited'];
         $observationFields = array_keys($intern->internshipType->observationFields());
-        $otherFields = array_diff(array_keys($intern->internshipType->observationFields()), $observationFields);
+        $otherFields = array_diff(array_keys(DailyCard::COUNT_FIELDS), $observationFields);
 
         return [
             'week' => ['required', 'integer', Rule::in($intern->weeklyCardWeeks())],
-            ...array_fill_keys($observationFields, ["integer", "between:0,".WeeklyCard::MAX_DAYS_PER_WEEK]),
-            ...array_fill_keys($otherFields, ["prohibited"]),
+            ...array_fill_keys($observationFields, ['integer', 'between:0,'.WeeklyCard::MAX_DAYS_PER_WEEK]),
+            ...array_fill_keys($otherFields, ['prohibited']),
             'note' => ['nullable', 'string', 'max:500'],
             'closed_tickets_count' => $projectFieldRules,
             ...array_fill_keys(array_keys(WeeklyCard::REVIEW_FIELDS), $projectFieldRules),
@@ -118,23 +118,24 @@ class SaveWeeklyCardRequest extends FormRequest
     {
         $maxDays = WeeklyCard::MAX_DAYS_PER_WEEK;
 
-        $messages = [
+        // Tickets und Reviewbefunde haben eigene Meldungen. Sie stehen vorn: Laravel nimmt die erste passende Meldung
+        // in dieser Liste, und *.between oder *.prohibited weiter unten passen auch auf sie.
+        $projectFieldMessages = [];
+        foreach (['closed_tickets_count', ...array_keys(WeeklyCard::REVIEW_FIELDS)] as $field) {
+            $projectFieldMessages[$field.'.between'] = 'Bitte eine Zahl von 0 bis 999 eintragen.';
+            $projectFieldMessages[$field.'.prohibited'] = 'Tickets und Reviewbefunde gibt es nur beim Praxissemester.';
+        }
+
+        return [
+            ...$projectFieldMessages,
             'week.required' => 'Bitte die Woche wählen.',
             'week.integer' => 'Bitte eine der angebotenen Wochen wählen.',
             'week.in' => 'Diese Woche hat bei diesem Praktikum keine Wochenkarte.',
             '*.integer' => 'Bitte eine ganze Zahl eintragen.',
             '*.between' => "Je Kürzel höchstens an {$maxDays} Tagen der Woche, also 0 bis {$maxDays}.",
+            '*.prohibited' => 'Dieses Kürzel gibt es bei dieser Zielgruppe nicht.',
             'note.max' => 'Der Text darf höchstens 500 Zeichen lang sein.',
-            "*.prohibited" => "Dieses Kürzel gibt es bei dieser Zielgruppe nicht.",
         ];
-
-        // Tickets und Reviewbefunde haben eigene Meldungen. Genaue Schlüssel gehen vor denen mit *.
-        foreach (['closed_tickets_count', ...array_keys(WeeklyCard::REVIEW_FIELDS)] as $field) {
-            $messages[$field.'.between'] = 'Bitte eine Zahl von 0 bis 999 eintragen.';
-            $messages[$field.'.prohibited'] = 'Tickets und Reviewbefunde gibt es nur beim Praxissemester.';
-        }
-
-        return $messages;
     }
 
     /**

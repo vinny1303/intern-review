@@ -86,6 +86,15 @@ it('lässt je Kürzel höchstens 5 Tage der Woche zu', function () {
         ->assertSessionHasErrors(['self_tested_count' => 'Je Kürzel höchstens an 5 Tagen der Woche, also 0 bis 5.']);
 });
 
+it('hat für Tickets und Reviewbefunde eine eigene Meldung zur Höchstzahl', function () {
+    $this->actingAs($this->mentor)
+        ->post(route('interns.evaluation.weekly-cards.store', $this->intern), ['week' => 3, 'closed_tickets_count' => 1000, 'review_w_count' => 1000])
+        ->assertSessionHasErrors([
+            'closed_tickets_count' => 'Bitte eine Zahl von 0 bis 999 eintragen.',
+            'review_w_count' => 'Bitte eine Zahl von 0 bis 999 eintragen.',
+        ]);
+});
+
 it('hat ohne Praxissemester nur die Kürzel, keine Tickets und Reviewbefunde', function () {
     // 3 Wochen: 10 Tageskarten und eine Wochenkarte W3 (O18)
     $intern = internForWeeklyCards($this->mentor, weeks: 3, internshipType: InternshipType::factory()->create());

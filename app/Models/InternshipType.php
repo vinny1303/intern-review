@@ -16,6 +16,12 @@ class InternshipType extends Model
     use HasFactory;
 
     /**
+     * Die Kürzel der Belegkarte im Kurzbogen für Zielgruppen ohne Noten (08, S. 6 f.: „Aus der Belegkarte:
+     * AN-Summe … KO-Summe … NF-Summe“). Festgehalten wird dort nur, „was ohne Fachkenntnis beobachtbar ist“.
+     */
+    public const SHORT_FORM_CODES = ['NF', 'AN', 'KO'];
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -53,6 +59,14 @@ class InternshipType extends Model
         return $this->hasMany(Milestone::class)->orderBy('sort_order');
     }
 
+    /**
+     * Die Kürzel der Belegkarte für diese Zielgruppe, Spalte => Kürzel und Bedeutung wie DailyCard::COUNT_FIELDS.
+     * Mit Noten alle sechs, ohne Noten nur NF, AN und KO (SHORT_FORM_CODES).
+     *
+     * Danach richten sich die Formulare der Tages- und Wochenkarte, die Seite Belegkarte und die Prüfung beim Speichern.
+     *
+     * @return array<string, array{code: string, meaning: string}>
+     */
     public function observationFields(): array
     {
         if ($this->is_graded) {
@@ -60,7 +74,7 @@ class InternshipType extends Model
         }
 
         return collect(DailyCard::COUNT_FIELDS)
-            ->filter(fn (array $countField): bool => in_array($countField['code'], ['NF', 'AN', 'KO'], true))
+            ->filter(fn (array $countField): bool => in_array($countField['code'], self::SHORT_FORM_CODES, true))
             ->all();
     }
 }

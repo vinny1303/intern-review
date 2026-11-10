@@ -29,12 +29,12 @@ class SaveDailyCardRequest extends FormRequest
     }
 
     /**
-     * Nicht angekreuzte Kürzel fehlen in der Anfrage und werden vor der Prüfung zu 0.
+     * Nicht angekreuzte Kürzel fehlen in der Anfrage und werden vor der Prüfung zu 0. Nur die, die es bei der Zielgruppe
+     * gibt (InternshipType::observationFields), die anderen bleiben weg, sonst schlüge bei ihnen prohibited an.
      */
     protected function prepareForValidation(): void
     {
-        $countFields = $this->intern->internshipType->observationFields();
-        foreach (array_keys($countFields) as $field) {
+        foreach (array_keys($this->intern()->internshipType->observationFields()) as $field) {
             if ($this->input($field) === null) {
                 $this->merge([$field => 0]);
             }
@@ -46,7 +46,8 @@ class SaveDailyCardRequest extends FormRequest
      *
      * Das Datum liegt im Zeitraum des Praktikums und nicht in der Zukunft. Nachtragen für frühere Tage geht (O37).
      * Tageskarten gibt es nur in Woche 1 und 2, ab Woche 3 gilt die Wochenkarte (Intern::lastDailyCardDay).
-     * Jedes Kürzel ist 0 oder 1, angekreuzt oder nicht.
+     * Jedes Kürzel ist 0 oder 1, angekreuzt oder nicht. Ohne Noten gibt es nur NF, AN und KO
+     * (InternshipType::observationFields), die anderen Kürzel dürfen nicht mitkommen.
      *
      * "before:tomorrow" statt eines zweiten before_or_equal, damit die Meldung nicht mit der zum Ende des Praktikums zusammenfällt.
      *
@@ -138,6 +139,7 @@ class SaveDailyCardRequest extends FormRequest
             'observed_on.before' => 'Für einen Tag in der Zukunft gibt es noch keine Tageskarte.',
             'note.max' => 'Der Satz darf höchstens 500 Zeichen lang sein.',
             '*.in' => 'Jedes Kürzel wird je Tag nur angekreuzt, nicht gezählt.',
+            '*.prohibited' => 'Dieses Kürzel gibt es bei dieser Zielgruppe nicht.',
         ];
     }
 

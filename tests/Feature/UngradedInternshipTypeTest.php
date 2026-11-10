@@ -3,6 +3,7 @@
 use App\Enums\CriterionArea;
 use App\Enums\EvaluationStatus;
 use App\Models\Criterion;
+use App\Models\DailyCard;
 use App\Models\Department;
 use App\Models\Evaluation;
 use App\Models\Intern;
@@ -158,4 +159,74 @@ it('zeigt auf der Übersicht, ob die Beobachtung eingetragen ist', function () {
     $this->actingAs($this->mentor)
         ->get(route('interns.evaluation.show', $this->intern))
         ->assertSee('Beobachtung eingetragen');
+});
+
+/*
+ * Belegkarte im Kurzbogen (08, S. 6 f.): ohne Noten nur NF, AN und KO, „was ohne Fachkenntnis beobachtbar ist“.
+ */
+
+it('hat auf Tages- und Wochenkarte nur NF, AN und KO', function () {
+    $this->travelTo('2026-11-25');
+    // 3 Wochen ab Montag, 02.11.: Tageskarten in Woche 1 und 2, Wochenkarte W3 ab 16.11.
+    $intern = Intern::factory()->for($this->mentor, 'mentor')->for($this->intern->internshipType)
+        ->create(['start_date' => '2026-11-02', 'end_date' => '2026-11-22']);
+
+    foreach ([route('interns.evaluation.daily-cards.create', $intern), route('interns.evaluation.weekly-cards.create', $intern)] as $url) {
+        $this->actingAs($this->mentor)
+            ->get($url)
+            ->assertOk()
+            ->assertSee('name="asked_unprompted_count"', false)
+            ->assertSee('name="needed_push_count"', false)
+            ->assertSee('name="talked_to_colleagues_count"', false)
+            ->assertDontSee('name="self_tested_count"', false)
+            ->assertDontSee('name="found_own_errors_count"', false)
+            ->assertDontSee('name="extra_initiative_count"', false);
+    }
+});
+
+it('speichert nur NF, AN und KO und lehnt die anderen Kürzel ab', function () {
+    $this->travelTo('2026-11-25');
+    $intern = Intern::factory()->for($this->mentor, 'mentor')->for($this->intern->internshipType)
+        ->create(['start_date' => '2026-11-02', 'end_date' => '2026-11-22']);
+
+    $this->actingAs($this->mentor)
+        ->post(route('interns.evaluation.daily-cards.store', $intern), ['observed_on' => '2026-11-03', 'self_tested_count' => '1'])
+        ->assertSessionHasErrors(['self_tested_count' => 'Dieses Kürzel gibt es bei dieser Zielgruppe nicht.']);
+    $this->actingAs($this->mentor)
+        ->post(route('interns.evaluation.weekly-cards.store', $intern), ['week' => 3, 'extra_initiative_count' => 2])
+        ->assertSessionHasErrors(['extra_initiative_count' => 'Dieses Kürzel gibt es bei dieser Zielgruppe nicht.']);
+
+    $this->actingAs($this->mentor)
+        ->post(route('interns.evaluation.daily-cards.store', $intern), ['observed_on' => '2026-11-03', 'needed_push_count' => '1'])
+        ->assertSessionHasNoErrors();
+    $this->actingAs($this->mentor)
+        ->post(route('interns.evaluation.weekly-cards.store', $intern), ['week' => 3, 'talked_to_colleagues_count' => 2])
+        ->assertSessionHasNoErrors();
+
+    expect($intern->evaluation->dailyCards->sole())
+        ->needed_push_count->toBe(1)
+        ->asked_unprompted_count->toBe(0)
+        ->and($intern->evaluation->weeklyCards->sole())
+        ->talked_to_colleagues_count->toBe(2)
+        ->asked_unprompted_count->toBe(0);
+});
+
+it('zeigt ohne Noten nur die drei Kürzel, keinen TE-Anteil und keinen Hinweis auf die Auszählung', function () {
+    $evaluation = Evaluation::factory()->for($this->intern)->create();
+    DailyCard::factory()->for($evaluation)->count(2)->create();
+
+    $this->actingAs($this->mentor)
+        ->get(route('interns.evaluation.observations', $this->intern))
+        ->assertOk()
+        ->assertSee('musste angeschoben werden')
+        ->assertDontSee('vor der Fertigmeldung selbst getestet')
+        ->assertSee('AN je Tag')
+        ->assertDontSee('TE-Anteil')
+        ->assertDontSee('Auszählung nicht belastbar');
+
+    $this->actingAs($this->mentor)
+        ->get(route('interns.evaluation.show', $this->intern))
+        ->assertSee('AN je Tag')
+        ->assertDontSee('TE-Anteil')
+        ->assertDontSee('Auszählung nicht belastbar');
 });
