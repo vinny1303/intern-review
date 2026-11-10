@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
@@ -100,5 +101,22 @@ class Evaluation extends Model
     public function scores(): HasMany
     {
         return $this->hasMany(Score::class);
+    }
+
+    /**
+     * Die erreichten Etappen (Kurzbogen, 08 S. 6 f.), nach S1, S2, … sortiert.
+     *
+     * Den Tag, an dem eine Etappe erreicht wurde, gibt $milestone->pivot->reached_on, als Datum (ReachedMilestone).
+     * Speichern mit sync(): [Etappe-id => ['reached_on' => Datum], …]. Was nicht in der Liste steht, ist danach nicht mehr erreicht.
+     *
+     * @return BelongsToMany<Milestone, $this, ReachedMilestone>
+     */
+    public function milestones(): BelongsToMany
+    {
+        return $this->belongsToMany(Milestone::class)
+            ->using(ReachedMilestone::class)
+            ->withPivot('reached_on')
+            ->withTimestamps()
+            ->orderBy('sort_order');
     }
 }

@@ -10,10 +10,12 @@ use App\Models\Department;
 use App\Models\Evaluation;
 use App\Models\Intern;
 use App\Models\InternshipType;
+use App\Models\Milestone;
 use App\Models\Score;
 use App\Models\User;
 use Database\Seeders\CriterionSeeder;
 use Database\Seeders\InternshipTypeSeeder;
+use Database\Seeders\MilestoneSeeder;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -149,19 +151,61 @@ class DataModelTest extends TestCase
         $score->criterion->delete();
     }
 
+    public function test_an_evaluation_keeps_the_day_each_milestone_was_reached(): void
+    {
+        $milestones = Milestone::factory()->count(2)->sequence(['code' => 'S2', 'sort_order' => 2], ['code' => 'S1', 'sort_order' => 1])->create();
+        $evaluation = Evaluation::factory()->create();
+        $evaluation->milestones()->attach([
+            $milestones[0]->id => ['reached_on' => '2026-11-11'],
+            $milestones[1]->id => ['reached_on' => '2026-11-10'],
+        ]);
+
+        $reached = $evaluation->fresh()->milestones;
+
+        // nach S1, S2, … sortiert, der Tag kommt als Datum an (ReachedMilestone)
+        $this->assertSame(['S1', 'S2'], $reached->pluck('code')->all());
+        $this->assertSame('10.11.2026', $reached->first()->pivot->reached_on->format('d.m.Y'));
+        $this->assertTrue($milestones[0]->internshipType->milestones->contains($milestones[0]));
+    }
+
+    public function test_an_evaluation_can_reach_each_milestone_only_once(): void
+    {
+        $evaluation = Evaluation::factory()->create();
+        $milestone = Milestone::factory()->create();
+        $evaluation->milestones()->attach($milestone, ['reached_on' => '2026-11-10']);
+
+        $this->expectException(QueryException::class);
+
+        $evaluation->milestones()->attach($milestone, ['reached_on' => '2026-11-11']);
+    }
+
+    public function test_a_reached_milestone_cannot_be_deleted(): void
+    {
+        $milestone = Milestone::factory()->create();
+        Evaluation::factory()->create()->milestones()->attach($milestone, ['reached_on' => '2026-11-10']);
+
+        $this->expectException(QueryException::class);
+
+        $milestone->delete();
+    }
+
     public function test_deleting_an_intern_deletes_their_evaluation_and_scores(): void
     {
         $score = Score::factory()->create();
+
+        $score->evaluation->milestones()->attach(Milestone::factory()->create(), ['reached_on' => '2026-11-10']);
 
         $score->evaluation->intern->delete();
 
         $this->assertDatabaseCount('evaluations', 0);
         $this->assertDatabaseCount('scores', 0);
+        $this->assertDatabaseCount('evaluation_milestone', 0);
+        $this->assertDatabaseCount('milestones', 1);
     }
 
-    public function test_reference_data_seeders_create_internship_types_and_criteria(): void
+    public function test_reference_data_seeders_create_internship_types_criteria_and_milestones(): void
     {
-        $this->seed([InternshipTypeSeeder::class, CriterionSeeder::class]);
+        $this->seed([InternshipTypeSeeder::class, CriterionSeeder::class, MilestoneSeeder::class]);
 
         $this->assertEqualsCanonicalizing(
             ['Azubi-Anwärter', 'Festanstellung / Dual-Studium', 'Praxissemester', 'Schülerpraktikum', 'Orientierung'],
@@ -209,6 +253,16 @@ class DataModelTest extends TestCase
             ],
             Criterion::whereNotNull('observation_field')->orderBy('name')->pluck('observation_field', 'name')->all(),
         );
+
+        // Etappen S1 bis S7 aus dem Kurzbogen, die Orientierung vorläufig mit denselben (O41)
+        $this->assertSame(
+            ['Orientierung' => 7, 'Schülerpraktikum' => 7],
+            InternshipType::has('milestones')->withCount('milestones')->orderBy('name')->pluck('milestones_count', 'name')->all(),
+        );
+        $this->assertSame(
+            ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7'],
+            InternshipType::where('name', 'Schülerpraktikum')->sole()->milestones->pluck('code')->all(),
+        );
     }
 
     public function test_area_and_recommendation_are_cast_to_enums(): void
@@ -224,11 +278,12 @@ class DataModelTest extends TestCase
 
     public function test_reference_data_seeders_can_run_twice(): void
     {
-        $this->seed([InternshipTypeSeeder::class, CriterionSeeder::class]);
-        $this->seed([InternshipTypeSeeder::class, CriterionSeeder::class]);
+        $this->seed([InternshipTypeSeeder::class, CriterionSeeder::class, MilestoneSeeder::class]);
+        $this->seed([InternshipTypeSeeder::class, CriterionSeeder::class, MilestoneSeeder::class]);
 
         $this->assertSame(5, InternshipType::count());
         $this->assertSame(16, Criterion::count());
+        $this->assertSame(14, Milestone::count());
     }
 
     public function test_database_seeder_creates_the_example_from_the_excel(): void
@@ -251,9 +306,11 @@ class DataModelTest extends TestCase
 
         // Beispielzeile, Anna und Paula (Praxissemester mit Wochenkarten)
         $this->assertSame(3, User::where('email', 'betreuer@example.com')->sole()->mentoredInterns()->count());
-        $this->assertSame(1, User::where('email', 'betreuer2@example.com')->sole()->mentoredInterns()->count());
+        // Ben und Lena (Schülerpraktikum mit Etappen)
+        $this->assertSame(2, User::where('email', 'betreuer2@example.com')->sole()->mentoredInterns()->count());
         $this->assertSame(1, User::where('email', 'betreuer.vertrieb@example.com')->sole()->mentoredInterns()->count());
         $this->assertSame(2, Department::count());
-        $this->assertSame(3, Evaluation::count());
+        $this->assertSame(4, Evaluation::count());
+        $this->assertSame(['S1', 'S2', 'S3'], Intern::where('first_name', 'Lena')->sole()->evaluation->milestones->pluck('code')->all());
     }
 }

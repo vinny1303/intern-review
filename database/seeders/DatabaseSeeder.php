@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             // Stammdaten aus der Excel
             InternshipTypeSeeder::class,
             CriterionSeeder::class,
+            MilestoneSeeder::class,
 
             // Testdaten
             DepartmentSeeder::class,

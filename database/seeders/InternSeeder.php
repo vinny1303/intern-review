@@ -20,11 +20,11 @@ class InternSeeder extends Seeder
      * Testdaten: die Beispielzeile aus der Excel und weitere Praktikanten.
      *
      * Die Praktikanten verteilen sich so auf Betreuer und Abteilungen, dass sich
-     * die Sichtbarkeit von Hand prüfen lässt. Erwartet, dass Zielgruppen, Kriterien und
-     * die Test-Benutzer bereits angelegt sind. Anna, Ben und Clara haben 2 Wochen (so legt die Factory
+     * die Sichtbarkeit von Hand prüfen lässt. Erwartet, dass Zielgruppen, Kriterien, Etappen und
+     * die Test-Benutzer bereits angelegt sind. Anna, Ben, Clara und Lena haben 2 Wochen (so legt die Factory
      * "bis" an), Paula hat 9 Wochen.
      *
-     * Anna, Ben, Clara und Paula liegen um die laufende Woche herum. So gibt es nach migrate:fresh --seed immer
+     * Anna, Ben, Clara, Lena und Paula liegen um die laufende Woche herum. So gibt es nach migrate:fresh --seed immer
      * laufende Praktika, und Tageskarten lassen sich bis heute anlegen. Die Beispielzeile behält die Daten der Excel.
      */
     public function run(): void
@@ -96,6 +96,20 @@ class InternSeeder extends Seeder
             ->for(User::where('email', 'betreuer.vertrieb@example.com')->sole(), 'mentor')
             ->for($permanent)
             ->create(['first_name' => 'Clara', 'last_name' => 'Beispiel', 'start_date' => $thisMonday]);
+
+        // Lena ist im Schülerpraktikum in Woche 2 und hat S1 bis S3 erreicht, zuletzt am Montag dieser Woche (Kurzbogen, 08 S. 6 f.)
+        $lena = Intern::factory()
+            ->for(User::where('email', 'betreuer2@example.com')->sole(), 'mentor')
+            ->for(InternshipType::where('name', 'Schülerpraktikum')->sole())
+            ->has(Evaluation::factory(), 'evaluation')
+            ->create(['first_name' => 'Lena', 'last_name' => 'Beispiel', 'start_date' => $thisMonday->copy()->subWeek()]);
+
+        $milestones = $lena->internshipType->milestones->keyBy('code');
+        $lena->evaluation->milestones()->attach([
+            $milestones['S1']->id => ['reached_on' => $thisMonday->copy()->subWeek()->addDay()],
+            $milestones['S2']->id => ['reached_on' => $thisMonday->copy()->subWeek()->addDays(3)],
+            $milestones['S3']->id => ['reached_on' => $thisMonday],
+        ]);
     }
 
     /**

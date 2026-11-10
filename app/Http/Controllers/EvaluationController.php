@@ -8,11 +8,13 @@ use App\Enums\EvaluationStatus;
 use App\Http\Requests\SubmitEvaluationRequest;
 use App\Http\Requests\UpdateCalibrationRequest;
 use App\Http\Requests\UpdateDecisionRequest;
+use App\Http\Requests\UpdateProgressRequest;
 use App\Http\Requests\UpdateScoresRequest;
 use App\Models\Criterion;
 use App\Models\DailyCard;
 use App\Models\Evaluation;
 use App\Models\Intern;
+use App\Models\Milestone;
 use App\Models\Score;
 use App\Models\WeeklyCard;
 use App\Services\EvaluationResult;
@@ -21,6 +23,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
+use LogicException;
 
 /**
  * Die Bewertung eines Praktikanten: eine Übersicht und je Abschnitt eine Seite zum Ausfüllen.
@@ -137,6 +140,41 @@ class EvaluationController extends Controller
             'reviewFields' => WeeklyCard::REVIEW_FIELDS,
             'result' => $intern->evaluationResult(),
         ]);
+    }
+
+    /**
+     * Abschnitt Etappen (Kurzbogen, 08 S. 6 f.): An welchem Tag hat der Praktikant welche Etappe erreicht?
+     *
+     * Nur bei Zielgruppen mit Etappen, vorläufig Schülerpraktikum und Orientierung (O41).
+     */
+    public function editProgress(Intern $intern): View
+    {
+        Gate::authorize('evaluate', $intern);
+        $this->ensureProgressApplies($intern);
+
+        return $this->sectionView('evaluations.progress', $intern, [
+            'milestones' => $intern->internshipType->milestones,
+            'reachedOn' => $intern->evaluation?->milestones
+                ->mapWithKeys(fn (Milestone $milestone): array => [$milestone->id => $milestone->pivot->reached_on->format('Y-m-d')])
+                ->all() ?? [],
+        ]);
+    }
+
+    /**
+     * Speichert den Abschnitt Etappen. Ein leeres Feld heißt: nicht erreicht.
+     *
+     * Berechtigung und Eingaben hat UpdateProgressRequest schon geprüft. Zu tun:
+     * - nur bei Zielgruppen mit Etappen (ensureProgressApplies)
+     * - die Bewertung holen, gibt es noch keine, anlegen (evaluationFor)
+     * - die erreichten Etappen mit sync() speichern: [Etappe-id => ['reached_on' => Tag], …], nur die mit Datum.
+     *   sync() entfernt dabei, was nicht mehr in der Liste steht. So wird aus einem geleerten Feld „nicht erreicht“.
+     * - zurück zur Übersicht mit der Meldung „Etappen gespeichert.“ (backToOverview)
+     */
+    public function updateProgress(UpdateProgressRequest $request, Intern $intern): RedirectResponse
+    {
+        // Hinweis: $request->validated('milestones', []) gibt [Etappe-id => Tag oder null].
+        // filter() wirft die leeren raus, map() macht aus jedem Tag ['reached_on' => Tag].
+        throw new LogicException('Etappen speichern: noch nicht umgesetzt.');
     }
 
     /**
@@ -311,6 +349,14 @@ class EvaluationController extends Controller
     }
 
     /**
+     * Etappen gibt es nur bei Zielgruppen, für die welche angelegt sind (O41). Für alle anderen gibt es die Seite nicht.
+     */
+    private function ensureProgressApplies(Intern $intern): void
+    {
+        abort_if($intern->internshipType->milestones->isEmpty(), 404);
+    }
+
+    /**
      * Die Bewertung des Praktikanten. Gibt es noch keine, wird sie angelegt.
      */
     private function evaluationFor(Intern $intern): Evaluation
@@ -395,6 +441,20 @@ class EvaluationController extends Controller
         }
 
         return $status;
+    }
+
+    /**
+     * Stand des Abschnitts Etappen für die Übersicht, z. B. „3 von 7 erreicht, zuletzt S3 am 09.11.2026“.
+     * Ist noch keine erreicht: „0 von 7 erreicht“.
+     *
+     * Zu tun: hier zählen und den Text bauen. Dann in show() bei den sections nach der Belegkarte einen Abschnitt
+     * „Etappen“ mit diesem Stand und der Route interns.evaluation.progress einfügen, aber nur, wenn die Zielgruppe Etappen hat.
+     */
+    private function progressStatus(Intern $intern): string
+    {
+        // Hinweis: Wie viele es gibt, sagt $intern->internshipType->milestones, was erreicht ist, $intern->evaluation?->milestones.
+        // Die zuletzt erreichte ist die mit dem spätesten pivot->reached_on (sortBy, last).
+        throw new LogicException('Stand der Etappen: noch nicht umgesetzt.');
     }
 
     /**

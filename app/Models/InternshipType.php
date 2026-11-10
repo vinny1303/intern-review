@@ -41,4 +41,15 @@ class InternshipType extends Model
     {
         return $this->hasMany(Intern::class);
     }
+
+    /**
+     * Die Etappen aus dem Kurzbogen, nach S1, S2, … sortiert. Leer bei Zielgruppen ohne Etappen,
+     * dann gibt es für ihre Praktikanten keine Seite Etappen (O41).
+     *
+     * @return HasMany<Milestone, $this>
+     */
+    public function milestones(): HasMany
+    {
+        return $this->hasMany(Milestone::class)->orderBy('sort_order');
+    }
 }

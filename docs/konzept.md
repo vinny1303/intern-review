@@ -46,7 +46,7 @@ Das Blatt *Bewertungen* besteht aus den Blöcken: Kopfdaten, Belegkarte, Eichtei
 |---|---|
 | F1 | **Anmeldung** mit E-Mail und Passwort, ohne Registrierung und ohne E-Mail-Bestätigung |
 | F2 | **Praktikanten anlegen (Abteilungsleiter) und bearbeiten**: Name, Zielgruppe, von, bis, Aufgabe(n), Werkzeug, Betreuer. Die Dauer in Wochen wird aus von und bis berechnet (siehe Kapitel 5, Zeitraum; O38). |
-| F3 | **Bewertung erfassen**: Belegkarte, Eichteil, Einzelnoten (1–4 oder n.b.), Empfehlung, Begründung, Endabnahme. Die Bewertung kann schrittweise gefüllt werden, passend zum Ablauf über das Praktikum. |
+| F3 | **Bewertung erfassen**: Belegkarte, Eichteil, Einzelnoten (1–4 oder n.b.), Empfehlung, Begründung, Endabnahme. Bei Schülerpraktikum und Orientierung statt der Einzelnoten die erreichten Etappen (O41). Die Bewertung kann schrittweise gefüllt werden, passend zum Ablauf über das Praktikum. |
 | F4 | **Automatische Berechnung** aller abgeleiteten Werte (siehe Kapitel 5). Berechnete Werte können nicht von Hand überschrieben werden. |
 | F5 | **Abweichung kennzeichnen**, wenn die Empfehlung vom Vorschlag abweicht |
 | F6 | **Übersicht** als Ersatz für das Blatt *Matrix*: Nr, Name, von, bis, Zielgruppe, Dauer, Schnitt fachlich, sachlich und persönlich, Schwelle, Empfehlung, Belastbar?, Betreuer. Aufgabe(n) nicht, die steht in den Kopfdaten (O35). |
@@ -63,7 +63,7 @@ Diese Punkte gehören bewusst nicht zum Prototyp:
 - **Import der bestehenden Excel-Daten**, weil bisher kaum Daten vorhanden sind
 - **PDF-Export, Benachrichtigungen, Zeugniserstellung, Zeiterfassung**
 - **Produktivbetrieb und Hosting.** Der Prototyp läuft lokal.
-- **Der Kurzbogen für Schülerpraktikum und Orientierung** (erreichte Etappen, Fragen zur Beobachtung, Freitext), vorerst (O39). Eine Fortschrittsseite mit den Etappen ist als Idee aufgenommen (O41, O42). Beide Zielgruppen sind angelegt und rechnen ohne Noten. Beim **Praxissemester** folgt der Prüfblick aus PS2 später.
+- **Die Fragen zur Beobachtung aus dem Kurzbogen** für Schülerpraktikum und Orientierung (selbst getippt, nachgefragt, ausprobiert, KI-Nutzung), vorerst (O42). Vom Kurzbogen gibt es die erreichten Etappen (Seite Etappen, O41) und die drei Sätze Freitext (O39). Beide Zielgruppen sind angelegt und rechnen ohne Noten. Beim **Praxissemester** folgt der Prüfblick aus PS2 später.
 
 ### Mögliche Erweiterungen
 
@@ -172,6 +172,14 @@ Die Belegkarte hält Beobachtungen fest, während sie passieren. Am Ende wird au
 | SF | Fehler selbst gefunden, ohne Hinweis |
 | EI | ergänzt oder verbessert, ohne dass es dran stand |
 
+### Etappen (Schülerpraktikum und Orientierung)
+
+- Aus dem Kurzbogen (08, S. 6 f.): „Erreichte Etappen — ankreuzen, was fertig wurde“, S1 HTML-Tutorial durchgearbeitet bis S7 Kür begonnen. Die Etappen stammen aus dem Aufgabenkatalog des Schülerpraktikums (15).
+- Die Etappen sind **Daten je Zielgruppe** wie die Kriterien (F8), angelegt im Seeder. Die Orientierung hat vorläufig dieselben (O41). Eine Zielgruppe ohne Etappen hat keine Seite Etappen.
+- Auf der Seite **Etappen** trägt der Betreuer je Etappe den Tag ein, an dem sie fertig wurde. Leer heißt: noch nicht erreicht. Der Tag liegt im Praktikum und nicht in der Zukunft, wie bei der Tageskarte. Mit dem Tag lässt sich der Fortschritt verfolgen, der Kurzbogen hat nur Kreuze.
+- Auf der Übersicht steht z. B. „3 von 7 erreicht, zuletzt S3 am 09.11.2026“.
+- Die Etappen gehen in keine Rechnung ein. Bearbeiten darf sie wie die anderen Abschnitte nur der Betreuer, solange die Bewertung in Arbeit ist.
+
 ### Eichteil und Prüfblick
 
 - Es gibt drei eingebaute Fehler: offensichtlich, Sonderfall, unsinnige Logik. Für jeden wird erfasst, ob er gefunden wurde (ja/nein).
@@ -236,11 +244,13 @@ Das vollständige Diagramm (Krähenfuß-Notation) liegt in [`datenmodell.drawio`
 |---|---|---|
 | **BENUTZER** | Name, E-Mail | gehört zu genau 1 Abteilung, betreut 0..n Praktikanten, leitet 0..1 Abteilung |
 | **ABTEILUNG** | Name, Leiter (eindeutig) | hat 1..n Mitglieder |
-| **ZIELGRUPPE** | Name, wird benotet?, Schwellenregel, n.b.-Grenze je Bereich, Eichteil?, Reviewbefunde?, Mindestzahl Wochenkarten | ordnet 0..n Praktikanten ein |
+| **ZIELGRUPPE** | Name, wird benotet?, Schwellenregel, n.b.-Grenze je Bereich, Eichteil?, Reviewbefunde?, Mindestzahl Wochenkarten | ordnet 0..n Praktikanten ein, hat 0..n Etappen |
 | **PRAKTIKANT** | Kopfdaten mit von und bis, die Dauer wird daraus berechnet | hat 1 Betreuer und 1 Zielgruppe, erhält 0..1 Bewertung |
-| **BEWERTUNG** | Eichteil, Entscheidung, abgeleitete Werte (darunter die Belegkarte) | gehört zu genau 1 Praktikanten, enthält 0..n Einzelnoten, 0..n Tageskarten und 0..n Wochenkarten |
+| **BEWERTUNG** | Eichteil, Entscheidung, abgeleitete Werte (darunter die Belegkarte) | gehört zu genau 1 Praktikanten, enthält 0..n Einzelnoten, 0..n Tageskarten, 0..n Wochenkarten und 0..n erreichte Etappen |
 | **KRITERIUM** | Bereich, Bezeichnung, Reihenfolge, berechnet?, aktiv | wird in 0..n Einzelnoten bewertet |
 | **EINZELNOTE** | Note 1–4 oder n.b. | je Bewertung und Kriterium höchstens einmal |
+| **ETAPPE** | Kürzel (S1–S7), Bezeichnung, Reihenfolge | gehört zu genau 1 Zielgruppe, wird in 0..n Bewertungen erreicht |
+| **ERREICHTE ETAPPE** | Tag, an dem die Etappe erreicht wurde | je Bewertung und Etappe höchstens einmal. Keine Zeile heißt: nicht erreicht |
 | **TAGESKARTE** | Tag (T1–T10), Datum, Anzahl NF, TE, AN, KO, SF, EI, ein Satz | gehört zu genau 1 Bewertung, je Tag höchstens einmal |
 | **WOCHENKARTE** | Woche (ab W3), je Kürzel 0 bis 5 Tage, ein bis zwei Sätze, beim Praxissemester Tickets und Reviewbefunde | gehört zu genau 1 Bewertung, je Woche höchstens einmal |
 
@@ -259,6 +269,8 @@ Der Code ist durchgehend englisch benannt (Laravel-Konvention): Tabellen, Spalte
 | BEWERTUNG | `evaluations` | Eichteil: `found_error_obvious`, `found_error_edge_case`, `found_error_illogical` · Entscheidung: `recommendation`, `justification`, `final_review_date` (Endabnahme) · Ablauf: `status`, `submitted_at` (abgeschlossen am) |
 | KRITERIUM | `criteria` | `area`, `name`, `sort_order`, `is_calculated`, `based_on_observations` (Note kommt aus der Belegkarte, O20), `observation_field` (zugehöriges Kürzel der Tageskarte, wird angezeigt), `active` |
 | EINZELNOTE | `scores` | `grade`, `not_observed` |
+| ETAPPE | `milestones` | `internship_type_id` (Zielgruppe), `code` (S1, S2, …), `name`, `sort_order`. Eindeutig: (Zielgruppe, Kürzel) |
+| ERREICHTE ETAPPE | `evaluation_milestone` | `evaluation_id`, `milestone_id`, `reached_on` (erreicht am). Schlüssel: (Bewertung, Etappe) |
 | TAGESKARTE | `daily_cards` | `observed_on` (Datum, daraus die Nummer T1, T2, …), `asked_unprompted_count` (NF), `self_tested_count` (TE), `needed_push_count` (AN), `talked_to_colleagues_count` (KO), `found_own_errors_count` (SF), `extra_initiative_count` (EI), `note` (was aufgefallen ist) |
 | WOCHENKARTE | `weekly_cards` | `week` (3 heißt W3), die sechs Kürzel wie bei der Tageskarte, aber 0 bis 5 Tage, `note`, `closed_tickets_count` (Tickets), `review_f_count` bis `review_w_count` (Reviewbefunde F, T, A, D, S, W). Eindeutig: (Bogen, Woche) |
 
@@ -357,8 +369,8 @@ Wegen der späteren Integration in die Plattform gilt:
 | O38 | Dauer und von/bis werden getrennt gewählt. Das wird vor allem beim Bearbeiten umständlich, besonders wenn es schon Karten gibt. | entschieden (09.11.): Die Dauer wird bei keiner Zielgruppe mehr gewählt. Eingetragen und gespeichert werden nur von und bis, die Dauer in Wochen wird für die Anzeige berechnet (angefangene Wochen), ebenso die Höchstzahl der Tageskarten und die Wochen mit Wochenkarte. Keine Mindestdauer, höchstens sechs Monate (O36). Die Tabelle der Dauern und `requires_end_date` sind entfallen. Beim Bearbeiten prüft die Anwendung weiter, dass vorhandene Tages- und Wochenkarten in den neuen Zeitraum passen (F2). So umgesetzt |
 | O39 | Schülerpraktikum und Orientierung: Laut 08 (S. 6 f.) und 10 (Nachtrag 28.09.) gibt es dort keine Noten und **keine Empfehlung**. Stattdessen gibt es einen Kurzbogen: erreichte Etappen S1 bis S7, AN, KO und NF aus der Belegkarte, drei Fragen zur Beobachtung und drei Sätze Freitext. Die Anwendung verlangt zum Abschließen bei jeder Zielgruppe Empfehlung und Begründung. Soll die Empfehlung bei Zielgruppen ohne Noten entfallen? Und soll der Kurzbogen in die Anwendung? | entschieden (04.11., nach 08 und 10): Bei Zielgruppen ohne Noten gibt es keine Empfehlung. Statt der Begründung trägt der Betreuer die Beobachtung ein, drei Sätze wie im Kurzbogen, zum Abschließen Pflicht. Den übrigen Kurzbogen (Etappen S1 bis S7, Fragen zur Beobachtung) bildet der Prototyp vorerst nicht ab (Kapitel 3). So umgesetzt. Idee dazu (10.11.): eine Fortschrittsseite mit den Etappen, siehe O41 und O42 |
 | O40 | Wochenkarte: 09 sagt „je Woche gezählt statt je Tag“. Wie wird gezählt, nachdem die Tageskarte nur noch Häkchen hat (O15)? Und wer bekommt Tickets und Reviewbefunde? | entschieden (05.11.): je Kürzel die Zahl der Tage der Woche, 0 bis 5. Tickets und Reviewbefunde vorläufig nur beim Praxissemester, wie in 09. So umgesetzt. Am 10.11. bestätigt: kein Raster mit einer Zeile je Wochentag und Häkchen. Die Wochenkarte gibt es, weil eine Karte je Tag über viele Wochen „aus dem Gedächtnis nachgeschrieben“ wird, gefüllt wird sie im Wochengespräch am Freitag, „je Woche gezählt statt je Tag“ (09, S. 3) |
-| O41 | Idee (10.11.): Für Zielgruppen ohne Noten eine Fortschrittsseite, auf der der Betreuer die erreichten Etappen abhakt (Kurzbogen, 08 S. 6 f.: S1 HTML-Tutorial bis S7 Kür begonnen). Gilt die Seite auch für die Orientierung? Die Etappen S1 bis S7 stammen aus dem Aufgabenkatalog des Schülerpraktikums (15). Die Orientierung hat einen eigenen Fahrplan (29), beide Dokumente liegen nicht vor. Laut 10 (Nachtrag 28.09.) verhält sie sich „genau wie das Schülerpraktikum: Kurzbogen“. Gelten dieselben Etappen oder andere? | offen, Frage an den Betreuer. Geplant ist, die Etappen als Daten je Zielgruppe anzulegen wie die Kriterien (F8). Dann sind gleiche und eigene Etappen möglich, ohne den Code zu ändern. Kür, erst nach dem README (Roadmap 16) |
-| O42 | Kommt der ganze Kurzbogen in die Anwendung oder nur der Fortschrittsteil (die Etappen)? Zum ganzen Bogen gehören noch AN, KO und NF aus der Belegkarte, vier Fragen zur Beobachtung (selbst getippt, nachgefragt, ausprobiert, KI-Nutzung) und drei Sätze Freitext. | offen, Frage an den Betreuer. Die drei Sätze gibt es seit O39 schon, AN, KO und NF rechnet die Anwendung schon aus. Vorschlag: zuerst nur die Etappen, die Fragen zur Beobachtung später |
+| O41 | Idee (10.11.): Für Zielgruppen ohne Noten eine Fortschrittsseite, auf der der Betreuer die erreichten Etappen abhakt (Kurzbogen, 08 S. 6 f.: S1 HTML-Tutorial bis S7 Kür begonnen). Gilt die Seite auch für die Orientierung? Die Etappen S1 bis S7 stammen aus dem Aufgabenkatalog des Schülerpraktikums (15). Die Orientierung hat einen eigenen Fahrplan (29), beide Dokumente liegen nicht vor. Laut 10 (Nachtrag 28.09.) verhält sie sich „genau wie das Schülerpraktikum: Kurzbogen“. Gelten dieselben Etappen oder andere? | offen, Frage an den Betreuer. Vorläufig gebaut (10.11.): Die Etappen sind Daten je Zielgruppe wie die Kriterien (F8), die Orientierung hat dieselben S1 bis S7. Andere Etappen für die Orientierung wären nur andere Zeilen im Seeder (Kapitel 5, Etappen) |
+| O42 | Kommt der ganze Kurzbogen in die Anwendung oder nur der Fortschrittsteil (die Etappen)? Zum ganzen Bogen gehören noch AN, KO und NF aus der Belegkarte, vier Fragen zur Beobachtung (selbst getippt, nachgefragt, ausprobiert, KI-Nutzung) und drei Sätze Freitext. | offen, Frage an den Betreuer. Die drei Sätze gibt es seit O39 schon, AN, KO und NF rechnet die Anwendung schon aus. Vorläufig gebaut (10.11.): nur die Etappen, je Etappe mit dem Tag, an dem sie erreicht wurde. Die Fragen zur Beobachtung später |
 
 O13 und O14 sind nicht mehr vergeben (am 26.10. gestrichen). O8, O9, O10 und O12 sind am 28.10. gestrichen, sie werden nicht mehr gebraucht. O34 ist am 09.11. gestrichen, die Frage ist mit O18, O23 und O40 beantwortet. Nummern werden nie neu vergeben, damit Verweise im Code und im Arbeitsjournal stimmen.
 
