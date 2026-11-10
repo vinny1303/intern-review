@@ -452,9 +452,9 @@ class EvaluationController extends Controller
      */
     private function progressStatus(Intern $intern): string
     {
-        // Hinweis: Wie viele es gibt, sagt $intern->internshipType->milestones, was erreicht ist, $intern->evaluation?->milestones.
-        // Die zuletzt erreichte ist die mit dem spätesten pivot->reached_on (sortBy, last).
-        throw new LogicException('Stand der Etappen: noch nicht umgesetzt.');
+        $reached = $intern->evaluation?->milestones->count() ?? 0;
+
+        return "{$reached} von {$intern->internshipType->milestones->count()}";
     }
 
     /**

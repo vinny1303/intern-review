@@ -7,7 +7,6 @@ use Illuminate\Auth\Access\Response;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
-use LogicException;
 
 /**
  * Speichern des Abschnitts Etappen (Kurzbogen, 08 S. 6 f.).
@@ -40,9 +39,13 @@ class UpdateProgressRequest extends FormRequest
      */
     public function rules(): array
     {
-        // Hinweis: Die Regel 'array:1,2,3' lässt nur diese Schlüssel zu. Die ids der Etappen gibt
-        // $this->intern()->internshipType->milestones->pluck('id'). Für jedes Feld im Array steht der Schlüssel 'milestones.*'.
-        throw new LogicException('Regeln für die Etappen: noch nicht umgesetzt.');
+        return [
+            'milestones' => ['array:'.$this->intern()->internshipType->milestones->pluck('id')->join(',')],
+            'milestones.*' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:'.$this->intern()->start_date,
+                'before_or_equal:'.$this->intern()->end_date,
+                'before:tomorrow',
+            ],
+        ];
     }
 
     /**
