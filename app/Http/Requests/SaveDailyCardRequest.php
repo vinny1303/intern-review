@@ -33,7 +33,8 @@ class SaveDailyCardRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
-        foreach (array_keys(DailyCard::COUNT_FIELDS) as $field) {
+        $countFields = $this->intern->internshipType->observationFields();
+        foreach (array_keys($countFields) as $field) {
             if ($this->input($field) === null) {
                 $this->merge([$field => 0]);
             }
@@ -54,6 +55,8 @@ class SaveDailyCardRequest extends FormRequest
     public function rules(): array
     {
         $intern = $this->intern();
+        $observationFields = array_keys($intern->internshipType->observationFields());
+        $otherFields = array_diff(array_keys(DailyCard::COUNT_FIELDS), $observationFields);
 
         return [
             'observed_on' => [
@@ -63,7 +66,8 @@ class SaveDailyCardRequest extends FormRequest
                 'before_or_equal:'.$intern->lastDailyCardDay()->toDateString(),
                 'before:tomorrow',
             ],
-            ...array_fill_keys(array_keys(DailyCard::COUNT_FIELDS), ['in:0,1']),
+            ...array_fill_keys($observationFields, ['in:0,1']),
+            ...array_fill_keys($otherFields, ['prohibited']),
             'note' => ['nullable', 'string', 'max:500'],
         ];
     }

@@ -15,13 +15,15 @@
 <dd>
     {{ $result->observationDays() }}
     {{-- Bis dahin zählen die Noten aus der Belegkarte als n.b. (O20) --}}
-    @unless ($result->isObservationCountReliable())
+    {{-- ohne Noten gibt es nichts, was n.b werden könnte --}}
+    @if ($intern->internshipType->is_graded && (! $result->isObservationCountReliable()))
         <span class="ml-2 bg-yellow-50 px-1.5 py-0.5 text-yellow-900">
             Auszählung nicht belastbar, mindestens {{ $requirement }} nötig
         </span>
-    @endunless
+    @endif
 </dd>
 
+@if (array_key_exists("self_tested_count", $intern->internshipType->observationFields()))
 <dt class="font-semibold">TE-Anteil</dt>
 <dd>
     @if ($selfTestedShare === null)
@@ -30,6 +32,7 @@
         {{ number_format($selfTestedShare * 100, 0, ',', '.') }} %
     @endif
 </dd>
+@endif
 
 <dt class="font-semibold">AN je Tag</dt>
 <dd>

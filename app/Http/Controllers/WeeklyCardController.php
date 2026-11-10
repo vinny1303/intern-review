@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\SaveWeeklyCardRequest;
-use App\Models\DailyCard;
 use App\Models\Intern;
 use App\Models\WeeklyCard;
 use Illuminate\Http\RedirectResponse;
@@ -85,11 +84,13 @@ class WeeklyCardController extends Controller
     {
         $intern->load('internshipType');
 
+        $countFields = $intern->internshipType->observationFields();
+
         return view('weekly-cards.form', [
             'intern' => $intern,
             'weeklyCard' => $weeklyCard,
             'weeks' => $this->selectableWeeks($intern, $weeklyCard),
-            'countFields' => DailyCard::COUNT_FIELDS,
+            'countFields' => $countFields,
             'reviewFields' => WeeklyCard::REVIEW_FIELDS,
         ]);
     }

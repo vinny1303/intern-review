@@ -52,4 +52,15 @@ class InternshipType extends Model
     {
         return $this->hasMany(Milestone::class)->orderBy('sort_order');
     }
+
+    public function observationFields(): array
+    {
+        if ($this->is_graded) {
+            return DailyCard::COUNT_FIELDS;
+        }
+
+        return collect(DailyCard::COUNT_FIELDS)
+            ->filter(fn (array $countField): bool => in_array($countField['code'], ['NF', 'AN', 'KO'], true))
+            ->all();
+    }
 }

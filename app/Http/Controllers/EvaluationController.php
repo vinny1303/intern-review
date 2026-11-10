@@ -11,7 +11,6 @@ use App\Http\Requests\UpdateDecisionRequest;
 use App\Http\Requests\UpdateProgressRequest;
 use App\Http\Requests\UpdateScoresRequest;
 use App\Models\Criterion;
-use App\Models\DailyCard;
 use App\Models\Evaluation;
 use App\Models\Intern;
 use App\Models\Milestone;
@@ -131,6 +130,7 @@ class EvaluationController extends Controller
         $intern->load(['evaluation.dailyCards', 'evaluation.weeklyCards']);
         $weeklyCards = $intern->evaluation?->weeklyCards ?? collect();
         $weeklyCardWeeks = $intern->weeklyCardWeeks();
+        $countFields = $intern->internshipType->observationFields();
 
         return $this->sectionView('evaluations.observations', $intern, [
             'dailyCards' => $intern->evaluation?->dailyCards ?? collect(),
@@ -139,7 +139,7 @@ class EvaluationController extends Controller
             'weeklyCardWeeks' => $weeklyCardWeeks,
             // die erste Woche ab W3 ohne Karte, null wenn alle da sind
             'nextFreeWeek' => collect($weeklyCardWeeks)->diff($weeklyCards->pluck('week'))->first(),
-            'countFields' => DailyCard::COUNT_FIELDS,
+            'countFields' => $countFields,
             'reviewFields' => WeeklyCard::REVIEW_FIELDS,
             'result' => $intern->evaluationResult(),
         ]);

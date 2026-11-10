@@ -35,7 +35,9 @@ class SaveWeeklyCardRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
-        foreach (array_keys(DailyCard::COUNT_FIELDS) as $field) {
+        $countFields = $this->intern->internshipType->observationFields();
+
+        foreach (array_keys($countFields) as $field) {
             if ($this->input($field) === null) {
                 $this->merge([$field => 0]);
             }
@@ -56,10 +58,13 @@ class SaveWeeklyCardRequest extends FormRequest
         $projectFieldRules = $intern->internshipType->has_review_findings
             ? ['nullable', 'integer', 'between:0,999']
             : ['prohibited'];
+        $observationFields = array_keys($intern->internshipType->observationFields());
+        $otherFields = array_diff(array_keys($intern->internshipType->observationFields()), $observationFields);
 
         return [
             'week' => ['required', 'integer', Rule::in($intern->weeklyCardWeeks())],
-            ...array_fill_keys(array_keys(DailyCard::COUNT_FIELDS), ['integer', 'between:0,'.WeeklyCard::MAX_DAYS_PER_WEEK]),
+            ...array_fill_keys($observationFields, ["integer", "between:0".WeeklyCard::MAX_DAYS_PER_WEEK]),
+            ...array_fill_keys($otherFields, ["prohibited"]),
             'note' => ['nullable', 'string', 'max:500'],
             'closed_tickets_count' => $projectFieldRules,
             ...array_fill_keys(array_keys(WeeklyCard::REVIEW_FIELDS), $projectFieldRules),

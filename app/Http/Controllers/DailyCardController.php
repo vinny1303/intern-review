@@ -85,10 +85,12 @@ class DailyCardController extends Controller
     {
         $intern->load(['internshipType']);
 
+        $countFields = $intern->internshipType->observationFields();
+
         return view('daily-cards.form', [
             'intern' => $intern,
             'dailyCard' => $dailyCard,
-            'countFields' => DailyCard::COUNT_FIELDS,
+            'countFields' => $countFields,
         ]);
     }
 
