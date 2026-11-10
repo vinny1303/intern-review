@@ -63,7 +63,7 @@ class SaveWeeklyCardRequest extends FormRequest
 
         return [
             'week' => ['required', 'integer', Rule::in($intern->weeklyCardWeeks())],
-            ...array_fill_keys($observationFields, ["integer", "between:0".WeeklyCard::MAX_DAYS_PER_WEEK]),
+            ...array_fill_keys($observationFields, ["integer", "between:0,".WeeklyCard::MAX_DAYS_PER_WEEK]),
             ...array_fill_keys($otherFields, ["prohibited"]),
             'note' => ['nullable', 'string', 'max:500'],
             'closed_tickets_count' => $projectFieldRules,
@@ -125,6 +125,7 @@ class SaveWeeklyCardRequest extends FormRequest
             '*.integer' => 'Bitte eine ganze Zahl eintragen.',
             '*.between' => "Je Kürzel höchstens an {$maxDays} Tagen der Woche, also 0 bis {$maxDays}.",
             'note.max' => 'Der Text darf höchstens 500 Zeichen lang sein.',
+            "*.prohibited" => "Dieses Kürzel gibt es bei dieser Zielgruppe nicht.",
         ];
 
         // Tickets und Reviewbefunde haben eigene Meldungen. Genaue Schlüssel gehen vor denen mit *.
