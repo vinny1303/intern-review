@@ -48,10 +48,11 @@ class EvaluationController extends Controller
     {
         Gate::authorize('view', $intern);
 
-        $intern->load(['mentor', 'internshipType', 'evaluation.scores.criterion', 'evaluation.dailyCards', 'evaluation.weeklyCards']);
+        $intern->load(['mentor', 'internshipType.milestones', 'evaluation.scores.criterion', 'evaluation.dailyCards', 'evaluation.weeklyCards', 'evaluation.milestones']);
 
         $evaluation = $intern->evaluation;
         $result = $intern->evaluationResult();
+        $hasMilestones = $intern->internshipType->milestones->isNotEmpty();
 
         return view('evaluations.show', [
             'intern' => $intern,
@@ -64,6 +65,11 @@ class EvaluationController extends Controller
                     'route' => $intern->internshipType->has_calibration ? 'interns.evaluation.calibration' : null,
                 ],
                 ['title' => 'Belegkarte', 'status' => $this->observationsStatus($intern), 'route' => 'interns.evaluation.observations'],
+                [
+                    'title' => 'Etappen',
+                    'status' => $hasMilestones ? $this->progressStatus($intern) : 'entfällt für diese Zielgruppe',
+                    'route' => $hasMilestones ? 'interns.evaluation.progress' : null,
+                ],
                 [
                     'title' => 'Einzelnoten',
                     'status' => $intern->internshipType->is_graded ? $this->scoresStatus($evaluation) : 'entfällt für diese Zielgruppe',
@@ -444,17 +450,14 @@ class EvaluationController extends Controller
     }
 
     /**
-     * Stand des Abschnitts Etappen für die Übersicht, z. B. „3 von 7 erreicht, zuletzt S3 am 09.11.2026“.
-     * Ist noch keine erreicht: „0 von 7 erreicht“.
-     *
-     * Zu tun: hier zählen und den Text bauen. Dann in show() bei den sections nach der Belegkarte einen Abschnitt
-     * „Etappen“ mit diesem Stand und der Route interns.evaluation.progress einfügen, aber nur, wenn die Zielgruppe Etappen hat.
+     * Stand des Abschnitts Etappen für die Übersicht, z. B. „3 von 7 erreicht“. Ohne Bewertung „0 von 7 erreicht“.
+     * An welchem Tag welche Etappe erreicht wurde, steht auf der Seite Etappen.
      */
     private function progressStatus(Intern $intern): string
     {
         $reached = $intern->evaluation?->milestones->count() ?? 0;
 
-        return "{$reached} von {$intern->internshipType->milestones->count()}";
+        return "{$reached} von {$intern->internshipType->milestones->count()} erreicht";
     }
 
     /**

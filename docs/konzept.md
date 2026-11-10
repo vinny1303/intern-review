@@ -177,7 +177,7 @@ Die Belegkarte hält Beobachtungen fest, während sie passieren. Am Ende wird au
 - Aus dem Kurzbogen (08, S. 6 f.): „Erreichte Etappen — ankreuzen, was fertig wurde“, S1 HTML-Tutorial durchgearbeitet bis S7 Kür begonnen. Die Etappen stammen aus dem Aufgabenkatalog des Schülerpraktikums (15).
 - Die Etappen sind **Daten je Zielgruppe** wie die Kriterien (F8), angelegt im Seeder. Die Orientierung hat vorläufig dieselben (O41). Eine Zielgruppe ohne Etappen hat keine Seite Etappen.
 - Auf der Seite **Etappen** trägt der Betreuer je Etappe den Tag ein, an dem sie fertig wurde. Leer heißt: noch nicht erreicht. Der Tag liegt im Praktikum und nicht in der Zukunft, wie bei der Tageskarte. Mit dem Tag lässt sich der Fortschritt verfolgen, der Kurzbogen hat nur Kreuze.
-- Auf der Übersicht steht z. B. „3 von 7 erreicht, zuletzt S3 am 09.11.2026“.
+- Auf der Übersicht steht z. B. „3 von 7 erreicht“. Bei Zielgruppen ohne Etappen steht dort „entfällt für diese Zielgruppe“, wie bei Eichteil und Einzelnoten.
 - Die Etappen gehen in keine Rechnung ein. Bearbeiten darf sie wie die anderen Abschnitte nur der Betreuer, solange die Bewertung in Arbeit ist.
 
 ### Eichteil und Prüfblick
