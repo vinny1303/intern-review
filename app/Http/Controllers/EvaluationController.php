@@ -23,7 +23,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
-use LogicException;
 
 /**
  * Die Bewertung eines Praktikanten: eine Übersicht und je Abschnitt eine Seite zum Ausfüllen.
@@ -178,9 +177,16 @@ class EvaluationController extends Controller
      */
     public function updateProgress(UpdateProgressRequest $request, Intern $intern): RedirectResponse
     {
-        // Hinweis: $request->validated('milestones', []) gibt [Etappe-id => Tag oder null].
-        // filter() wirft die leeren raus, map() macht aus jedem Tag ['reached_on' => Tag].
-        throw new LogicException('Etappen speichern: noch nicht umgesetzt.');
+        $intern->internshipType->ensureProgressApplies();
+
+        $reached = collect($request->validated('milestones', []))
+            ->filter()
+            ->map(fn (string $date): array => ['reached_on' => $date])
+            ->all();
+
+        $this->evaluationFor($intern)->milestones()->sync($reached);
+
+        return $this->backToOverview($intern, 'Etappen gespeichert.');
     }
 
     /**
