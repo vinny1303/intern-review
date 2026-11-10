@@ -177,7 +177,7 @@ class EvaluationController extends Controller
      */
     public function updateProgress(UpdateProgressRequest $request, Intern $intern): RedirectResponse
     {
-        $intern->internshipType->ensureProgressApplies();
+        $this->ensureProgressApplies($intern);
 
         $reached = collect($request->validated('milestones', []))
             ->filter()

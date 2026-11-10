@@ -41,7 +41,10 @@ class UpdateProgressRequest extends FormRequest
     {
         return [
             'milestones' => ['array:'.$this->intern()->internshipType->milestones->pluck('id')->join(',')],
-            'milestones.*' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:'.$this->intern()->start_date,
+            'milestones.*' => [
+                'nullable',
+                'date_format:Y-m-d',
+                'after_or_equal:'.$this->intern()->start_date,
                 'before_or_equal:'.$this->intern()->end_date,
                 'before:tomorrow',
             ],
