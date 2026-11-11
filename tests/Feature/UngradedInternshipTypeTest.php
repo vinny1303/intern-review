@@ -177,7 +177,7 @@ it('zeigt auf der Übersicht, wie viele Fragen des Kurzbogens beantwortet sind u
     $this->actingAs($this->mentor)
         ->get(route('interns.evaluation.show', $this->intern))
         ->assertSee('4 von 4 Fragen beantwortet · Beobachtung eingetragen');
-})->todo();
+});
 
 it('zeigt Kurzbogen und Beobachtung auf der Übersicht erst nach dem Abschließen, und auch nach dem Freigeben', function () {
     $evaluation = Evaluation::factory()->for($this->intern)->withShortForm()->create();

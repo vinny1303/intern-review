@@ -506,7 +506,9 @@ class EvaluationController extends Controller
     /**
      * Stand der Entscheidung, z. B. „Empfehlung: weiterverfolgen · Endabnahme am 25.09.2026“.
      *
-     * Ohne Noten gibt es keine Empfehlung (O39). Dann zählt, ob die Beobachtung eingetragen ist.
+     * Ohne Noten gibt es keine Empfehlung (O39). Dann steht dort, wie viele Fragen des Kurzbogens beantwortet sind
+     * und ob die Beobachtung eingetragen ist, z. B. „2 von 4 Fragen beantwortet · Beobachtung eingetragen“ (O42).
+     * Die Fragen stehen in Evaluation::SHORT_FORM_QUESTIONS, eine neue zählt dort eingetragen von selbst mit.
      */
     private function decisionStatus(Intern $intern): string
     {
@@ -514,7 +516,7 @@ class EvaluationController extends Controller
         $isGraded = $intern->internshipType->is_graded;
 
         $answered = 0;
-        // nur null bedeutet nicht beantwortet, auch ein "nein" zählt als beantwortet
+        // nur null bedeutet nicht beantwortet, auch ein „nein“ (false) zählt als beantwortet
         foreach (Evaluation::SHORT_FORM_QUESTIONS as $field) {
             if ($evaluation?->$field !== null) {
                 $answered++;

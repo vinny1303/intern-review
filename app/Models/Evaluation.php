@@ -32,13 +32,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class Evaluation extends Model
 {
-    /**
-     * Die Fragen des Kurzbogens bei Zielgruppen ohne Noten (08, S. 6 f.; O42), ohne „umgeschwenkt auf“.
-     */
-    public const SHORT_FORM_QUESTIONS = ['self_typing', 'asked_when_stuck', 'tried_beyond_task', 'ai_use_detected'];
-
     /** @use HasFactory<EvaluationFactory> */
     use HasFactory;
+
+    /**
+     * Die Fragen des Kurzbogens bei Zielgruppen ohne Noten (08, S. 6 f.; O42), ohne „umgeschwenkt auf“.
+     * Danach zählt die Übersicht, wie viele beantwortet sind (EvaluationController::decisionStatus).
+     */
+    public const SHORT_FORM_QUESTIONS = ['self_typing', 'asked_when_stuck', 'tried_beyond_task', 'ai_use_detected'];
 
     /**
      * Startwert, passend zur Datenbank: Eine neue Bewertung ist in Arbeit.
