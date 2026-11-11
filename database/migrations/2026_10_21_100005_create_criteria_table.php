@@ -16,15 +16,15 @@ return new class extends Migration
             $table->enum('area', ['technical', 'work_habits', 'personal']);
             $table->string('name');
             $table->unsignedTinyInteger('sort_order');
-            // true für Prüfblick: die Note wird aus Eichteil errechnet
+            // true beim Prüfblick: die Note wird aus dem Eichteil berechnet, eine gespeicherte Einzelnote überschreibt sie
             $table->boolean('is_calculated')->default(false);
-            // true, wenn die Note aus der Belegkarte kommt (09, S. 2). Unter 4 Beobachtungstagen zählt sie als n.b. (O20)
+            // true, wenn die Note aus der Belegkarte kommt (09, S. 2). Ist die Auszählung nicht belastbar, zählt sie als n.b. (O20)
             $table->boolean('based_on_observations')->default(false);
-            // Kürzel der Belegkarte, das zur Note gehört, als Spalte der Tageskarte (z. B. extra_initiative_count für EI).
+            // Kürzel der Belegkarte, das zur Note gehört, als Spalte der Tages- und Wochenkarte (z. B. extra_initiative_count für EI).
             // Steht auf der Seite Einzelnoten neben dem Kriterium, wie die Spalte „Quelle“ in der Maske (08). Sonst leer
             $table->string('observation_field')->nullable();
 
-            // Kriterien werden deaktiviert, nicht gelösch, alte Evaluationen bleiben vollständig
+            // Kriterien werden deaktiviert, nicht gelöscht, damit alte Bewertungen vollständig bleiben
             $table->boolean('active')->default(true);
             $table->timestamps();
 

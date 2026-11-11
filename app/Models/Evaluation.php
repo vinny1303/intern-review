@@ -67,7 +67,7 @@ class Evaluation extends Model
     }
 
     /**
-     * Ist die Bewertung abgeschlossen (zur Prüfung oder freigegeben)? Dann darf der Betreuer nichts mehr ändern.
+     * Ist die Bewertung abgeschlossen (zur Prüfung oder freigegeben)? Dann darf der Betreuer nichts mehr ändern (O26).
      */
     public function isLocked(): bool
     {

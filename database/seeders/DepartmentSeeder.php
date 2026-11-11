@@ -11,7 +11,7 @@ class DepartmentSeeder extends Seeder
     /**
      * Testdaten: zwei Abteilungen mit je einem Abteilungsleiter und Betreuern.
      *
-     * Alle melden sich mit dem Passwort "password" an.
+     * Alle melden sich mit dem Passwort „password“ an.
      */
     public function run(): void
     {

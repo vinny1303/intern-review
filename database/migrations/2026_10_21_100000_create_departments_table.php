@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('name')->unique();
 
-            // Unique: Nutzer leitet maximal eine Abteilung
+            // unique: ein Nutzer leitet höchstens eine Abteilung
             $table->foreignId('head_id')->unique()->constrained('users')->restrictOnDelete();
             $table->timestamps();
         });

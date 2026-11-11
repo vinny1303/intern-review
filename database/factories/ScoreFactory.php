@@ -28,7 +28,7 @@ class ScoreFactory extends Factory
     }
 
     /**
-     * Kriterium nicht beobachtet ("n.b."): keine Note.
+     * Kriterium nicht beobachtet („n.b.“): keine Note.
      */
     public function notObserved(): static
     {

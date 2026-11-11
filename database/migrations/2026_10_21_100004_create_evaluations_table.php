@@ -9,10 +9,10 @@ return new class extends Migration
     /**
      * Run the migrations.
      *
-     * abgeleitete Werte (Durchschnitt, Schwelle, Empfehlung) werden berechnet, nicht hinterlegt
-     * die Belegkarte steht in den Tageskarten (daily_cards), ihre Summen werden ebenfalls berechnet
-     * Eichteil und Entscheidung sind nullable, weil leer dort "noch offen" bedeutet
-     * und die Evaluation Stück für Stück ausgefüllt wird
+     * Abgeleitete Werte (Schnitte, Belastbar?, Schwelle, Vorschlag) werden berechnet, nicht gespeichert.
+     * Die Belegkarte steht in den Tages- und Wochenkarten (daily_cards, weekly_cards), ihre Summen werden ebenfalls berechnet.
+     * Eichteil, Entscheidung und Kurzbogen sind nullable, weil leer dort „noch offen“ bedeutet
+     * und die Bewertung Stück für Stück ausgefüllt wird.
      */
     public function up(): void
     {

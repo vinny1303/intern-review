@@ -28,7 +28,7 @@ class DailyCard extends Model
      * Die sechs Kürzel mit Bedeutung, in der Reihenfolge der Belegkarte.
      *
      * Jedes Kürzel wird je Tag nur angekreuzt, nicht gezählt (O15): 1 heißt „kam an diesem Tag vor“, 0 heißt nein.
-     * Die Spalten heißen weiter *_count, sie zählen die Kreuze des Tages, also 0 oder 1. Damit ist die Summe
+     * Die Spalten heißen *_count und zählen die Kreuze des Tages, also 0 oder 1. Damit ist die Summe
      * eines Kürzels über alle Karten die Zahl der Tage, an denen es vorkam.
      *
      * @var array<string, array{code: string, meaning: string}>
@@ -78,8 +78,8 @@ class DailyCard extends Model
      * Die Nummer der Karte, T1, T2, …: die wievielte Karte des Bogens, nach Datum sortiert (O31).
      *
      * Gespeichert wird sie nicht. Trägt der Betreuer einen früheren Tag nach, rücken die späteren
-     * Karten einfach eine Nummer weiter. In Listen reicht die Zeilennummer, hier wird für eine
-     * einzelne Karte gezählt, wie viele Karten bis zu ihrem Datum da sind.
+     * Karten eine Nummer weiter. Das Zählen bis zum eigenen Datum geht, weil jedes Datum je Bogen
+     * nur einmal vorkommt. In Listen reicht die Zeilennummer.
      */
     public function dayNumber(): int
     {

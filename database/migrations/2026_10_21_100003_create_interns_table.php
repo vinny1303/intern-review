@@ -15,13 +15,13 @@ return new class extends Migration
             $table->id();
             $table->string('first_name');
             $table->string('last_name');
+            // von und bis werden bei allen Zielgruppen eingetragen, die Dauer in Wochen wird daraus berechnet (O38)
             $table->date('start_date');
-            // immer gespeichert
             $table->date('end_date');
             $table->text('tasks')->nullable();
             $table->string('tool')->nullable();
             $table->foreignId('internship_type_id')->constrained()->restrictOnDelete();
-            // die Abteilung von Betreuer und Praktikant ist dasselbe, wird nicht hier gespeichert
+            // die Abteilung des Praktikanten ist die seines Betreuers, deshalb keine eigene Spalte
             $table->foreignId('mentor_id')->constrained('users')->restrictOnDelete();
             $table->timestamps();
         });

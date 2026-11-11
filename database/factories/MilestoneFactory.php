@@ -14,8 +14,6 @@ class MilestoneFactory extends Factory
     /**
      * Define the model's default state.
      *
-     * Mehrere Etappen einer Zielgruppe am besten mit sequence() anlegen, damit Kürzel und Reihenfolge passen.
-     *
      * @return array<string, mixed>
      */
     public function definition(): array

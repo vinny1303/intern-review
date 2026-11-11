@@ -12,10 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            // Jeder Nutzer gehört zu genau einer Abteilung
-            // ist nullable, weil Abteilung einen Nutzer braucht,
-            // der sie leitet -> ein Nutzer muss einer Abteilung angehören
-            // es würde sich widersprechen
+            // nullable, obwohl jeder Nutzer zu einer Abteilung gehört: Eine Abteilung braucht beim Anlegen
+            // schon ihren Leiter (head_id), der Leiter bekommt seine Abteilung also erst danach
             $table->foreignId('department_id')->nullable()->after('email')->constrained()->restrictOnDelete();
         });
     }

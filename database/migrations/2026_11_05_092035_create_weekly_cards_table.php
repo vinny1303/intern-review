@@ -9,7 +9,7 @@ return new class extends Migration
     /**
      * Run the migrations.
      *
-     * Wochenkarte der Belegkarte (09, S. 3): eine Zeile je Woche ab Woche 3 (W3 bis W9).
+     * Wochenkarte der Belegkarte (09, S. 3): eine Zeile je Woche ab Woche 3 bis zur letzten Woche des Praktikums (O38).
      * In Woche 1 und 2 gelten die Tageskarten. Summen und Beobachtungstage werden berechnet, nicht gespeichert.
      */
     public function up(): void
