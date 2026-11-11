@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Intern;
+use App\Models\InternshipType;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
@@ -87,6 +88,21 @@ class StoreInternRequest extends FormRequest
                         'end_date',
                         "Ein Praktikum dauert höchstens sechs Monate (spätestens {$latestEndDate->format('d.m.Y')}).",
                     );
+                }
+
+                $internshipType = InternshipType::find($this->input('internship_type_id'));
+
+                if ($internshipType?->min_weeks !== null) {
+                    $earliestEndDate = Carbon::parse($this->input('start_date'))->addWeeks($internshipType->min_weeks)
+                        ->subday();
+
+                    if (Carbon::parse($this->input('end_date'))->lt($earliestEndDate)) {
+                        $validator->errors()->add(
+                            'end_date',
+                            "Diese Zielgruppe verlangt mindestens {$internshipType->min_weeks} Wochen, 
+                            also bis frühestens {$earliestEndDate->format('d.m.Y')}"
+                        );
+                    }
                 }
             },
         ];
