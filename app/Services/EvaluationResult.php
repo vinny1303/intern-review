@@ -289,7 +289,8 @@ class EvaluationResult
      * Schnitt eines Bereichs: Mittel der gesetzten Noten, auf 2 Stellen gerundet.
      *
      * n.b. zählt nicht mit, vier Noten und ein n.b. ergeben also den Schnitt aus vier Noten.
-     * Ist im Bereich keine Note gesetzt, ist der Schnitt null (leer), nicht 0.
+     * Ist im Bereich keine Note gesetzt, ist der Schnitt null (leer), nicht 0, denn 0 wäre eine falsche Note.
+     * So auch immer bei Zielgruppen ohne Noten.
      *
      * In der Excel, z. B. Schnitt fachlich: =IFERROR(ROUND(AVERAGE($W4:$AC4),2),"")
      */
@@ -297,7 +298,7 @@ class EvaluationResult
     {
         $grades = $this->gradesIn($area);
 
-        if ($grades->isEmpty()) {   // hat ein Bereich keine Note: dann leer statt 0, 0 wäre eine falsche Note
+        if ($grades->isEmpty()) {
             return null;
         }
 
@@ -318,7 +319,7 @@ class EvaluationResult
     }
 
     /**
-     * Anzahl Noten 1 über alle Bereiche. Bei Festanstellung schließt schon eine einzige 1 die Schwelle aus.
+     * Anzahl Noten 1 über alle Bereiche. Bei der Festanstellungs-Regel schließt schon eine einzige 1 die Schwelle aus.
      *
      * In der Excel: =IF($B4="","",COUNTIF($W4:$AL4,1))
      */
@@ -328,8 +329,7 @@ class EvaluationResult
     }
 
     /**
-     * Anzahl Noten 4, nur im Fachlichen. Bei Festanstellung ist mindestens eine verlangt.
-     *
+     * Anzahl Noten 4, nur im Fachlichen. Die Festanstellungs-Regel verlangt mindestens eine.
      * Der Prüfblick zählt mit, wie in der Excel: Er ist eine der Spalten W bis AC (O33).
      *
      * In der Excel: =IF($B4="","",COUNTIF($W4:$AC4,4))
@@ -353,8 +353,7 @@ class EvaluationResult
     /**
      * Die gesetzten Noten eines Bereichs. n.b. und noch offene Kriterien haben keine Note.
      *
-     * Entspricht der Spaltenspanne in der Excel ($W4:$AC4 für fachlich). Bei uns gibt es keine
-     * Spalten: Der Bereich steht am Kriterium, also werden die Noten danach gefiltert.
+     * Entspricht der Spaltenspanne in der Excel ($W4:$AC4 für fachlich). Bei uns steht der Bereich am Kriterium.
      *
      * @return Collection<int, int>
      */
@@ -370,7 +369,8 @@ class EvaluationResult
     /**
      * Belastbar?: Wurde in jedem Bereich genug beobachtet? (Aufgabe S. 3, 10 S. 4 und S. 7)
      *
-     * Entfällt bei Zielgruppen ohne Noten. Leer, solange weder eine Note noch ein n.b. eingetragen ist.
+     * Entfällt bei Zielgruppen ohne Noten (is_graded). Leer, solange es weder eine Note noch ein n.b. gibt,
+     * der berechnete Prüfblick zählt dabei als Note (wie Spalte W in der Excel).
      * Sonst zählt der Bereich mit den meisten n.b.: Liegt er über der Grenze der Zielgruppe
      * (max_not_observed_per_area, beim Praxissemester 1, sonst 2), ist die Bewertung nicht belastbar.
      *
@@ -387,26 +387,19 @@ class EvaluationResult
      */
     public function reliability(): ?EvaluationReliability
     {
-        // prüft ob Belastbar? entfällt
         if (! $this->internshipType->is_graded) {
             return EvaluationReliability::NotApplicable;
         }
 
-        // hier ist is_graded wahr
-        // prüfen ob Noten schon eingetragen wurden
         if ($this->scores()->isEmpty()) {
             return null;
         }
 
-        // Bereich mit meisten n.b
-        // weil unterschiedliche Anzahl von n.b in Bereichen erlaubt sind
-        // abhängig von InternshipType
         $mostNotObserved = max(array_map(
             fn (CriterionArea $area): int => $this->notObservedCount($area),
             CriterionArea::cases(),
         ));
 
-        // mehr als erlaubt dann nicht belastbar
         if ($mostNotObserved > $this->internshipType->max_not_observed_per_area) {
             return EvaluationReliability::NotReliable;
         }
@@ -418,12 +411,12 @@ class EvaluationResult
      * Schwelle: Reichen die Noten für „weiterverfolgen“? (Aufgabe S. 3, 10 S. 5)
      *
      * Welche Regel gilt, steht an der Zielgruppe (threshold_rule): Azubi-Regel oder Festanstellungs-Regel.
-     * Ohne Regel entfällt die Schwelle. Ohne Schnitt fachlich bleibt sie leer, nicht „nicht erfüllt“.
+     * Ohne Regel (Zielgruppen ohne Noten) entfällt die Schwelle. Ohne Schnitt fachlich bleibt sie leer, nicht „nicht erfüllt“.
      *
      * Anders als die Excel: Sie erkennt die Regel am Namen der Zielgruppe, und jede Zielgruppe außer dem
      * Azubi-Anwärter fällt in die Festanstellungs-Regel, auch eine neue. Bei uns braucht jede ihre Angabe.
      *
-     * In der Excel:
+     * In der Excel ($E4 Zielgruppe, $AM4 Schnitt fachlich, $AO4 Schnitt persönlich, $AQ4 Anzahl Noten 1, $AR4 Anzahl 4 fachlich):
      *   =IF($E4="","",IF(OR($E4="Schülerpraktikum",$E4="Orientierung"),"entfällt",IF($AM4="","",
      *    IF($E4="Azubi-Anwärter",
      *       IF(AND($AM4>=3,COUNTIF($AD4:$AH4,1)=0),"erfüllt","nicht erfüllt"),
@@ -431,20 +424,14 @@ class EvaluationResult
      */
     public function threshold(): ?EvaluationThreshold
     {
-        // Zielgruppe ohne Schwellenregel (wird nicht benotet)
-        // also Schwelle entfällt
         if ($this->internshipType->threshold_rule === null) {
             return EvaluationThreshold::NotApplicable;
         }
 
-        // ohne Schnitt fachlich bleibt die Schwelle leer
-        // nicht "nicht erfüllt"
         if ($this->average(CriterionArea::Technical) === null) {
             return null;
         }
 
-        // die Regel der Zielgruppe entscheidet über Schwellenvoraussetzung
-        // Praxissemester hat Festanstellungsregeln
         $met = match ($this->internshipType->threshold_rule) {
             InternshipTypeThresholdRule::Apprentice => $this->meetsApprenticeRule(),
             InternshipTypeThresholdRule::Employment => $this->meetsEmploymentRule(),
@@ -459,8 +446,9 @@ class EvaluationResult
      * Schwelle erfüllt → weiterverfolgen. Nicht erfüllt: ab Schnitt fachlich 2,5 offen, darunter nicht
      * weiterverfolgen. Ist die Schwelle leer oder entfällt sie, gibt es keinen Vorschlag (null).
      *
-     * In der Excel: =IF(OR($AT4="",$AT4="entfällt"),"",IF($AT4="erfüllt","weiterverfolgen",
-     *               IF($AM4>=2.5,"offen","nicht weiterverfolgen")))
+     * In der Excel ($AT4 Schwelle, $AM4 Schnitt fachlich):
+     *   =IF(OR($AT4="",$AT4="entfällt"),"",IF($AT4="erfüllt","weiterverfolgen",
+     *    IF($AM4>=2.5,"offen","nicht weiterverfolgen")))
      */
     public function proposal(): ?EvaluationRecommendation
     {
@@ -484,11 +472,9 @@ class EvaluationResult
 
     /**
      * Abweichung: Die Empfehlung des Betreuers unterscheidet sich vom Vorschlag.
+     * Das ist erlaubt, gehört aber in die Begründung.
      *
-     * Das ist erlaubt, gehört aber in die Begründung. Nur wenn es beides gibt, kann es eine Abweichung sein:
-     * Ohne Vorschlag oder ohne Empfehlung ist es keine.
-     *
-     * Wo die Excel die Zelle leer lässt, ist es bei uns false.
+     * Ohne Vorschlag oder ohne Empfehlung ist es keine Abweichung: false, wo die Excel die Zelle leer lässt.
      *
      * In der Excel: =IF(OR($AU4="",$AV4=""),"",IF($AU4=$AV4,"","abweichend"))
      */
@@ -506,20 +492,16 @@ class EvaluationResult
 
     /**
      * Azubi-Regel: Schnitt fachlich ≥ 3 und keine einzige 1 im Sachlichen.
-     *
      * Eine 1 im Fachlichen oder Persönlichen spielt hier keine Rolle.
      *
-     * In der Excel, Teil der Schwelle: AND($AM4>=3,COUNTIF($AD4:$AH4,1)=0)
+     * In der Excel, Teil der Schwelle ($AD4:$AH4 sachlich): AND($AM4>=3,COUNTIF($AD4:$AH4,1)=0)
      */
     private function meetsApprenticeRule(): bool
     {
-        // fachlicher Schnitt liegt über Schwelle?
         if (! ($this->average(CriterionArea::Technical) >= self::APPRENTICE_MIN_TECHNICAL_AVERAGE)) {
             return false;
         }
 
-        // gibt es eine 1 im Sachlichen?
-        // (eine 1 im Fachlichen oder Persönlichen ist hier egal)
         if (($this->countGrade(1, CriterionArea::WorkHabits) !== 0)) {
             return false;
         }
@@ -528,41 +510,35 @@ class EvaluationResult
     }
 
     /**
-     * Festanstellungs-Regel: Schnitt fachlich ≥ 3,5 und mindestens eine 4 im Fachlichen
-     * und nirgends eine 1 und Schnitt persönlich ≥ 3.
+     * Festanstellungs-Regel (Festanstellung / Dual-Studium und Praxissemester): Schnitt fachlich ≥ 3,5,
+     * mindestens eine 4 im Fachlichen, nirgends eine 1 und Schnitt persönlich ≥ 3.
      *
      * Ohne Schnitt persönlich (noch keine persönliche Note oder alle n.b.) ist die Regel nicht erfüllt (O29).
-     * Das muss ausdrücklich geprüft werden: In PHP ist null >= 3 zwar falsch, aber nur aus Zufall.
-     * In der Excel ist "" >= 3 sogar WAHR, dort wäre die Regel also erfüllt.
+     * Das wird hier ausdrücklich geprüft, den Schnitt fachlich prüft schon threshold(). In PHP ist null >= 3
+     * zwar auch falsch, aber nur durch die Typumwandlung. In der Excel ist "" >= 3 sogar WAHR, dort wäre die Regel erfüllt.
      *
      * In der Excel, Teil der Schwelle: AND($AM4>=3.5,$AR4>=1,$AQ4=0,$AO4>=3)
      */
     private function meetsEmploymentRule(): bool
     {
-        // fachlicher Schnitt liegt über Schwelle?
         if (! ($this->average(CriterionArea::Technical) >= self::EMPLOYMENT_MIN_TECHNICAL_AVERAGE)) {
             return false;
         }
 
         $personalAverage = $this->average(CriterionArea::Personal);
 
-        // persönlicher Schnitt auf null prüfen
-        // anders als fachlich wo es schon in threshold() geprüft wird
         if ($personalAverage === null) {
             return false;
         }
 
-        // persönlicher Schnitt liegt über Schwelle?
         if (! ($personalAverage >= self::EMPLOYMENT_MIN_PERSONAL_AVERAGE)) {
             return false;
         }
 
-        // gibt es mindestens eine 4 im Fachlichen?
         if ($this->countGrade(4, CriterionArea::Technical) === 0) {
             return false;
         }
 
-        // gibt es in einem Bereich eine 1?
         foreach (CriterionArea::cases() as $case) {
             if ($this->countGrade(1, $case) !== 0) {
                 return false;
@@ -578,10 +554,9 @@ class EvaluationResult
      * Warnungen vor dem Abschließen: Was ist noch unfertig oder fraglich? Leer, wenn nichts dagegen spricht.
      *
      * Warnungen halten das Abschließen nicht auf. Der Betreuer sieht sie und kann trotzdem abschließen (O26).
-     * Erst die offenen Kriterien („Noch 3 von 15 Kriterien offen.“), dann je Bereich mit zu vielen n.b.
-     * eine Zeile („Nicht belastbar: 3 n.b. im Bereich Persönlich, erlaubt sind 2.“). Kein Gegenstück in der Excel.
+     * Erst die offenen Kriterien, dann je Bereich mit zu vielen n.b. eine Zeile. Kein Gegenstück in der Excel.
      *
-     * Wie viele Kriterien offen sind, weiß der Controller, denn er kennt die Liste der Kriterien. Hier wird nur entschieden.
+     * Wie viele Kriterien offen sind, weiß der Controller, denn er kennt die Liste der Kriterien.
      *
      * @return list<string>
      */
@@ -589,19 +564,13 @@ class EvaluationResult
     {
         $warnings = [];
 
-        // wurden nicht alle Noten gesetzt
         if ($openCriteriaCount > 0) {
             $warnings[] = "Noch {$openCriteriaCount} von {$gradableCriteriaCount} Kriterien offen.";
         }
 
-        // Prüfung ob Belastbar?
-        // wenn nicht belastbar heißt ein Bereich hat zu viele n.b Einträge
         if ($this->reliability() === EvaluationReliability::NotReliable) {
-            // pro Zielgruppe ist festgelegt, wie viele n.b Einträge
-            // pro Bereich (Sachlich, Fachlich, Persönlich) erlaubt sind
             $maxNotObserved = $this->internshipType->max_not_observed_per_area;
 
-            // Bereiche mit zu vielen n.b Einträgen finden
             foreach (CriterionArea::cases() as $area) {
                 $notObservedCount = $this->notObservedCount($area);
 
@@ -628,16 +597,18 @@ class EvaluationResult
 
     // --- Gemeinsame Grundlage: alle Noten, mit denen gerechnet wird ---
 
-    /** Alle Noten, mit denen gerechnet wird: die gespeicherten Einzelnoten und dazu der berechnete
+    /**
+     * Alle Noten, mit denen gerechnet wird: die gespeicherten Einzelnoten und dazu der berechnete
      * Prüfblick, solange er nicht von Hand überschrieben ist. So zählen Schnitt fachlich und die
      * Zähler den Prüfblick mit, wie in der Excel, ohne dass sie ihn kennen müssen.
      *
-     * Ist die Auszählung der Belegkarte nicht belastbar (isObservationCountReliable), zählt jede Note eines
-     * Kriteriums aus der Belegkarte als n.b. (O20). Gespeichert bleibt die Note des Betreuers,
-     * ab dem 4. Beobachtungstag zählt sie wieder. Offene Kriterien bleiben offen.
+     * Ist die Auszählung der Belegkarte nicht belastbar (isObservationCountReliable()), zählt jede Note eines
+     * Kriteriums aus der Belegkarte (based_on_observations) als n.b. (O20). Gespeichert bleibt die Note des Betreuers.
+     * Sie zählt wieder, sobald die Auszählung belastbar ist: ab dem 4. Beobachtungstag, beim Praxissemester
+     * ab der 4. Wochenkarte. Offene Kriterien bleiben offen.
      *
      * Bei Zielgruppen ohne Noten keine, auch wenn noch welche gespeichert sind
-     * (Härtefall: Zielgruppe nachträglich geändert). Dann bleiben alle Schnitte leer und alle Zähler 0.
+     * (Härtefall 8: Zielgruppe nachträglich geändert). Dann bleiben alle Schnitte leer und alle Zähler 0.
      *
      * @return Collection<int, Score>
      */

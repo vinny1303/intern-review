@@ -452,3 +452,13 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
   - **`UpdateDecisionRequest` selbst angefangen:** Weil bei fünf von sieben Feldern die Regel von der Zielgruppe abhängt, zwei Listen mit `if ($this->isGraded())` statt vieler `? :`. `ai_switched_to` stand zuerst auf `boolean`, obwohl es ein Textfeld ist. Gezeigt hat das der Test zum Speichern, sobald sein todo weg war. Offen: `string, max:255` dort, die Regeln in `SubmitEvaluationRequest` und ob die Fragen Pflicht sind.
 - **Gelernt heute:** Formularfeld (`name="…"`), Schlüssel in `rules()`, `validated()` und Spalte heißen gleich, sonst klappt `update($request->validated())` nicht. Laravel nimmt die erste passende Meldung in `messages()`, auch eine mit `*`. `prohibited` statt stillem Ignorieren, damit eine falsche Eingabe eine Meldung bekommt.
 - **Stand:** 362 Tests grün, 4 als todo.
+
+### 11.11.2026: Kommentare aufgeräumt
+
+- **Kommentare durchgesehen** in app/, database/ und routes/ (40 Dateien), auf meinen Wunsch vom Werkzeug. Geändert wurden nur Kommentare, maschinell geprüft: Die Code-Token ohne Kommentare sind vorher und nachher gleich.
+  - **Behalten:** Typangaben, Laravels englische Standardzeilen (Migrationen, Casts, Factories, Requests), Quellen (08, 09, 10 mit Seite, Excel-Formeln mit Spaltenbuchstaben, O-Nummern), fachliche Regeln und ihre Begründung.
+  - **Raus:** Kommentare, die nur den Code vorlesen (vor allem Zeilenkommentare in `EvaluationResult`, 40 auf 7), Reste aus der Gerüst-Zeit („Hinweis:“, „Zu tun“, „Noch zu ergänzen“), Verlaufsnotizen, Doppeltes.
+  - **Korrigiert, weil falsch oder veraltet:** die Nummer der Tageskarte folgt dem Datum (O31, nicht „kleinste freie Nummer“), Eichteil bei allen Zielgruppen mit Noten (O28), Wochenkarten bis zur letzten Woche und „bis“ bei allen Zielgruppen (O38), beim Praxissemester entscheiden für die Auszählung die Wochenkarten, die Festanstellungs-Regel gilt auch fürs Praxissemester, „über der Schwelle“ war „mindestens“, die Belegkarte hat auch Wochenkarten, die Empfehlung wird gespeichert, der Vorschlag berechnet.
+- **Dabei aufgefallen, noch zu tun:** In `SubmitEvaluationRequest` stehen seit gestern dieselben Regeln wie beim Speichern, alles `nullable`. Abschließen ginge so ohne Empfehlung, Begründung oder Beobachtung, 2 Tests sind rot.
+- **Stand:** 366 Tests, 360 grün, 2 rot (SubmitEvaluationRequest), 4 als todo.
+
