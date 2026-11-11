@@ -46,8 +46,8 @@ class SubmitEvaluationRequest extends FormRequest
     {
         if ($this->isGraded()) {
             return [
-                'recommendation' => ['nullable', Rule::enum(EvaluationRecommendation::class)->only(EvaluationRecommendation::decisions())],
-                'justification' => ['nullable', 'string', 'max:2000', 'required_with:recommendation'],
+                'recommendation' => ['required', Rule::enum(EvaluationRecommendation::class)->only(EvaluationRecommendation::decisions())],
+                'justification' => ['requried', 'string', 'max:2000', 'required_with:recommendation'],
                 'self_typing' => ['prohibited'],
                 'asked_when_stuck' => ['prohibited'],
                 'tried_beyond_task' => ['prohibited'],
@@ -58,11 +58,11 @@ class SubmitEvaluationRequest extends FormRequest
 
         return [
             'recommendation' => ['prohibited'],
-            'justification' => ['nullable', 'string', 'max:2000'],
-            'self_typing' => ['nullable', Rule::enum(EvaluationSelfTyping::class)],
-            'asked_when_stuck' => ['nullable', Rule::enum(EvaluationAskedWhenStuck::class)],
-            'tried_beyond_task' => ['nullable', 'boolean'],
-            'ai_use_detected' => ['nullable', 'boolean'],
+            'justification' => ['required', 'string', 'max:2000'],
+            'self_typing' => ['required', Rule::enum(EvaluationSelfTyping::class)],
+            'asked_when_stuck' => ['required', Rule::enum(EvaluationAskedWhenStuck::class)],
+            'tried_beyond_task' => ['required', 'boolean'],
+            'ai_use_detected' => ['required', 'boolean'],
             'ai_switched_to' => ['nullable', 'string', 'max:255'],
         ];
     }
