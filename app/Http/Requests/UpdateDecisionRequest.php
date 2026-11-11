@@ -57,22 +57,22 @@ class UpdateDecisionRequest extends FormRequest
             return [
                 'recommendation' => ['nullable', Rule::enum(EvaluationRecommendation::class)->only(EvaluationRecommendation::decisions())],
                 'justification' => ['nullable', 'string', 'max:2000', 'required_with:recommendation'],
-                "self_typing" => ["prohibited"],
-                "asked_when_stuck" => ["prohibited"],
-                "tried_beyond_task" => ["prohibited"],
-                "ai_use_detected" => ["prohibited"],
-                "ai_switched_to" => ["prohibited"],
+                'self_typing' => ['prohibited'],
+                'asked_when_stuck' => ['prohibited'],
+                'tried_beyond_task' => ['prohibited'],
+                'ai_use_detected' => ['prohibited'],
+                'ai_switched_to' => ['prohibited'],
             ];
         }
 
         return [
             'recommendation' => ['prohibited'],
-            'justification' => ['nullable', 'string', 'max:2000', 'required_with:recommendation'],
-            "self_typing" => ["nullable", Rule::enum(EvaluationSelfTyping::class)],
-            "asked_when_stuck" => ["nullable", Rule::enum(EvaluationAskedWhenStuck::class)],
-            "tried_beyond_task" => ["nullable", "boolean"],
-            "ai_use_detected" => ["nullable", "boolean"],
-            "ai_switched_to" => ["nullable", "boolean"],
+            'justification' => ['nullable', 'string', 'max:2000'],
+            'self_typing' => ['nullable', Rule::enum(EvaluationSelfTyping::class)],
+            'asked_when_stuck' => ['nullable', Rule::enum(EvaluationAskedWhenStuck::class)],
+            'tried_beyond_task' => ['nullable', 'boolean'],
+            'ai_use_detected' => ['nullable', 'boolean'],
+            'ai_switched_to' => ['nullable', 'string', 'max:255'],
         ];
     }
 
