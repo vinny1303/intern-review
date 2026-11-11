@@ -142,7 +142,7 @@ it('lehnt den Wechsel zu einer Zielgruppe ab, für die der Zeitraum zu kurz ist'
     // 2 Wochen, das Praxissemester verlangt 9 (10, S. 7)
     updateIntern($this->head, $this->intern, ['internship_type_id' => InternshipType::factory()->withReviewFindings()->create()->id])
         ->assertSessionHasErrors(['end_date' => 'Diese Zielgruppe verlangt mindestens 9 Wochen, also bis frühestens 03.01.2027.']);
-})->todo();
+});
 
 it('speichert nichts, sobald die Bewertung abgeschlossen ist', function () {
     Evaluation::factory()->for($this->intern)->create(['status' => EvaluationStatus::Submitted]);

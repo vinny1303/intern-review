@@ -11,7 +11,7 @@ use Illuminate\Testing\TestResponse;
  * Zeitraum beim Anlegen eines Praktikanten (Konzept, Kapitel 5, Zeitraum).
  * "von" und "bis" werden bei allen Zielgruppen eingetragen (O38). "bis" liegt frühestens am Tag "von"
  * und höchstens sechs Monate danach. Die Dauer in Wochen wird daraus nur berechnet (Intern::weeks).
- * Manche Zielgruppen haben eine Mindestdauer (min_weeks), das Praxissemester 9 Wochen. Der Test dazu ist noch todo.
+ * Manche Zielgruppen haben eine Mindestdauer (min_weeks), das Praxissemester 9 Wochen.
  * "von" liegt zwischen dem 01.01.2000 und einem Jahr ab heute (O36).
  */
 
@@ -67,7 +67,7 @@ it('verlangt bei Zielgruppen mit Mindestdauer so viele volle Wochen', function (
     'einen Tag zu kurz' => ['2027-01-02', 'Diese Zielgruppe verlangt mindestens 9 Wochen, also bis frühestens 03.01.2027.'],
     'genau 9 Wochen' => ['2027-01-03', null],
     'länger' => ['2027-02-26', null],
-])->todo();
+]);
 
 it('hat bei Zielgruppen ohne Mindestdauer keine Untergrenze', function () {
     storeInternStartingMonday(InternshipType::factory()->create(), ['end_date' => '2026-11-02'])->assertSessionHasNoErrors();

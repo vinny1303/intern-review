@@ -64,7 +64,8 @@ class StoreInternRequest extends FormRequest
     /**
      * Prüfungen, die mehrere Felder zusammen betreffen.
      *
-     * „bis“ liegt höchstens sechs Monate nach „von“ (O36). Das geht nur hier, nicht in rules():
+     * „bis“ liegt höchstens sechs Monate nach „von“ (O36). Hat die Zielgruppe eine Mindestdauer (min_weeks),
+     * dann mindestens so viele volle Wochen danach, beim Praxissemester 9 (10, S. 7; O38). Das geht nur hier, nicht in rules():
      * Eine Regel kann ein anderes Feld nennen, aber nicht damit rechnen.
      *
      * Läuft nur, wenn beide Daten für sich schon gültig sind, sonst würde Carbon::parse()
@@ -94,13 +95,12 @@ class StoreInternRequest extends FormRequest
 
                 if ($internshipType?->min_weeks !== null) {
                     $earliestEndDate = Carbon::parse($this->input('start_date'))->addWeeks($internshipType->min_weeks)
-                        ->subday();
+                        ->subDay();
 
                     if (Carbon::parse($this->input('end_date'))->lt($earliestEndDate)) {
                         $validator->errors()->add(
                             'end_date',
-                            "Diese Zielgruppe verlangt mindestens {$internshipType->min_weeks} Wochen, 
-                            also bis frühestens {$earliestEndDate->format('d.m.Y')}"
+                            "Diese Zielgruppe verlangt mindestens {$internshipType->min_weeks} Wochen, also bis frühestens {$earliestEndDate->format('d.m.Y')}.",
                         );
                     }
                 }
