@@ -513,14 +513,24 @@ class EvaluationController extends Controller
         $evaluation = $intern->evaluation;
         $isGraded = $intern->internshipType->is_graded;
 
+        $answered = 0;
+        // nur null bedeutet nicht beantwortet, auch ein "nein" zählt als beantwortet
+        foreach (Evaluation::SHORT_FORM_QUESTIONS as $field) {
+            if ($evaluation?->$field !== null) {
+                $answered++;
+            }
+        }
+        $questionCount = count(Evaluation::SHORT_FORM_QUESTIONS);
+
         $parts = array_filter([
             $isGraded && $evaluation?->recommendation ? 'Empfehlung: '.$evaluation->recommendation->label() : null,
+            ! $isGraded ? "{$answered} von {$questionCount} Fragen beantwortet" : null,
             ! $isGraded && filled($evaluation?->justification) ? 'Beobachtung eingetragen' : null,
             $evaluation?->final_review_date ? 'Endabnahme am '.$evaluation->final_review_date->format('d.m.Y') : null,
         ]);
 
         if ($parts === []) {
-            return $isGraded ? 'noch nicht entschieden' : 'noch keine Beobachtung';
+            return 'noch nicht entschieden';
         }
 
         return implode(' · ', $parts);
