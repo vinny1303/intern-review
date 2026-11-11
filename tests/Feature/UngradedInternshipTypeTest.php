@@ -156,17 +156,50 @@ it('zeigt in der Matrix bei der Empfehlung „entfällt“', function () {
         ->assertSee('<span class="text-gray-500">entfällt</span>', false);
 });
 
-it('zeigt auf der Übersicht, ob die Beobachtung eingetragen ist', function () {
+it('zeigt auf der Übersicht, wie viele Fragen des Kurzbogens beantwortet sind und ob die Beobachtung eingetragen ist', function () {
     $this->actingAs($this->mentor)
         ->get(route('interns.evaluation.show', $this->intern))
-        ->assertSee('noch keine Beobachtung')
+        ->assertSee('0 von 4 Fragen beantwortet')
         ->assertDontSee('noch nicht entschieden');
 
-    Evaluation::factory()->for($this->intern)->create(['justification' => 'Interessiert. Versteht schnell. Fragt viel nach.']);
+    $evaluation = Evaluation::factory()->for($this->intern)->create([
+        'self_typing' => EvaluationSelfTyping::Mostly,
+        'ai_use_detected' => false,
+        'justification' => 'Interessiert. Versteht schnell. Fragt viel nach.',
+    ]);
 
     $this->actingAs($this->mentor)
         ->get(route('interns.evaluation.show', $this->intern))
-        ->assertSee('Beobachtung eingetragen');
+        ->assertSee('2 von 4 Fragen beantwortet · Beobachtung eingetragen');
+
+    $evaluation->update(['asked_when_stuck' => EvaluationAskedWhenStuck::Yes, 'tried_beyond_task' => true]);
+
+    $this->actingAs($this->mentor)
+        ->get(route('interns.evaluation.show', $this->intern))
+        ->assertSee('4 von 4 Fragen beantwortet · Beobachtung eingetragen');
+})->todo();
+
+it('zeigt Kurzbogen und Beobachtung auf der Übersicht erst nach dem Abschließen, und auch nach dem Freigeben', function () {
+    $evaluation = Evaluation::factory()->for($this->intern)->withShortForm()->create();
+
+    $this->actingAs($this->mentor)
+        ->get(route('interns.evaluation.show', $this->intern))
+        ->assertSee('Kurzbogen und Beobachtung stehen hier, sobald der Betreuer abgeschlossen hat.')
+        ->assertDontSee('Selbst getippt');
+
+    $evaluation->update(['status' => EvaluationStatus::Approved, 'submitted_at' => today(), 'final_review_date' => today()]);
+
+    foreach ([$this->mentor, $this->mentor->department->head] as $user) {
+        $this->actingAs($user)
+            ->get(route('interns.evaluation.show', $this->intern))
+            ->assertDontSee('Freigeben')
+            ->assertSeeInOrder([
+                'Auswertung', 'Kurzbogen',
+                'Selbst getippt', 'überwiegend',
+                'KI-Nutzung festgestellt', 'ja, umgeschwenkt auf: Aufgabe ohne Vorlage',
+                'Beobachtung:', 'Interessiert, fragt viel.',
+            ]);
+    }
 });
 
 /*

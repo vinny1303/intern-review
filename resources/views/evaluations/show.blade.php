@@ -23,23 +23,7 @@
                     <x-deviation :value="$result->isDeviating()" />
                 </p>
             @else
-                {{-- Kurzbogen (08, S. 6 f.; O42) --}}
-                @php
-                    $evaluation = $intern->evaluation;
-                    $yesNo = fn (?bool $answer): string => match ($answer) { true => 'ja', false => 'nein', null => '–' };
-                @endphp
-                <dl class="mt-2 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1">
-                    <dt class="font-semibold">Selbst getippt</dt>
-                    <dd>{{ $evaluation->self_typing?->label() ?? '–' }}</dd>
-                    <dt class="font-semibold">Nachgefragt, wenn es hing</dt>
-                    <dd>{{ $evaluation->asked_when_stuck?->label() ?? '–' }}</dd>
-                    <dt class="font-semibold">Ausprobiert, was nicht in der Aufgabe stand</dt>
-                    <dd>{{ $yesNo($evaluation->tried_beyond_task) }}</dd>
-                    <dt class="font-semibold">KI-Nutzung festgestellt</dt>
-                    <dd>
-                        {{ $yesNo($evaluation->ai_use_detected) }}{{ $evaluation->ai_use_detected && $evaluation->ai_switched_to ? ', umgeschwenkt auf: '.$evaluation->ai_switched_to : '' }}
-                    </dd>
-                </dl>
+                <x-short-form-answers :evaluation="$intern->evaluation" class="mt-2" />
             @endif
             <p class="mt-2"><span class="font-semibold">{{ $intern->internshipType->is_graded ? 'Begründung' : 'Beobachtung' }}:</span> {{ $intern->evaluation->justification }}</p>
             <form method="POST" action="{{ route('interns.evaluation.approve', $intern) }}">
@@ -56,21 +40,32 @@
         <p class="text-gray-500">Rechnet sich aus den Einzelnoten und der Belegkarte. n.b. zählt nicht in den Schnitt.</p>
         <x-evaluation-summary :intern="$intern" :result="$result" :with-outcome="$result->isFinal()" />
 
-        {{-- Ohne Noten gibt es weder Belastbar? und Schwelle noch Vorschlag und Empfehlung (O39). --}}
-        @if ($intern->internshipType->is_graded)
-            {{-- Erst wenn der Betreuer abgeschlossen hat (EvaluationResult::isFinal), vorher wäre es oft verfrüht. --}}
-            @if ($result->isFinal())
+        {{-- Das Ergebnis erst, wenn der Betreuer abgeschlossen hat (EvaluationResult::isFinal), vorher wäre es oft verfrüht.
+             Es bleibt auch nach dem Freigeben stehen, der Kasten Endabnahme ist dann weg. --}}
+        @if ($result->isFinal())
+            @if ($intern->internshipType->is_graded)
                 <p class="mt-4">
                     <span class="font-semibold">Vorschlag:</span> <x-recommendation :value="$result->proposal()" />
                     · <span class="font-semibold">Empfehlung:</span> <x-recommendation :value="$intern->evaluation->recommendation" />
                     <x-deviation :value="$result->isDeviating()" />
                 </p>
+                <p class="mt-2"><span class="font-semibold">Begründung:</span> {{ $intern->evaluation->justification }}</p>
             @else
-                <p class="text-gray-500">
+                {{-- Ohne Noten gibt es weder Vorschlag noch Empfehlung (O39), dafür den Kurzbogen (O42) --}}
+                <p class="mt-4 font-semibold">Kurzbogen</p>
+                <x-short-form-answers :evaluation="$intern->evaluation" class="mt-1" />
+                <p class="mt-2"><span class="font-semibold">Beobachtung:</span> {{ $intern->evaluation->justification }}</p>
+            @endif
+        @else
+            <p class="text-gray-500">
+                @if ($intern->internshipType->is_graded)
                     Belastbar?, Schwelle und Vorschlag stehen hier, sobald der Betreuer abgeschlossen hat.
                     Bis dahin sieht er sie als Vorschau auf der Seite Entscheidung.
-                </p>
-            @endif
+                @else
+                    Kurzbogen und Beobachtung stehen hier, sobald der Betreuer abgeschlossen hat.
+                    Bis dahin füllt er sie auf der Seite Entscheidung aus.
+                @endif
+            </p>
         @endif
     </section>
 

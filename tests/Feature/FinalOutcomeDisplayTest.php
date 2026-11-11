@@ -23,6 +23,14 @@ it('zeigt auf der Übersicht nach dem Abschließen Belastbar?, Schwelle, Vorschl
         ->assertSeeInOrder(['Belastbar?', 'ja', 'Schwelle', 'erfüllt', 'Vorschlag:', 'weiterverfolgen', 'Empfehlung:', 'nicht weiterverfolgen', 'abweichend']);
 });
 
+it('zeigt die Begründung auf der Übersicht auch nach dem Freigeben', function () {
+    $this->intern->evaluation->update(['status' => EvaluationStatus::Approved, 'justification' => 'Fachlich stark, sucht aber eine Stelle im Vertrieb.']);
+
+    $this->actingAs($this->intern->mentor)
+        ->get(route('interns.evaluation.show', $this->intern))
+        ->assertSeeInOrder(['Auswertung', 'Empfehlung:', 'nicht weiterverfolgen', 'Begründung:', 'Fachlich stark, sucht aber eine Stelle im Vertrieb.']);
+});
+
 it('zeigt auf der Übersicht in Arbeit noch kein Ergebnis', function () {
     $this->intern->evaluation->update(['status' => EvaluationStatus::InProgress]);
 
