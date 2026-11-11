@@ -463,5 +463,7 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
 - **`SubmitEvaluationRequest` selbst geschrieben, Kurzbogen fertig (O42):** Beim Abschließen ist alles Pflicht (`required`), beim Speichern alles freiwillig (`nullable`). Zuerst hatte ich die Regeln vom Speichern übernommen, dann ging Abschließen ohne Empfehlung und Beobachtung (2 Tests rot), danach ein Tippfehler `requried`: Laravel kennt die Regel nicht, jedes Abschließen mit Noten gab einen Serverfehler (5 Tests rot).
   - **Entschieden:** Die vier Fragen sind zum Abschließen Pflicht. „Umgeschwenkt auf“ nur, wenn KI-Nutzung festgestellt wurde: `required_if:ai_use_detected,1` heißt „Pflicht, wenn ai_use_detected den Wert 1 hat“, das Formular schickt bei ja 1 und bei nein 0.
   - **Vom Werkzeug:** PHPDoc, die Meldung „Bei KI-Nutzung bitte eintragen, worauf umgeschwenkt wurde.“, ein Test dazu, die übrigen todo-Tests freigeschaltet.
-- **Stand:** 369 Tests grün, keiner mehr als todo.
-
+- **Kurzbogen im Browser durchgespielt:** speichern, Fehlermeldungen beim Abschließen (fehlende Fragen, KI ja ohne „umgeschwenkt auf“), abschließen, Kasten Endabnahme des Leiters, freigeben. Kein Serverfehler.
+- **Lücke gefunden: Nach dem Freigeben stand das Ergebnis nirgends mehr.** Antworten und Beobachtung waren nur im Kasten Endabnahme, und der verschwindet mit der Freigabe. Die Seite Entscheidung ist dann gesperrt. Bei Zielgruppen mit Noten fehlte so die Begründung. Jetzt stehen nach dem Abschließen auf der Übersicht unter „Auswertung“ Kurzbogen und Beobachtung bzw. Vorschlag, Empfehlung und Begründung. Die Antworten zeigt eine Komponente (`x-short-form-answers`), die auch im Kasten Endabnahme steht. Vom Werkzeug, mit Tests. Härtefall 5 im Konzept ergänzt.
+- **Selbst zu schreiben:** In `decisionStatus()` die beantworteten Fragen zählen, z. B. „2 von 4 Fragen beantwortet · Beobachtung eingetragen“. Der Test dazu steht als todo.
+- **Stand:** 371 Tests, 370 grün, 1 als todo.
