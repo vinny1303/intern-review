@@ -18,28 +18,31 @@ use Illuminate\Support\Collection;
 /**
  * Die Auswertung eines Bogens (Konzept, Kapitel 5, Auswertung).
  *
- * Alle Rechenregeln und Schwellenwerte stehen hier und nur hier. Gerechnet wird bei jedem
- * Aufruf aus den gespeicherten Noten, gespeichert wird nichts. So gibt es keine zweite Wahrheit:
+ * Alle Rechenregeln und festen Grenzwerte stehen hier und nur hier. Gerechnet wird bei jedem Aufruf
+ * aus den gespeicherten Daten, gespeichert wird nichts. So gibt es keine zweite Wahrheit:
  * Ändert sich eine Note, stimmt der Schnitt sofort.
  *
- * Erwartet die Noten samt Kriterium, also vorher evaluation.scores.criterion laden.
- * Dazu evaluation.dailyCards und evaluation.weeklyCards: für die Auszählung der Belegkarte und, ob deren Noten zählen (O20).
- * Die Zielgruppe entscheidet mit, welche Regeln gelten (z. B. ob es einen Eichteil gibt).
+ * Was je Zielgruppe verschieden ist, steht an der Zielgruppe: is_graded (ohne Noten bleiben die Schnitte leer,
+ * Belastbar? entfällt), threshold_rule (ohne Regel entfällt die Schwelle), max_not_observed_per_area,
+ * has_calibration und min_weekly_cards.
  *
- * Aufbau in der Reihenfolge, in der die Werte aufeinander aufbauen: Belegkarte, Eichteil und Prüfblick,
- * Schnitte und Zähler, Belastbar?/Schwelle/Vorschlag/Abweichung, Abschließen, zuletzt die gemeinsame
- * Grundlage (scores()). Je Abschnitt stehen erst die öffentlichen Methoden, darunter ihre Hilfsmethoden.
+ * Vorher evaluation.scores.criterion, evaluation.dailyCards und evaluation.weeklyCards laden, sonst wird einzeln nachgeladen.
  *
- * Zu jedem Wert steht die Formel der Excel (Blatt Bewertungen, Zeile 4) dabei, damit man vergleichen kann.
- * Wo wir bewusst anders rechnen, steht es ausdrücklich da.
+ * Aufbau: Belegkarte, Eichteil und Prüfblick, Schnitte und Zähler, Belastbar?/Schwelle/Vorschlag/Abweichung,
+ * Abschließen, zuletzt die gemeinsame Grundlage scores(). Je Abschnitt erst die öffentlichen Methoden, dann ihre Hilfsmethoden.
+ *
+ * Zu jedem Wert aus der Excel steht ihre Formel dabei (Blatt Bewertungen, Zeile 4). Wo wir bewusst anders rechnen, steht es da.
  */
 class EvaluationResult
 {
     /**
-     * Farbgrenzen für Schnitte, wie in der Matrix der Excel: ab 3,5 grün, ab 3,0 gelb, darunter rot.
+     * Farbgrenzen für Schnitte wie in der Matrix der Excel: ab 3,5 grün.
      */
     public const HIGHLIGHT_HIGH_FROM = 3.5;
 
+    /**
+     * Ab 3,0 gelb, darunter rot.
+     */
     public const HIGHLIGHT_MEDIUM_FROM = 3.0;
 
     /**
@@ -48,10 +51,13 @@ class EvaluationResult
     public const APPRENTICE_MIN_TECHNICAL_AVERAGE = 3.0;
 
     /**
-     * Schwelle, Festanstellungs-Regel: Mindestschnitt fachlich und persönlich.
+     * Schwelle, Festanstellungs-Regel: Mindestschnitt fachlich.
      */
     public const EMPLOYMENT_MIN_TECHNICAL_AVERAGE = 3.5;
 
+    /**
+     * Schwelle, Festanstellungs-Regel: Mindestschnitt persönlich.
+     */
     public const EMPLOYMENT_MIN_PERSONAL_AVERAGE = 3.0;
 
     /**
@@ -61,6 +67,7 @@ class EvaluationResult
 
     /**
      * Belegkarte: Unter so vielen Beobachtungstagen ist die Auszählung nicht belastbar (Aufgabe S. 2, 09 S. 2, O20).
+     * Nicht bei Zielgruppen mit min_weekly_cards (Praxissemester), dort zählen die Wochenkarten.
      */
     public const MIN_OBSERVATION_DAYS = 4;
 
@@ -70,19 +77,20 @@ class EvaluationResult
     public const DAYS_PER_WEEKLY_CARD = 5;
 
     /**
+     * Gebaut über Intern::evaluationResult(). Die Zielgruppe kommt eigens mit, weil die Bewertung noch fehlen kann.
+     *
      * @param  Evaluation|null  $evaluation  null, solange für den Praktikanten noch nichts erfasst ist
      * @param  InternshipType  $internshipType  die Zielgruppe des Praktikanten
      */
     public function __construct(private ?Evaluation $evaluation, private InternshipType $internshipType) {}
 
-    // --- Belegkarte: Beobachtungstage, Summen, TE-Anteil, AN je Tag ---
+    // --- Belegkarte: Beobachtungstage, Auszählung belastbar?, Summen, TE-Anteil, AN je Tag ---
 
     /**
      * Beobachtungstage: Anzahl der Tageskarten und dazu DAYS_PER_WEEKLY_CARD je Wochenkarte (O16).
+     * Ohne Karten 0, die Anteile fangen das ab.
      *
-     * Ohne Bewertung oder ohne Karten 0. Geteilt wird erst in den Anteilen, die fangen die 0 selbst ab.
-     *
-     * In der Excel von Hand eingetragen (Spalte J), keine Formel.
+     * In der Excel Spalte J, von Hand eingetragen.
      */
     public function observationDays(): int
     {
@@ -91,13 +99,13 @@ class EvaluationResult
     }
 
     /**
-     * Auszählung belastbar?: Gibt es genug Beobachtungstage, um aus der Belegkarte Noten abzuleiten?
+     * Auszählung belastbar?: Wurde genug beobachtet, um aus der Belegkarte Noten abzuleiten?
      *
      * Unter MIN_OBSERVATION_DAYS nicht (Aufgabe S. 2; 09 S. 2: „in der Maske dann n.b. eintragen“).
      * Dann zählen die Noten der Kriterien aus der Belegkarte als n.b., siehe scores() (O20, O21).
      *
-     * Hat die Zielgruppe min_weekly_cards (Praxissemester: 4), zählen stattdessen die Wochenkarten:
-     * „weniger als vier ausgefüllte Wochenkarten heißt n.b.“ (09, S. 3; O20).
+     * Hat die Zielgruppe min_weekly_cards (Praxissemester: 4), zählen stattdessen nur die Wochenkarten,
+     * Tageskarten nicht: „weniger als vier ausgefüllte Wochenkarten heißt n.b.“ (09, S. 3; O20).
      *
      * In der Excel keine Formel, dort trägt der Betreuer die n.b. von Hand ein.
      */
@@ -112,13 +120,12 @@ class EvaluationResult
 
     /**
      * Summe eines Kürzels über alle Tages- und Wochenkarten, z. B. observationSum('needed_push_count') für AN.
-     * Auf der Tageskarte wird jedes Kürzel je Tag nur angekreuzt (O15), auf der Wochenkarte steht,
-     * an wie vielen Tagen der Woche es vorkam. Die Summe ist also immer die Zahl der Tage mit diesem Kürzel.
-     * Beide Karten haben dieselben Spalten.
+     * Erlaubt sind die Spalten aus DailyCard::COUNT_FIELDS, beide Karten haben sie. Ohne Karten 0.
      *
-     * Erlaubt sind die Spalten aus DailyCard::COUNT_FIELDS. Ohne Karten 0.
+     * Die Tageskarte hat je Kürzel nur ein Kreuz (O15), die Wochenkarte die Zahl der Tage der Woche (O40).
+     * Die Summe ist also immer die Zahl der Tage mit diesem Kürzel.
      *
-     * In der Excel von Hand eingetragen (Spalten K bis P, also NF bis EI), keine Formel.
+     * In der Excel Spalten K bis P (NF bis EI), von Hand eingetragen.
      */
     public function observationSum(string $countField): int
     {
@@ -128,19 +135,16 @@ class EvaluationResult
     /**
      * TE-Anteil: Tage mit TE ÷ Beobachtungstage, als Anteil von 0 bis 1 (0,6 heißt 60 %).
      *
-     * TE wird wie jedes Kürzel je Tag nur angekreuzt (O15), die Summe TE ist also die Zahl der Tage mit TE. Damit stimmen die
-     * Formel der Excel und die Regel der Maske („TE über der Hälfte der Tage → 4“) überein, und der Anteil
-     * bleibt bei höchstens 100 %. Ohne Beobachtungstage null, die Excel zeigt dort #DIV/0!.
+     * Weil die Summe TE die Zahl der Tage mit TE ist (O15), bleibt der Anteil bei höchstens 100 % und passt
+     * zur Regel der Maske „TE über der Hälfte der Tage → 4“. Ohne Beobachtungstage null, die Excel zeigt dort #DIV/0!.
      * Nicht gerundet, wie in der Excel. Gerundet wird erst in der Anzeige.
      *
-     * In der Excel: =IF(OR($J4="",$L4=""),"",$L4/$J4)
+     * In der Excel ($L4 Summe TE, $J4 Beobachtungstage): =IF(OR($J4="",$L4=""),"",$L4/$J4)
      */
     public function selfTestedShare(): ?float
     {
         $observationDays = $this->observationDays();
 
-        // ohne Beobachtungstage gibt es keinen Anteil
-        // es würde eine Division durch 0 entstehen
         if ($observationDays === 0) {
             return null;
         }
@@ -149,12 +153,10 @@ class EvaluationResult
     }
 
     /**
-     * AN je Tag: Summe AN ÷ Beobachtungstage, auf 2 Stellen gerundet.
-     *
-     * AN wird je Tag nur angekreuzt (O15), es sind also die Tage mit AN, höchstens 1,00 (jeden Tag).
+     * AN je Tag: Tage mit AN ÷ Beobachtungstage (O15), auf 2 Stellen gerundet, also höchstens 1,00 (jeden Tag).
      * Ohne Beobachtungstage null, die Excel zeigt dort #DIV/0!.
      *
-     * In der Excel: =IF(OR($J4="",$M4=""),"",ROUND($M4/$J4,2))
+     * In der Excel ($M4 Summe AN, $J4 Beobachtungstage): =IF(OR($J4="",$M4=""),"",ROUND($M4/$J4,2))
      */
     public function neededPushPerDay(): ?float
     {
@@ -164,13 +166,11 @@ class EvaluationResult
             return null;
         }
 
-        // hier wird die Anzahl von AN gebraucht
-        // für Durchschnitt AN pro Tag
         return round($this->observationSum('needed_push_count') / $observationDays, 2);
     }
 
     /**
-     * Die Tageskarten der Bewertung, nach Tag sortiert. Ohne Bewertung eine leere Liste, dann ist alles 0.
+     * Die Tageskarten der Bewertung. Ohne Bewertung eine leere Liste, dann ist alles 0.
      *
      * @return Collection<int, DailyCard>
      */
@@ -180,7 +180,7 @@ class EvaluationResult
     }
 
     /**
-     * Die Wochenkarten der Bewertung (ab W3), nach Woche sortiert. Ohne Bewertung eine leere Liste.
+     * Die Wochenkarten der Bewertung (ab W3). Ohne Bewertung eine leere Liste.
      *
      * @return Collection<int, WeeklyCard>
      */
@@ -194,11 +194,11 @@ class EvaluationResult
     /**
      * Treffer im Eichteil: Anzahl der gefundenen Fehler, 0 bis 3.
      *
-     * Leer, solange keines der drei Felder ausgefüllt ist. Ein nicht durchgeführter Eichteil ist
+     * Leer, solange keines der drei Felder ausgefüllt ist: Ein nicht durchgeführter Eichteil ist
      * keine Aussage, also nicht 0 Treffer. Ist erst ein Teil ausgefüllt, zählt das Ausgefüllte.
-     * Leer auch, wenn die Zielgruppe keinen Eichteil hat (Schülerpraktikum, Orientierung, O28).
+     * Leer auch bei Zielgruppen ohne Eichteil (has_calibration, O28).
      *
-     * In der Excel: =IF(COUNTA($S4:$U4)=0,"",COUNTIF($S4:$U4,"ja"))
+     * In der Excel ($S4:$U4 die drei Antworten): =IF(COUNTA($S4:$U4)=0,"",COUNTIF($S4:$U4,"ja"))
      */
     public function calibrationHits(): ?int
     {
@@ -210,7 +210,6 @@ class EvaluationResult
             $this->evaluation?->found_error_obvious,
             $this->evaluation?->found_error_edge_case,
             $this->evaluation?->found_error_illogical,
-            // noch offene Antworten zählen weder als gefunden noch als nicht gefunden
         ])->reject(fn (?bool $answer): bool => $answer === null);
 
         if ($answers->isEmpty()) {
@@ -221,12 +220,12 @@ class EvaluationResult
     }
 
     /**
-     * Prüfblick aus dem Eichteil: Treffer + 1, also 0 Treffer = Note 1, 3 Treffer = Note 4.
+     * Prüfblick aus dem Eichteil: Treffer + 1, also 0 Treffer = Note 1, 3 Treffer = Note 4. Leer, wenn die Treffer leer sind.
      *
      * Das ist der berechnete Wert. Hat der Betreuer den Prüfblick überschrieben, zählt in Schnitt
      * und Zählern seine Note (siehe scores()).
      *
-     * In der Excel: =IF($V4="","",$V4+1)
+     * In der Excel ($V4 Treffer): =IF($V4="","",$V4+1)
      */
     public function calibrationGrade(): ?int
     {
@@ -248,7 +247,7 @@ class EvaluationResult
     }
 
     /**
-     * Der von Hand gesetzte Prüfblick zur Anzeige: die Note oder "n.b.". Null, wenn er berechnet wird.
+     * Der von Hand gesetzte Prüfblick zur Anzeige: die Note oder „n.b.“. Null, wenn er berechnet wird.
      */
     public function calibrationOverrideLabel(): ?string
     {
