@@ -145,6 +145,8 @@ class EvaluationResult
     {
         $observationDays = $this->observationDays();
 
+        // ohne Beobachtungstage gibt es keinen Anteil
+        // es würde eine Division durch 0 entstehen
         if ($observationDays === 0) {
             return null;
         }
@@ -166,6 +168,8 @@ class EvaluationResult
             return null;
         }
 
+        // hier wird die Anzahl von AN gebraucht
+        // für Durchschnitt AN pro Tag
         return round($this->observationSum('needed_push_count') / $observationDays, 2);
     }
 
@@ -210,6 +214,7 @@ class EvaluationResult
             $this->evaluation?->found_error_obvious,
             $this->evaluation?->found_error_edge_case,
             $this->evaluation?->found_error_illogical,
+            // noch offene Antworten zählen weder als gefunden noch als nicht gefunden
         ])->reject(fn (?bool $answer): bool => $answer === null);
 
         if ($answers->isEmpty()) {
@@ -298,7 +303,7 @@ class EvaluationResult
     {
         $grades = $this->gradesIn($area);
 
-        if ($grades->isEmpty()) {
+        if ($grades->isEmpty()) {   // hat ein Bereich keine Note: dann leer statt 0, 0 wäre eine falsche Note
             return null;
         }
 
@@ -387,19 +392,26 @@ class EvaluationResult
      */
     public function reliability(): ?EvaluationReliability
     {
+        // prüft ob Belastbar? entfällt
         if (! $this->internshipType->is_graded) {
             return EvaluationReliability::NotApplicable;
         }
 
+        // hier ist is_graded wahr
+        // prüfen ob Noten schon eingetragen wurden
         if ($this->scores()->isEmpty()) {
             return null;
         }
 
+        // Bereich mit meisten n.b
+        // es reicht der schlechteste Bereich, die Grenze gilt für jeden Bereich gleich
+        // abhängig von InternshipType
         $mostNotObserved = max(array_map(
             fn (CriterionArea $area): int => $this->notObservedCount($area),
             CriterionArea::cases(),
         ));
 
+        // mehr als erlaubt dann nicht belastbar
         if ($mostNotObserved > $this->internshipType->max_not_observed_per_area) {
             return EvaluationReliability::NotReliable;
         }
@@ -424,14 +436,20 @@ class EvaluationResult
      */
     public function threshold(): ?EvaluationThreshold
     {
+        // Zielgruppe ohne Schwellenregel (wird nicht benotet)
+        // also Schwelle entfällt
         if ($this->internshipType->threshold_rule === null) {
             return EvaluationThreshold::NotApplicable;
         }
 
+        // ohne Schnitt fachlich bleibt die Schwelle leer
+        // nicht "nicht erfüllt"
         if ($this->average(CriterionArea::Technical) === null) {
             return null;
         }
 
+        // die Regel der Zielgruppe entscheidet über Schwellenvoraussetzung
+        // Praxissemester hat Festanstellungsregeln
         $met = match ($this->internshipType->threshold_rule) {
             InternshipTypeThresholdRule::Apprentice => $this->meetsApprenticeRule(),
             InternshipTypeThresholdRule::Employment => $this->meetsEmploymentRule(),
@@ -498,10 +516,13 @@ class EvaluationResult
      */
     private function meetsApprenticeRule(): bool
     {
+        // fachlicher Schnitt mindestens 3?
         if (! ($this->average(CriterionArea::Technical) >= self::APPRENTICE_MIN_TECHNICAL_AVERAGE)) {
             return false;
         }
 
+        // gibt es eine 1 im Sachlichen?
+        // (eine 1 im Fachlichen oder Persönlichen ist hier egal)
         if (($this->countGrade(1, CriterionArea::WorkHabits) !== 0)) {
             return false;
         }
@@ -521,24 +542,30 @@ class EvaluationResult
      */
     private function meetsEmploymentRule(): bool
     {
+        // fachlicher Schnitt mindestens 3,5?
         if (! ($this->average(CriterionArea::Technical) >= self::EMPLOYMENT_MIN_TECHNICAL_AVERAGE)) {
             return false;
         }
 
         $personalAverage = $this->average(CriterionArea::Personal);
 
+        // persönlicher Schnitt auf null prüfen
+        // anders als fachlich wo es schon in threshold() geprüft wird
         if ($personalAverage === null) {
             return false;
         }
 
+        // persönlicher Schnitt mindestens 3?
         if (! ($personalAverage >= self::EMPLOYMENT_MIN_PERSONAL_AVERAGE)) {
             return false;
         }
 
+        // gibt es mindestens eine 4 im Fachlichen?
         if ($this->countGrade(4, CriterionArea::Technical) === 0) {
             return false;
         }
 
+        // gibt es in einem Bereich eine 1?
         foreach (CriterionArea::cases() as $case) {
             if ($this->countGrade(1, $case) !== 0) {
                 return false;
@@ -564,13 +591,19 @@ class EvaluationResult
     {
         $warnings = [];
 
+        // wurden nicht alle Noten gesetzt
         if ($openCriteriaCount > 0) {
             $warnings[] = "Noch {$openCriteriaCount} von {$gradableCriteriaCount} Kriterien offen.";
         }
 
+        // Prüfung ob Belastbar?
+        // wenn nicht belastbar heißt ein Bereich hat zu viele n.b Einträge
         if ($this->reliability() === EvaluationReliability::NotReliable) {
+            // pro Zielgruppe ist festgelegt, wie viele n.b Einträge
+            // pro Bereich (Sachlich, Fachlich, Persönlich) erlaubt sind
             $maxNotObserved = $this->internshipType->max_not_observed_per_area;
 
+            // Bereiche mit zu vielen n.b Einträgen finden
             foreach (CriterionArea::cases() as $area) {
                 $notObservedCount = $this->notObservedCount($area);
 

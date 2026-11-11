@@ -91,14 +91,17 @@ class InternPolicy
      */
     public function approve(User $user, Intern $intern): bool
     {
+        // nur Abteilungsleiter dürfen freigeben
         if (! $user->isDepartmentHead()) {
             return false;
         }
 
+        // nur wenn der Praktikant zur eigenen Abteilung gehört darf er freigeben
         if ($intern->mentor->department_id !== $user->ledDepartment->id) {
             return false;
         }
 
+        // Evaluation muss bereit zur Endabnahme sein
         if ($intern->evaluation?->status !== EvaluationStatus::Submitted) {
             return false;
         }
