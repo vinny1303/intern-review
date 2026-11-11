@@ -11,6 +11,7 @@ use Illuminate\Testing\TestResponse;
  * Zeitraum beim Anlegen eines Praktikanten (Konzept, Kapitel 5, Zeitraum).
  * "von" und "bis" werden bei allen Zielgruppen eingetragen (O38). "bis" liegt frühestens am Tag "von"
  * und höchstens sechs Monate danach. Die Dauer in Wochen wird daraus nur berechnet (Intern::weeks).
+ * Manche Zielgruppen haben eine Mindestdauer (min_weeks), das Praxissemester 9 Wochen. Der Test dazu ist noch todo.
  * "von" liegt zwischen dem 01.01.2000 und einem Jahr ab heute (O36).
  */
 
@@ -51,6 +52,26 @@ it('lässt die sechs Monate bei allen Zielgruppen gleich gelten', function (Inte
     'wie Praxissemester' => fn () => InternshipType::factory()->withReviewFindings()->create(),
     'ohne Noten' => fn () => InternshipType::factory()->withoutGrades()->create(),
 ]);
+
+it('verlangt bei Zielgruppen mit Mindestdauer so viele volle Wochen', function (string $endDate, ?string $message) {
+    // wie das Praxissemester: mindestens 9 Wochen (10, S. 7). Ab Montag, 02.11. also bis frühestens Sonntag, 03.01.2027
+    $response = storeInternStartingMonday(InternshipType::factory()->withReviewFindings()->create(), ['end_date' => $endDate]);
+
+    if ($message === null) {
+        $response->assertSessionHasNoErrors();
+    } else {
+        $response->assertSessionHasErrors(['end_date' => $message]);
+        expect(Intern::count())->toBe(0);
+    }
+})->with([
+    'einen Tag zu kurz' => ['2027-01-02', 'Diese Zielgruppe verlangt mindestens 9 Wochen, also bis frühestens 03.01.2027.'],
+    'genau 9 Wochen' => ['2027-01-03', null],
+    'länger' => ['2027-02-26', null],
+])->todo();
+
+it('hat bei Zielgruppen ohne Mindestdauer keine Untergrenze', function () {
+    storeInternStartingMonday(InternshipType::factory()->create(), ['end_date' => '2026-11-02'])->assertSessionHasNoErrors();
+});
 
 it('zählt die sechs Monate auch am Monatsende richtig', function () {
     // 31.08. + 6 Monate wäre der 31.02., den es nicht gibt. Ohne NoOverflow liefe Carbon in den März (03.03.),

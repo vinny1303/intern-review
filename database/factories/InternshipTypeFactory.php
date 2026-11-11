@@ -28,18 +28,20 @@ class InternshipTypeFactory extends Factory
             'has_calibration' => true,
             'has_review_findings' => false,
             'min_weekly_cards' => null,
+            'min_weeks' => null,
         ];
     }
 
     /**
      * Wie das Praxissemester: Wochenkarten mit Tickets und Reviewbefunden,
-     * belastbar ist die Auszählung erst ab 4 Wochenkarten (09, S. 3).
+     * belastbar ist die Auszählung erst ab 4 Wochenkarten (09, S. 3), mindestens 9 Wochen lang (10, S. 7).
      */
     public function withReviewFindings(): static
     {
         return $this->state(fn (array $attributes) => [
             'has_review_findings' => true,
             'min_weekly_cards' => 4,
+            'min_weeks' => 9,
         ]);
     }
 

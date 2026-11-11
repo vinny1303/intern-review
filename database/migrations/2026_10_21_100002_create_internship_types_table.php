@@ -26,6 +26,8 @@ return new class extends Migration
             $table->boolean('has_review_findings')->default(false);
             // Praxissemester: ab so vielen Wochenkarten ist die Auszählung belastbar (09, S. 3, O20). Leer: es zählen die Beobachtungstage
             $table->unsignedTinyInteger('min_weekly_cards')->nullable();
+            // so viele Wochen dauert ein Praktikum dieser Zielgruppe mindestens, Praxissemester 9 (10, S. 7; O38). Leer: keine Mindestdauer
+            $table->unsignedTinyInteger('min_weeks')->nullable();
             $table->timestamps();
         });
     }

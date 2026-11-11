@@ -222,6 +222,8 @@ class DataModelTest extends TestCase
         $this->assertSame(1, InternshipType::where('name', 'Praxissemester')->sole()->max_not_observed_per_area);
         $this->assertSame(['Praxissemester'], InternshipType::where('has_review_findings', true)->pluck('name')->all());
         $this->assertSame(['Praxissemester' => 4], InternshipType::whereNotNull('min_weekly_cards')->pluck('min_weekly_cards', 'name')->all());
+        // Mindestdauer: nur das Praxissemester, 9 Wochen (10, S. 7)
+        $this->assertSame(['Praxissemester' => 9], InternshipType::whereNotNull('min_weeks')->pluck('min_weeks', 'name')->all());
         $this->assertSame(
             [
                 'Azubi-Anwärter' => InternshipTypeThresholdRule::Apprentice,
