@@ -29,8 +29,8 @@ class SaveDailyCardRequest extends FormRequest
     }
 
     /**
-     * Nicht angekreuzte Kürzel fehlen in der Anfrage und werden vor der Prüfung zu 0. Nur die, die es bei der Zielgruppe
-     * gibt (InternshipType::observationFields), die anderen bleiben weg, sonst schlüge bei ihnen prohibited an.
+     * Nicht angekreuzte Kürzel werden vor der Prüfung zu 0, nur die, die es bei der Zielgruppe gibt (InternshipType::observationFields).
+     * Die anderen bleiben weg, sonst schlüge bei ihnen prohibited an.
      */
     protected function prepareForValidation(): void
     {
@@ -49,7 +49,8 @@ class SaveDailyCardRequest extends FormRequest
      * Jedes Kürzel ist 0 oder 1, angekreuzt oder nicht. Ohne Noten gibt es nur NF, AN und KO
      * (InternshipType::observationFields), die anderen Kürzel dürfen nicht mitkommen.
      *
-     * "before:tomorrow" statt eines zweiten before_or_equal, damit die Meldung nicht mit der zum Ende des Praktikums zusammenfällt.
+     * „before:tomorrow“ statt eines zweiten before_or_equal: Laravel sucht die Meldung über den Namen der Regel,
+     * so bekommt ein Tag in der Zukunft eine eigene Meldung und nicht die zum Ende von Woche 2 oder des Praktikums.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
@@ -121,7 +122,6 @@ class SaveDailyCardRequest extends FormRequest
 
     /**
      * Deutsche Fehlermeldungen für das Formular.
-     *
      *
      * @return array<string, string>
      */

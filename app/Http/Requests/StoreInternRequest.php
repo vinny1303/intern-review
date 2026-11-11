@@ -10,9 +10,9 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 /**
- * Prüft das Formular "Praktikant anlegen", bevor der Controller es zu sehen bekommt.
+ * Prüft das Formular „Praktikant anlegen“, bevor der Controller es zu sehen bekommt.
  *
- * Laravel ruft zuerst authorize() auf, dann rules(). Schlägt etwas fehl, landet der
+ * Laravel ruft zuerst authorize() auf, dann rules() und after(). Schlägt etwas fehl, landet der
  * Benutzer mit Fehlermeldungen wieder im Formular und der Controller läuft gar nicht.
  */
 class StoreInternRequest extends FormRequest
@@ -20,7 +20,7 @@ class StoreInternRequest extends FormRequest
     /**
      * Determine if the user is authorized to make this request.
      *
-     * Fragt die InternPolicy. Ohne Berechtigung gibt es "403 Forbidden".
+     * Nur ein Abteilungsleiter legt Praktikanten an (O2, InternPolicy::create). Sonst gibt es „403 Forbidden“.
      */
     public function authorize(): bool
     {
@@ -33,12 +33,13 @@ class StoreInternRequest extends FormRequest
      * Der Betreuer muss zur Abteilung gehören, die der angemeldete Benutzer leitet.
      * Das kann auch der Leiter selbst sein (O11).
      *
-     * "von" und "bis" werden bei allen Zielgruppen eingetragen, die Dauer in Wochen wird daraus nur berechnet (O38).
+     * „von“ und „bis“ werden bei allen Zielgruppen eingetragen. Eine Dauer gibt es als Feld nicht,
+     * die Wochen berechnet Intern::weeks() aus von und bis (O38).
      *
      * Das Startdatum liegt zwischen dem 01.01.2000 und einem Jahr ab heute (O36).
      * Die Grenze nach oben fängt Tippfehler im Jahr ab: Ein Start im Jahr 9999 ergäbe ein Ende
      * im Jahr 10000, das sich nicht mehr lesen lässt, und Dashboard und Matrix stürzten ab.
-     * date_format statt date, weil date aus "20026-11-02" still den 02.11.2006 macht.
+     * date_format statt date, weil date aus „20026-11-02“ still den 02.11.2006 macht.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
@@ -62,7 +63,7 @@ class StoreInternRequest extends FormRequest
     /**
      * Prüfungen, die mehrere Felder zusammen betreffen.
      *
-     * "bis" liegt höchstens sechs Monate nach "von" (O36). Das geht nur hier, nicht in rules():
+     * „bis“ liegt höchstens sechs Monate nach „von“ (O36). Das geht nur hier, nicht in rules():
      * Eine Regel kann ein anderes Feld nennen, aber nicht damit rechnen.
      *
      * Läuft nur, wenn beide Daten für sich schon gültig sind, sonst würde Carbon::parse()

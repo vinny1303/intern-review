@@ -18,7 +18,7 @@ use Illuminate\Validation\Validator;
 class UpdateScoresRequest extends FormRequest
 {
     /**
-     * Der Wert für "nicht beobachtet" im Formular.
+     * Der Wert für „nicht beobachtet“ im Formular, auch beim Prüfblick (UpdateCalibrationRequest).
      */
     public const NOT_OBSERVED = 'nb';
 

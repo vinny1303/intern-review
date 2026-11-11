@@ -9,7 +9,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * Speichern des Abschnitts Etappen (Kurzbogen, 08 S. 6 f.).
+ * Speichern des Abschnitts Etappen bei Zielgruppen ohne Noten (Kurzbogen, 08, S. 6 f.; O41).
  *
  * Das Formular schickt je Etappe ein Feld milestones[Etappe-id] mit dem Tag, an dem sie erreicht wurde.
  * Ein leeres Feld kommt als null an (Laravel macht aus "" null) und heißt: noch nicht erreicht.
@@ -29,11 +29,12 @@ class UpdateProgressRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * Zu prüfen:
-     * - milestones ist ein Array, und als Schlüssel kommen nur die ids der Etappen dieser Zielgruppe vor.
-     *   Eine fremde Etappe (andere Zielgruppe) wird abgelehnt.
-     * - Jeder Wert ist leer oder ein Tag im Format Y-m-d, im Praktikum (ab „von“, bis „bis“) und nicht in der Zukunft.
-     *   Vorbild: observed_on in SaveDailyCardRequest. Die Meldungen dazu stehen schon unten in messages().
+     * „array:“ mit den ids der Etappen dieser Zielgruppe lässt nur diese als Schlüssel in milestones zu.
+     * Eine Etappe einer anderen Zielgruppe wird so abgelehnt.
+     *
+     * Jeder Tag ist leer oder liegt im Praktikum (ab „von“, bis „bis“) und nicht in der Zukunft, wie bei der Tageskarte.
+     * „before:tomorrow“ statt eines zweiten before_or_equal: Laravel sucht die Meldung über den Namen der Regel,
+     * so bekommt ein Tag in der Zukunft eine eigene Meldung und nicht die zum Ende des Praktikums.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
