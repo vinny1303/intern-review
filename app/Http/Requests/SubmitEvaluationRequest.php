@@ -12,12 +12,10 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 /**
- * Abschließen der Bewertung durch den Betreuer (O26): Empfehlung und Begründung speichern, dann zur Prüfung an den Leiter.
+ * Abschließen der Bewertung durch den Betreuer (O26): Entscheidung bzw. Kurzbogen speichern, dann zur Prüfung an den Leiter.
  *
- * Anders als beim Speichern ist der Text hier Pflicht, bei Zielgruppen mit Noten auch die Empfehlung.
- * „offen“ reicht nicht, denn es heißt noch nicht entschieden (O32). Ohne Noten gibt es keine Empfehlung,
- * der Text ist dann die Beobachtung (O39).
- * "confirmed" kommt vom Button „Trotzdem abschließen“ und wird nicht geprüft, nur gelesen ($request->boolean('confirmed')).
+ * Anders als beim Speichern (UpdateDecisionRequest) muss hier alles ausgefüllt sein.
+ * „confirmed“ kommt vom Button „Trotzdem abschließen“ und wird nicht geprüft, nur gelesen ($request->boolean('confirmed')).
  */
 class SubmitEvaluationRequest extends FormRequest
 {
@@ -35,10 +33,12 @@ class SubmitEvaluationRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * Ohne Noten gibt es keine Empfehlung (O39), dann darf keine mitkommen. Der Text ist immer Pflicht.
+     * Mit Noten: Empfehlung und Begründung sind Pflicht, „offen“ reicht nicht, denn es heißt noch nicht entschieden (O32).
+     * Die Felder des Kurzbogens sind verboten.
      *
-     * Noch zu ergänzen: die Regeln des Kurzbogens wie in UpdateDecisionRequest. Ob die vier Fragen zum Abschließen
-     * Pflicht sind (required statt nullable), ist noch zu entscheiden. „umgeschwenkt auf“ bleibt freiwillig.
+     * Ohne Noten: keine Empfehlung (O39). Pflicht sind die Beobachtung und die vier Fragen des Kurzbogens (08, S. 6 f.; O42).
+     * „umgeschwenkt auf“ ist nur Pflicht, wenn KI-Nutzung festgestellt wurde: required_if:ai_use_detected,1 heißt
+     * „Pflicht, wenn ai_use_detected den Wert 1 (ja) hat“. Das Formular schickt bei ja 1, bei nein 0.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
@@ -87,6 +87,7 @@ class SubmitEvaluationRequest extends FormRequest
             'asked_when_stuck.required' => 'Zum Abschließen bitte alle Fragen zur Beobachtung beantworten.',
             'tried_beyond_task.required' => 'Zum Abschließen bitte alle Fragen zur Beobachtung beantworten.',
             'ai_use_detected.required' => 'Zum Abschließen bitte alle Fragen zur Beobachtung beantworten.',
+            'ai_switched_to.required_if' => 'Bei KI-Nutzung bitte eintragen, worauf umgeschwenkt wurde.',
         ];
     }
 

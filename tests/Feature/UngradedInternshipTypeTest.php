@@ -241,8 +241,7 @@ it('zeigt ohne Noten nur die drei Kürzel, keinen TE-Anteil und keinen Hinweis a
 
 /*
  * Kurzbogen auf der Seite Entscheidung (08, S. 6 f.; O42): AN, KO und NF aus der Belegkarte, die Fragen zur Beobachtung, die drei Sätze.
- * Noch als todo markiert sind die Tests, die speichern: Sind die Regeln in UpdateDecisionRequest und SubmitEvaluationRequest fertig,
- * ->todo() entfernen.
+ * Zum Abschließen sind die Fragen Pflicht, „umgeschwenkt auf“ nur bei festgestellter KI-Nutzung.
  */
 
 it('zeigt auf der Seite Entscheidung den Kurzbogen mit den Summen aus der Belegkarte', function () {
@@ -326,7 +325,7 @@ it('speichert die Antworten des Kurzbogens, leer heißt noch offen', function ()
     expect($this->intern->fresh()->evaluation)
         ->self_typing->toBeNull()
         ->tried_beyond_task->toBeNull();
-})->todo();
+});
 
 it('lehnt ungültige Antworten des Kurzbogens ab', function () {
     $this->actingAs($this->mentor)
@@ -335,7 +334,7 @@ it('lehnt ungültige Antworten des Kurzbogens ab', function () {
             'self_typing' => 'Bitte eine der vorgegebenen Antworten wählen.',
             'ai_use_detected' => 'Bitte ja oder nein wählen.',
         ]);
-})->todo();
+});
 
 it('lehnt den Kurzbogen bei Zielgruppen mit Noten ab', function () {
     $graded = Intern::factory()->for($this->mentor, 'mentor')->create();
@@ -343,10 +342,9 @@ it('lehnt den Kurzbogen bei Zielgruppen mit Noten ab', function () {
     $this->actingAs($this->mentor)
         ->put(route('interns.evaluation.decision.update', $graded), ['self_typing' => 'mostly'])
         ->assertSessionHasErrors(['self_typing' => 'Den Kurzbogen gibt es nur bei Zielgruppen ohne Noten.']);
-})->todo();
+});
 
 it('verlangt zum Abschließen alle vier Fragen zur Beobachtung', function () {
-    // noch zu entscheiden, ob die Fragen Pflicht sind
     $this->actingAs($this->mentor)
         ->put(route('interns.evaluation.submit', $this->intern), ['justification' => 'Interessiert. Versteht schnell. Ruhig.', 'confirmed' => '1'])
         ->assertSessionHasErrors([
@@ -357,4 +355,27 @@ it('verlangt zum Abschließen alle vier Fragen zur Beobachtung', function () {
         ]);
 
     expect($this->intern->fresh()->evaluation?->status)->not->toBe(EvaluationStatus::Submitted);
-})->todo();
+});
+
+it('verlangt zum Abschließen bei KI-Nutzung, worauf umgeschwenkt wurde', function (string $aiUseDetected, string $aiSwitchedTo, bool $expectsError) {
+    $response = $this->actingAs($this->mentor)
+        ->put(route('interns.evaluation.submit', $this->intern), [
+            'self_typing' => 'mostly',
+            'asked_when_stuck' => 'yes',
+            'tried_beyond_task' => '0',
+            'ai_use_detected' => $aiUseDetected,
+            'ai_switched_to' => $aiSwitchedTo,
+            'justification' => 'Interessiert. Versteht schnell. Ruhig.',
+            'confirmed' => '1',
+        ]);
+
+    if ($expectsError) {
+        $response->assertSessionHasErrors(['ai_switched_to' => 'Bei KI-Nutzung bitte eintragen, worauf umgeschwenkt wurde.']);
+    } else {
+        $response->assertSessionHasNoErrors();
+    }
+})->with([
+    'KI ja, nichts eingetragen' => ['1', '', true],
+    'KI ja, eingetragen' => ['1', 'Aufgabe ohne Vorlage', false],
+    'KI nein, nichts eingetragen' => ['0', '', false],
+]);
