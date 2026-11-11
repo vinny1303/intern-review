@@ -152,6 +152,37 @@ it('sperrt die Wochenkarten, sobald die Bewertung abgeschlossen ist', function (
         ->assertForbidden();
 });
 
+it('zeigt auf der Seite Einzelnoten die Reviewbefunde je Woche mit den passenden Kriterien', function () {
+    WeeklyCard::factory()->for($this->evaluation)->withReviewFindings()->create(['week' => 3, 'review_f_count' => 4, 'review_t_count' => 3, 'review_w_count' => 1]);
+    WeeklyCard::factory()->for($this->evaluation)->withReviewFindings()->create(['week' => 4, 'review_f_count' => 2, 'review_t_count' => null, 'review_w_count' => 0]);
+
+    $this->actingAs($this->mentor)
+        ->get(route('interns.evaluation.scores', $this->intern))
+        ->assertOk()
+        ->assertSeeInOrder([
+            'Reviewbefunde je Woche',
+            'F', 'W3: 4 – W4: 2', '→ Testverhalten, Code-Verständnis',
+            'T', 'W3: 3 – W4: ?', '→ Testverhalten, Code-Verständnis',
+            'W', 'W3: 1 – W4: 0', '→ Umgang mit Rückmeldung',
+            'Fachlich',
+        ]);
+});
+
+it('zeigt die Reviewbefunde je Woche nur beim Praxissemester und erst mit Wochenkarten', function () {
+    $this->actingAs($this->mentor)
+        ->get(route('interns.evaluation.scores', $this->intern))
+        ->assertOk()
+        ->assertDontSee('Reviewbefunde je Woche');
+
+    $intern = internForWeeklyCards($this->mentor, weeks: 9, internshipType: InternshipType::factory()->create());
+    WeeklyCard::factory()->for(Evaluation::factory()->for($intern))->create(['week' => 3]);
+
+    $this->actingAs($this->mentor)
+        ->get(route('interns.evaluation.scores', $intern))
+        ->assertOk()
+        ->assertDontSee('Reviewbefunde je Woche');
+});
+
 /**
  * Ein Praktikant ab Montag, 28.09.2026, so viele Wochen lang (bis = von + Wochen − 1 Tag), mit der angegebenen Zielgruppe.
  */

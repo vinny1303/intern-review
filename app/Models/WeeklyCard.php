@@ -45,15 +45,18 @@ class WeeklyCard extends Model
      * Die Reviewbefunde je Woche, nur beim Praxissemester (09, S. 3). Erklärt sind in 09 nur F, T, A und W.
      * Was D und S bedeuten, stünde in Dokument 26, das fehlt (O17).
      *
-     * @var array<string, array{code: string, meaning: string}>
+     * criteria: für welche Kriterien der Befund laut 09 eine Hilfe beim Benoten ist. Nur Anzeige auf der Seite Einzelnoten,
+     * gerechnet wird damit nichts. Leer, wenn es kein passendes Kriterium gibt („Aufbau“) oder die Bedeutung offen ist.
+     *
+     * @var array<string, array{code: string, meaning: string, criteria: ?string}>
      */
     public const REVIEW_FIELDS = [
-        'review_f_count' => ['code' => 'F', 'meaning' => 'geht in Testverhalten und Code-Verständnis ein'],
-        'review_t_count' => ['code' => 'T', 'meaning' => 'geht in Testverhalten und Code-Verständnis ein'],
-        'review_a_count' => ['code' => 'A', 'meaning' => 'Aufbau'],
-        'review_d_count' => ['code' => 'D', 'meaning' => 'Bedeutung offen (O17)'],
-        'review_s_count' => ['code' => 'S', 'meaning' => 'Bedeutung offen (O17)'],
-        'review_w_count' => ['code' => 'W', 'meaning' => 'wiederholt, geht in Umgang mit Rückmeldung ein'],
+        'review_f_count' => ['code' => 'F', 'meaning' => 'geht in Testverhalten und Code-Verständnis ein', 'criteria' => 'Testverhalten, Code-Verständnis'],
+        'review_t_count' => ['code' => 'T', 'meaning' => 'geht in Testverhalten und Code-Verständnis ein', 'criteria' => 'Testverhalten, Code-Verständnis'],
+        'review_a_count' => ['code' => 'A', 'meaning' => 'Aufbau', 'criteria' => null],
+        'review_d_count' => ['code' => 'D', 'meaning' => 'Bedeutung offen (O17)', 'criteria' => null],
+        'review_s_count' => ['code' => 'S', 'meaning' => 'Bedeutung offen (O17)', 'criteria' => null],
+        'review_w_count' => ['code' => 'W', 'meaning' => 'wiederholt, geht in Umgang mit Rückmeldung ein', 'criteria' => 'Umgang mit Rückmeldung'],
     ];
 
     /**

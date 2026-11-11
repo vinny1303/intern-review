@@ -23,6 +23,11 @@
         </p>
     @endunless
 
+    {{-- Beim Praxissemester die Reviewbefunde je Woche als Hilfe beim Benoten, gerechnet wird damit nichts (09, S. 3; 10, S. 8) --}}
+    @if ($intern->internshipType->has_review_findings && $intern->evaluation?->weeklyCards->isNotEmpty())
+        <x-review-findings-by-week :weekly-cards="$intern->evaluation->weeklyCards" />
+    @endif
+
     @foreach ($errors->all() as $message)
         <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
     @endforeach
