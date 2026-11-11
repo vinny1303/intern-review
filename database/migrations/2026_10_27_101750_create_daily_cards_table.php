@@ -29,7 +29,7 @@ return new class extends Migration
             $table->unsignedTinyInteger('found_own_errors_count')->default(0);          // SF
             $table->unsignedTinyInteger('extra_initiative_count')->default(0);          // EI
 
-            // "Was ist heute aufgefallen?", ein Satz
+            // „Was ist heute aufgefallen?“, ein Satz
             $table->text('note')->nullable();
             $table->timestamps();
 

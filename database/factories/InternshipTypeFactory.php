@@ -44,7 +44,7 @@ class InternshipTypeFactory extends Factory
     }
 
     /**
-     * Zielgruppe ohne Noten, z. B. Schülerpraktikum. Schwelle und Belastbar? entfallen.
+     * Zielgruppe ohne Noten, z. B. Schülerpraktikum. Schwelle, Belastbar? und Eichteil entfallen.
      */
     public function withoutGrades(): static
     {
@@ -57,7 +57,7 @@ class InternshipTypeFactory extends Factory
 
     /**
      * Zielgruppe mit Noten, aber ohne Eichteil. Der Prüfblick bleibt dann leer.
-     * Unter den angelegten Zielgruppen gibt es das seit O28 nicht mehr, die Regel soll trotzdem stimmen.
+     * Unter den angelegten Zielgruppen gibt es das nicht (O28), die Regel soll trotzdem stimmen.
      */
     public function withoutCalibration(): static
     {

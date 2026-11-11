@@ -13,7 +13,7 @@ use Illuminate\Validation\Rule;
 
 /**
  * Speichern des Abschnitts Entscheidung: Empfehlung und Begründung.
- * Bei Zielgruppen ohne Noten nur die Beobachtung, eine Empfehlung gibt es dort nicht (O39).
+ * Bei Zielgruppen ohne Noten gibt es keine Empfehlung (O39), dafür die Beobachtung und den Kurzbogen (O42).
  *
  * Das Datum der Endabnahme ist nicht dabei. Es setzt die Anwendung, wenn der Leiter freigibt (O26).
  * Schickt jemand final_review_date trotzdem mit, fehlt es in validated() und wird nicht gespeichert.
@@ -38,16 +38,12 @@ class UpdateDecisionRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * Sobald eine Empfehlung gewählt ist, ist die Begründung Pflicht, auch wenn sie dem Vorschlag folgt (O5).
-     * „offen“ kommt als leerer Wert an und wird als null gespeichert, "open" selbst wird nicht angenommen (O32).
-     * Ohne Noten gibt es keine Empfehlung (O39), dann darf keine mitkommen.
+     * Mit Noten: Empfehlung und Begründung. Sobald eine Empfehlung gewählt ist, ist die Begründung Pflicht,
+     * auch wenn sie dem Vorschlag folgt (O5). „offen“ kommt als leerer Wert an und wird als null gespeichert,
+     * „open“ selbst wird nicht angenommen (O32). Die Felder des Kurzbogens sind verboten.
      *
-     * Noch zu ergänzen, der Kurzbogen bei Zielgruppen ohne Noten (08, S. 6 f.; O42), jede Antwort darf noch offen (leer) sein:
-     * - self_typing und asked_when_stuck: einer der Werte aus EvaluationSelfTyping bzw. EvaluationAskedWhenStuck (Rule::enum)
-     * - tried_beyond_task und ai_use_detected: ja oder nein (boolean)
-     * - ai_switched_to: Text, höchstens 255 Zeichen
-     * Mit Noten gibt es den Kurzbogen nicht, dann sind alle fünf prohibited, wie die Empfehlung ohne Noten.
-     * Die Meldungen stehen schon unten in messages().
+     * Ohne Noten: keine Empfehlung (O39), dafür die Antworten des Kurzbogens (08, S. 6 f.; O42).
+     * Jede Antwort darf noch offen (leer) sein.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
@@ -115,7 +111,7 @@ class UpdateDecisionRequest extends FormRequest
     }
 
     /**
-     * Ob die Zielgruppe des Praktikanten Noten hat. Ohne Noten gibt es keine Empfehlung (O39).
+     * Ob die Zielgruppe des Praktikanten Noten hat.
      */
     private function isGraded(): bool
     {

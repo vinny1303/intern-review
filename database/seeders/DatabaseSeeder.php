@@ -15,7 +15,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            // Stammdaten aus der Excel
+            // Stammdaten aus der Excel und dem Kurzbogen
             InternshipTypeSeeder::class,
             CriterionSeeder::class,
             MilestoneSeeder::class,

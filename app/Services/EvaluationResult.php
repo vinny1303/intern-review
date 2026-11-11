@@ -18,28 +18,31 @@ use Illuminate\Support\Collection;
 /**
  * Die Auswertung eines Bogens (Konzept, Kapitel 5, Auswertung).
  *
- * Alle Rechenregeln und Schwellenwerte stehen hier und nur hier. Gerechnet wird bei jedem
- * Aufruf aus den gespeicherten Noten, gespeichert wird nichts. So gibt es keine zweite Wahrheit:
+ * Alle Rechenregeln und festen Grenzwerte stehen hier und nur hier. Gerechnet wird bei jedem Aufruf
+ * aus den gespeicherten Daten, gespeichert wird nichts. So gibt es keine zweite Wahrheit:
  * Ändert sich eine Note, stimmt der Schnitt sofort.
  *
- * Erwartet die Noten samt Kriterium, also vorher evaluation.scores.criterion laden.
- * Dazu evaluation.dailyCards und evaluation.weeklyCards: für die Auszählung der Belegkarte und, ob deren Noten zählen (O20).
- * Die Zielgruppe entscheidet mit, welche Regeln gelten (z. B. ob es einen Eichteil gibt).
+ * Was je Zielgruppe verschieden ist, steht an der Zielgruppe: is_graded (ohne Noten bleiben die Schnitte leer,
+ * Belastbar? entfällt), threshold_rule (ohne Regel entfällt die Schwelle), max_not_observed_per_area,
+ * has_calibration und min_weekly_cards.
  *
- * Aufbau in der Reihenfolge, in der die Werte aufeinander aufbauen: Belegkarte, Eichteil und Prüfblick,
- * Schnitte und Zähler, Belastbar?/Schwelle/Vorschlag/Abweichung, Abschließen, zuletzt die gemeinsame
- * Grundlage (scores()). Je Abschnitt stehen erst die öffentlichen Methoden, darunter ihre Hilfsmethoden.
+ * Vorher evaluation.scores.criterion, evaluation.dailyCards und evaluation.weeklyCards laden, sonst wird einzeln nachgeladen.
  *
- * Zu jedem Wert steht die Formel der Excel (Blatt Bewertungen, Zeile 4) dabei, damit man vergleichen kann.
- * Wo wir bewusst anders rechnen, steht es ausdrücklich da.
+ * Aufbau: Belegkarte, Eichteil und Prüfblick, Schnitte und Zähler, Belastbar?/Schwelle/Vorschlag/Abweichung,
+ * Abschließen, zuletzt die gemeinsame Grundlage scores(). Je Abschnitt erst die öffentlichen Methoden, dann ihre Hilfsmethoden.
+ *
+ * Zu jedem Wert aus der Excel steht ihre Formel dabei (Blatt Bewertungen, Zeile 4). Wo wir bewusst anders rechnen, steht es da.
  */
 class EvaluationResult
 {
     /**
-     * Farbgrenzen für Schnitte, wie in der Matrix der Excel: ab 3,5 grün, ab 3,0 gelb, darunter rot.
+     * Farbgrenzen für Schnitte wie in der Matrix der Excel: ab 3,5 grün.
      */
     public const HIGHLIGHT_HIGH_FROM = 3.5;
 
+    /**
+     * Ab 3,0 gelb, darunter rot.
+     */
     public const HIGHLIGHT_MEDIUM_FROM = 3.0;
 
     /**
@@ -48,10 +51,13 @@ class EvaluationResult
     public const APPRENTICE_MIN_TECHNICAL_AVERAGE = 3.0;
 
     /**
-     * Schwelle, Festanstellungs-Regel: Mindestschnitt fachlich und persönlich.
+     * Schwelle, Festanstellungs-Regel: Mindestschnitt fachlich.
      */
     public const EMPLOYMENT_MIN_TECHNICAL_AVERAGE = 3.5;
 
+    /**
+     * Schwelle, Festanstellungs-Regel: Mindestschnitt persönlich.
+     */
     public const EMPLOYMENT_MIN_PERSONAL_AVERAGE = 3.0;
 
     /**
@@ -61,6 +67,7 @@ class EvaluationResult
 
     /**
      * Belegkarte: Unter so vielen Beobachtungstagen ist die Auszählung nicht belastbar (Aufgabe S. 2, 09 S. 2, O20).
+     * Nicht bei Zielgruppen mit min_weekly_cards (Praxissemester), dort zählen die Wochenkarten.
      */
     public const MIN_OBSERVATION_DAYS = 4;
 
@@ -70,19 +77,20 @@ class EvaluationResult
     public const DAYS_PER_WEEKLY_CARD = 5;
 
     /**
+     * Gebaut über Intern::evaluationResult(). Die Zielgruppe kommt eigens mit, weil die Bewertung noch fehlen kann.
+     *
      * @param  Evaluation|null  $evaluation  null, solange für den Praktikanten noch nichts erfasst ist
      * @param  InternshipType  $internshipType  die Zielgruppe des Praktikanten
      */
     public function __construct(private ?Evaluation $evaluation, private InternshipType $internshipType) {}
 
-    // --- Belegkarte: Beobachtungstage, Summen, TE-Anteil, AN je Tag ---
+    // --- Belegkarte: Beobachtungstage, Auszählung belastbar?, Summen, TE-Anteil, AN je Tag ---
 
     /**
      * Beobachtungstage: Anzahl der Tageskarten und dazu DAYS_PER_WEEKLY_CARD je Wochenkarte (O16).
+     * Ohne Karten 0, die Anteile fangen das ab.
      *
-     * Ohne Bewertung oder ohne Karten 0. Geteilt wird erst in den Anteilen, die fangen die 0 selbst ab.
-     *
-     * In der Excel von Hand eingetragen (Spalte J), keine Formel.
+     * In der Excel Spalte J, von Hand eingetragen.
      */
     public function observationDays(): int
     {
@@ -91,13 +99,13 @@ class EvaluationResult
     }
 
     /**
-     * Auszählung belastbar?: Gibt es genug Beobachtungstage, um aus der Belegkarte Noten abzuleiten?
+     * Auszählung belastbar?: Wurde genug beobachtet, um aus der Belegkarte Noten abzuleiten?
      *
      * Unter MIN_OBSERVATION_DAYS nicht (Aufgabe S. 2; 09 S. 2: „in der Maske dann n.b. eintragen“).
      * Dann zählen die Noten der Kriterien aus der Belegkarte als n.b., siehe scores() (O20, O21).
      *
-     * Hat die Zielgruppe min_weekly_cards (Praxissemester: 4), zählen stattdessen die Wochenkarten:
-     * „weniger als vier ausgefüllte Wochenkarten heißt n.b.“ (09, S. 3; O20).
+     * Hat die Zielgruppe min_weekly_cards (Praxissemester: 4), zählen stattdessen nur die Wochenkarten,
+     * Tageskarten nicht: „weniger als vier ausgefüllte Wochenkarten heißt n.b.“ (09, S. 3; O20).
      *
      * In der Excel keine Formel, dort trägt der Betreuer die n.b. von Hand ein.
      */
@@ -112,13 +120,12 @@ class EvaluationResult
 
     /**
      * Summe eines Kürzels über alle Tages- und Wochenkarten, z. B. observationSum('needed_push_count') für AN.
-     * Auf der Tageskarte wird jedes Kürzel je Tag nur angekreuzt (O15), auf der Wochenkarte steht,
-     * an wie vielen Tagen der Woche es vorkam. Die Summe ist also immer die Zahl der Tage mit diesem Kürzel.
-     * Beide Karten haben dieselben Spalten.
+     * Erlaubt sind die Spalten aus DailyCard::COUNT_FIELDS, beide Karten haben sie. Ohne Karten 0.
      *
-     * Erlaubt sind die Spalten aus DailyCard::COUNT_FIELDS. Ohne Karten 0.
+     * Die Tageskarte hat je Kürzel nur ein Kreuz (O15), die Wochenkarte die Zahl der Tage der Woche (O40).
+     * Die Summe ist also immer die Zahl der Tage mit diesem Kürzel.
      *
-     * In der Excel von Hand eingetragen (Spalten K bis P, also NF bis EI), keine Formel.
+     * In der Excel Spalten K bis P (NF bis EI), von Hand eingetragen.
      */
     public function observationSum(string $countField): int
     {
@@ -128,12 +135,11 @@ class EvaluationResult
     /**
      * TE-Anteil: Tage mit TE ÷ Beobachtungstage, als Anteil von 0 bis 1 (0,6 heißt 60 %).
      *
-     * TE wird wie jedes Kürzel je Tag nur angekreuzt (O15), die Summe TE ist also die Zahl der Tage mit TE. Damit stimmen die
-     * Formel der Excel und die Regel der Maske („TE über der Hälfte der Tage → 4“) überein, und der Anteil
-     * bleibt bei höchstens 100 %. Ohne Beobachtungstage null, die Excel zeigt dort #DIV/0!.
+     * Weil die Summe TE die Zahl der Tage mit TE ist (O15), bleibt der Anteil bei höchstens 100 % und passt
+     * zur Regel der Maske „TE über der Hälfte der Tage → 4“. Ohne Beobachtungstage null, die Excel zeigt dort #DIV/0!.
      * Nicht gerundet, wie in der Excel. Gerundet wird erst in der Anzeige.
      *
-     * In der Excel: =IF(OR($J4="",$L4=""),"",$L4/$J4)
+     * In der Excel ($L4 Summe TE, $J4 Beobachtungstage): =IF(OR($J4="",$L4=""),"",$L4/$J4)
      */
     public function selfTestedShare(): ?float
     {
@@ -149,12 +155,10 @@ class EvaluationResult
     }
 
     /**
-     * AN je Tag: Summe AN ÷ Beobachtungstage, auf 2 Stellen gerundet.
-     *
-     * AN wird je Tag nur angekreuzt (O15), es sind also die Tage mit AN, höchstens 1,00 (jeden Tag).
+     * AN je Tag: Tage mit AN ÷ Beobachtungstage (O15), auf 2 Stellen gerundet, also höchstens 1,00 (jeden Tag).
      * Ohne Beobachtungstage null, die Excel zeigt dort #DIV/0!.
      *
-     * In der Excel: =IF(OR($J4="",$M4=""),"",ROUND($M4/$J4,2))
+     * In der Excel ($M4 Summe AN, $J4 Beobachtungstage): =IF(OR($J4="",$M4=""),"",ROUND($M4/$J4,2))
      */
     public function neededPushPerDay(): ?float
     {
@@ -170,7 +174,7 @@ class EvaluationResult
     }
 
     /**
-     * Die Tageskarten der Bewertung, nach Tag sortiert. Ohne Bewertung eine leere Liste, dann ist alles 0.
+     * Die Tageskarten der Bewertung. Ohne Bewertung eine leere Liste, dann ist alles 0.
      *
      * @return Collection<int, DailyCard>
      */
@@ -180,7 +184,7 @@ class EvaluationResult
     }
 
     /**
-     * Die Wochenkarten der Bewertung (ab W3), nach Woche sortiert. Ohne Bewertung eine leere Liste.
+     * Die Wochenkarten der Bewertung (ab W3). Ohne Bewertung eine leere Liste.
      *
      * @return Collection<int, WeeklyCard>
      */
@@ -194,11 +198,11 @@ class EvaluationResult
     /**
      * Treffer im Eichteil: Anzahl der gefundenen Fehler, 0 bis 3.
      *
-     * Leer, solange keines der drei Felder ausgefüllt ist. Ein nicht durchgeführter Eichteil ist
+     * Leer, solange keines der drei Felder ausgefüllt ist: Ein nicht durchgeführter Eichteil ist
      * keine Aussage, also nicht 0 Treffer. Ist erst ein Teil ausgefüllt, zählt das Ausgefüllte.
-     * Leer auch, wenn die Zielgruppe keinen Eichteil hat (Schülerpraktikum, Orientierung, O28).
+     * Leer auch bei Zielgruppen ohne Eichteil (has_calibration, O28).
      *
-     * In der Excel: =IF(COUNTA($S4:$U4)=0,"",COUNTIF($S4:$U4,"ja"))
+     * In der Excel ($S4:$U4 die drei Antworten): =IF(COUNTA($S4:$U4)=0,"",COUNTIF($S4:$U4,"ja"))
      */
     public function calibrationHits(): ?int
     {
@@ -221,12 +225,12 @@ class EvaluationResult
     }
 
     /**
-     * Prüfblick aus dem Eichteil: Treffer + 1, also 0 Treffer = Note 1, 3 Treffer = Note 4.
+     * Prüfblick aus dem Eichteil: Treffer + 1, also 0 Treffer = Note 1, 3 Treffer = Note 4. Leer, wenn die Treffer leer sind.
      *
      * Das ist der berechnete Wert. Hat der Betreuer den Prüfblick überschrieben, zählt in Schnitt
      * und Zählern seine Note (siehe scores()).
      *
-     * In der Excel: =IF($V4="","",$V4+1)
+     * In der Excel ($V4 Treffer): =IF($V4="","",$V4+1)
      */
     public function calibrationGrade(): ?int
     {
@@ -248,7 +252,7 @@ class EvaluationResult
     }
 
     /**
-     * Der von Hand gesetzte Prüfblick zur Anzeige: die Note oder "n.b.". Null, wenn er berechnet wird.
+     * Der von Hand gesetzte Prüfblick zur Anzeige: die Note oder „n.b.“. Null, wenn er berechnet wird.
      */
     public function calibrationOverrideLabel(): ?string
     {
@@ -290,7 +294,8 @@ class EvaluationResult
      * Schnitt eines Bereichs: Mittel der gesetzten Noten, auf 2 Stellen gerundet.
      *
      * n.b. zählt nicht mit, vier Noten und ein n.b. ergeben also den Schnitt aus vier Noten.
-     * Ist im Bereich keine Note gesetzt, ist der Schnitt null (leer), nicht 0.
+     * Ist im Bereich keine Note gesetzt, ist der Schnitt null (leer), nicht 0, denn 0 wäre eine falsche Note.
+     * So auch immer bei Zielgruppen ohne Noten.
      *
      * In der Excel, z. B. Schnitt fachlich: =IFERROR(ROUND(AVERAGE($W4:$AC4),2),"")
      */
@@ -319,7 +324,7 @@ class EvaluationResult
     }
 
     /**
-     * Anzahl Noten 1 über alle Bereiche. Bei Festanstellung schließt schon eine einzige 1 die Schwelle aus.
+     * Anzahl Noten 1 über alle Bereiche. Bei der Festanstellungs-Regel schließt schon eine einzige 1 die Schwelle aus.
      *
      * In der Excel: =IF($B4="","",COUNTIF($W4:$AL4,1))
      */
@@ -329,8 +334,7 @@ class EvaluationResult
     }
 
     /**
-     * Anzahl Noten 4, nur im Fachlichen. Bei Festanstellung ist mindestens eine verlangt.
-     *
+     * Anzahl Noten 4, nur im Fachlichen. Die Festanstellungs-Regel verlangt mindestens eine.
      * Der Prüfblick zählt mit, wie in der Excel: Er ist eine der Spalten W bis AC (O33).
      *
      * In der Excel: =IF($B4="","",COUNTIF($W4:$AC4,4))
@@ -354,8 +358,7 @@ class EvaluationResult
     /**
      * Die gesetzten Noten eines Bereichs. n.b. und noch offene Kriterien haben keine Note.
      *
-     * Entspricht der Spaltenspanne in der Excel ($W4:$AC4 für fachlich). Bei uns gibt es keine
-     * Spalten: Der Bereich steht am Kriterium, also werden die Noten danach gefiltert.
+     * Entspricht der Spaltenspanne in der Excel ($W4:$AC4 für fachlich). Bei uns steht der Bereich am Kriterium.
      *
      * @return Collection<int, int>
      */
@@ -371,7 +374,8 @@ class EvaluationResult
     /**
      * Belastbar?: Wurde in jedem Bereich genug beobachtet? (Aufgabe S. 3, 10 S. 4 und S. 7)
      *
-     * Entfällt bei Zielgruppen ohne Noten. Leer, solange weder eine Note noch ein n.b. eingetragen ist.
+     * Entfällt bei Zielgruppen ohne Noten (is_graded). Leer, solange es weder eine Note noch ein n.b. gibt,
+     * der berechnete Prüfblick zählt dabei als Note (wie Spalte W in der Excel).
      * Sonst zählt der Bereich mit den meisten n.b.: Liegt er über der Grenze der Zielgruppe
      * (max_not_observed_per_area, beim Praxissemester 1, sonst 2), ist die Bewertung nicht belastbar.
      *
@@ -400,7 +404,7 @@ class EvaluationResult
         }
 
         // Bereich mit meisten n.b
-        // weil unterschiedliche Anzahl von n.b in Bereichen erlaubt sind
+        // es reicht der schlechteste Bereich, die Grenze gilt für jeden Bereich gleich
         // abhängig von InternshipType
         $mostNotObserved = max(array_map(
             fn (CriterionArea $area): int => $this->notObservedCount($area),
@@ -419,12 +423,12 @@ class EvaluationResult
      * Schwelle: Reichen die Noten für „weiterverfolgen“? (Aufgabe S. 3, 10 S. 5)
      *
      * Welche Regel gilt, steht an der Zielgruppe (threshold_rule): Azubi-Regel oder Festanstellungs-Regel.
-     * Ohne Regel entfällt die Schwelle. Ohne Schnitt fachlich bleibt sie leer, nicht „nicht erfüllt“.
+     * Ohne Regel (Zielgruppen ohne Noten) entfällt die Schwelle. Ohne Schnitt fachlich bleibt sie leer, nicht „nicht erfüllt“.
      *
      * Anders als die Excel: Sie erkennt die Regel am Namen der Zielgruppe, und jede Zielgruppe außer dem
      * Azubi-Anwärter fällt in die Festanstellungs-Regel, auch eine neue. Bei uns braucht jede ihre Angabe.
      *
-     * In der Excel:
+     * In der Excel ($E4 Zielgruppe, $AM4 Schnitt fachlich, $AO4 Schnitt persönlich, $AQ4 Anzahl Noten 1, $AR4 Anzahl 4 fachlich):
      *   =IF($E4="","",IF(OR($E4="Schülerpraktikum",$E4="Orientierung"),"entfällt",IF($AM4="","",
      *    IF($E4="Azubi-Anwärter",
      *       IF(AND($AM4>=3,COUNTIF($AD4:$AH4,1)=0),"erfüllt","nicht erfüllt"),
@@ -460,8 +464,9 @@ class EvaluationResult
      * Schwelle erfüllt → weiterverfolgen. Nicht erfüllt: ab Schnitt fachlich 2,5 offen, darunter nicht
      * weiterverfolgen. Ist die Schwelle leer oder entfällt sie, gibt es keinen Vorschlag (null).
      *
-     * In der Excel: =IF(OR($AT4="",$AT4="entfällt"),"",IF($AT4="erfüllt","weiterverfolgen",
-     *               IF($AM4>=2.5,"offen","nicht weiterverfolgen")))
+     * In der Excel ($AT4 Schwelle, $AM4 Schnitt fachlich):
+     *   =IF(OR($AT4="",$AT4="entfällt"),"",IF($AT4="erfüllt","weiterverfolgen",
+     *    IF($AM4>=2.5,"offen","nicht weiterverfolgen")))
      */
     public function proposal(): ?EvaluationRecommendation
     {
@@ -485,11 +490,9 @@ class EvaluationResult
 
     /**
      * Abweichung: Die Empfehlung des Betreuers unterscheidet sich vom Vorschlag.
+     * Das ist erlaubt, gehört aber in die Begründung.
      *
-     * Das ist erlaubt, gehört aber in die Begründung. Nur wenn es beides gibt, kann es eine Abweichung sein:
-     * Ohne Vorschlag oder ohne Empfehlung ist es keine.
-     *
-     * Wo die Excel die Zelle leer lässt, ist es bei uns false.
+     * Ohne Vorschlag oder ohne Empfehlung ist es keine Abweichung: false, wo die Excel die Zelle leer lässt.
      *
      * In der Excel: =IF(OR($AU4="",$AV4=""),"",IF($AU4=$AV4,"","abweichend"))
      */
@@ -507,14 +510,13 @@ class EvaluationResult
 
     /**
      * Azubi-Regel: Schnitt fachlich ≥ 3 und keine einzige 1 im Sachlichen.
-     *
      * Eine 1 im Fachlichen oder Persönlichen spielt hier keine Rolle.
      *
-     * In der Excel, Teil der Schwelle: AND($AM4>=3,COUNTIF($AD4:$AH4,1)=0)
+     * In der Excel, Teil der Schwelle ($AD4:$AH4 sachlich): AND($AM4>=3,COUNTIF($AD4:$AH4,1)=0)
      */
     private function meetsApprenticeRule(): bool
     {
-        // fachlicher Schnitt liegt über Schwelle?
+        // fachlicher Schnitt mindestens 3?
         if (! ($this->average(CriterionArea::Technical) >= self::APPRENTICE_MIN_TECHNICAL_AVERAGE)) {
             return false;
         }
@@ -529,18 +531,18 @@ class EvaluationResult
     }
 
     /**
-     * Festanstellungs-Regel: Schnitt fachlich ≥ 3,5 und mindestens eine 4 im Fachlichen
-     * und nirgends eine 1 und Schnitt persönlich ≥ 3.
+     * Festanstellungs-Regel (Festanstellung / Dual-Studium und Praxissemester): Schnitt fachlich ≥ 3,5,
+     * mindestens eine 4 im Fachlichen, nirgends eine 1 und Schnitt persönlich ≥ 3.
      *
      * Ohne Schnitt persönlich (noch keine persönliche Note oder alle n.b.) ist die Regel nicht erfüllt (O29).
-     * Das muss ausdrücklich geprüft werden: In PHP ist null >= 3 zwar falsch, aber nur aus Zufall.
-     * In der Excel ist "" >= 3 sogar WAHR, dort wäre die Regel also erfüllt.
+     * Das wird hier ausdrücklich geprüft, den Schnitt fachlich prüft schon threshold(). In PHP ist null >= 3
+     * zwar auch falsch, aber nur durch die Typumwandlung. In der Excel ist "" >= 3 sogar WAHR, dort wäre die Regel erfüllt.
      *
      * In der Excel, Teil der Schwelle: AND($AM4>=3.5,$AR4>=1,$AQ4=0,$AO4>=3)
      */
     private function meetsEmploymentRule(): bool
     {
-        // fachlicher Schnitt liegt über Schwelle?
+        // fachlicher Schnitt mindestens 3,5?
         if (! ($this->average(CriterionArea::Technical) >= self::EMPLOYMENT_MIN_TECHNICAL_AVERAGE)) {
             return false;
         }
@@ -553,7 +555,7 @@ class EvaluationResult
             return false;
         }
 
-        // persönlicher Schnitt liegt über Schwelle?
+        // persönlicher Schnitt mindestens 3?
         if (! ($personalAverage >= self::EMPLOYMENT_MIN_PERSONAL_AVERAGE)) {
             return false;
         }
@@ -579,10 +581,9 @@ class EvaluationResult
      * Warnungen vor dem Abschließen: Was ist noch unfertig oder fraglich? Leer, wenn nichts dagegen spricht.
      *
      * Warnungen halten das Abschließen nicht auf. Der Betreuer sieht sie und kann trotzdem abschließen (O26).
-     * Erst die offenen Kriterien („Noch 3 von 15 Kriterien offen.“), dann je Bereich mit zu vielen n.b.
-     * eine Zeile („Nicht belastbar: 3 n.b. im Bereich Persönlich, erlaubt sind 2.“). Kein Gegenstück in der Excel.
+     * Erst die offenen Kriterien, dann je Bereich mit zu vielen n.b. eine Zeile. Kein Gegenstück in der Excel.
      *
-     * Wie viele Kriterien offen sind, weiß der Controller, denn er kennt die Liste der Kriterien. Hier wird nur entschieden.
+     * Wie viele Kriterien offen sind, weiß der Controller, denn er kennt die Liste der Kriterien.
      *
      * @return list<string>
      */
@@ -629,16 +630,18 @@ class EvaluationResult
 
     // --- Gemeinsame Grundlage: alle Noten, mit denen gerechnet wird ---
 
-    /** Alle Noten, mit denen gerechnet wird: die gespeicherten Einzelnoten und dazu der berechnete
+    /**
+     * Alle Noten, mit denen gerechnet wird: die gespeicherten Einzelnoten und dazu der berechnete
      * Prüfblick, solange er nicht von Hand überschrieben ist. So zählen Schnitt fachlich und die
      * Zähler den Prüfblick mit, wie in der Excel, ohne dass sie ihn kennen müssen.
      *
-     * Ist die Auszählung der Belegkarte nicht belastbar (isObservationCountReliable), zählt jede Note eines
-     * Kriteriums aus der Belegkarte als n.b. (O20). Gespeichert bleibt die Note des Betreuers,
-     * ab dem 4. Beobachtungstag zählt sie wieder. Offene Kriterien bleiben offen.
+     * Ist die Auszählung der Belegkarte nicht belastbar (isObservationCountReliable()), zählt jede Note eines
+     * Kriteriums aus der Belegkarte (based_on_observations) als n.b. (O20). Gespeichert bleibt die Note des Betreuers.
+     * Sie zählt wieder, sobald die Auszählung belastbar ist: ab dem 4. Beobachtungstag, beim Praxissemester
+     * ab der 4. Wochenkarte. Offene Kriterien bleiben offen.
      *
      * Bei Zielgruppen ohne Noten keine, auch wenn noch welche gespeichert sind
-     * (Härtefall: Zielgruppe nachträglich geändert). Dann bleiben alle Schnitte leer und alle Zähler 0.
+     * (Härtefall 8: Zielgruppe nachträglich geändert). Dann bleiben alle Schnitte leer und alle Zähler 0.
      *
      * @return Collection<int, Score>
      */

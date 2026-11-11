@@ -22,7 +22,7 @@ class InternSeeder extends Seeder
      * Die Praktikanten verteilen sich so auf Betreuer und Abteilungen, dass sich
      * die Sichtbarkeit von Hand prüfen lässt. Erwartet, dass Zielgruppen, Kriterien, Etappen und
      * die Test-Benutzer bereits angelegt sind. Anna, Ben, Clara und Lena haben 2 Wochen (so legt die Factory
-     * "bis" an), Paula hat 9 Wochen.
+     * „bis“ an), Paula hat 9 Wochen.
      *
      * Anna, Ben, Clara, Lena und Paula liegen um die laufende Woche herum. So gibt es nach migrate:fresh --seed immer
      * laufende Praktika, und Tageskarten lassen sich bis heute anlegen. Die Beispielzeile behält die Daten der Excel.
@@ -97,7 +97,7 @@ class InternSeeder extends Seeder
             ->for($permanent)
             ->create(['first_name' => 'Clara', 'last_name' => 'Beispiel', 'start_date' => $thisMonday]);
 
-        // Lena ist im Schülerpraktikum in Woche 2 und hat S1 bis S3 erreicht, zuletzt am Montag dieser Woche (Kurzbogen, 08 S. 6 f.)
+        // Lena ist im Schülerpraktikum in Woche 2 und hat S1 bis S3 erreicht, zuletzt am Montag dieser Woche (Kurzbogen, 08, S. 6 f.)
         $lena = Intern::factory()
             ->for(User::where('email', 'betreuer2@example.com')->sole(), 'mentor')
             ->for(InternshipType::where('name', 'Schülerpraktikum')->sole())
@@ -113,7 +113,7 @@ class InternSeeder extends Seeder
     }
 
     /**
-     * Die Beispielzeile aus dem Blatt "Bewertungen" der Excel, mit abgeschlossener Bewertung.
+     * Die Beispielzeile aus dem Blatt „Bewertungen“ der Excel, mit abgeschlossener Bewertung.
      *
      * Von Montag, 14.09., bis Freitag, 25.09., wie in der Excel. Das sind 2 Wochen.
      */
@@ -179,7 +179,7 @@ class InternSeeder extends Seeder
             'Zusammenarbeit' => null,
         ];
 
-        // Der Prüfblick wird berechnet und deshalb nicht als Einzelnote gespeichert.
+        // Der Prüfblick wird aus dem Eichteil berechnet. Eine Einzelnote bekäme er nur, wenn der Betreuer ihn überschreibt.
         foreach (Criterion::where('is_calculated', false)->get() as $criterion) {
             $grade = $grades[$criterion->name];
 

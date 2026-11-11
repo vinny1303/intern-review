@@ -9,7 +9,7 @@ use Illuminate\Database\Seeder;
 class CriterionSeeder extends Seeder
 {
     /**
-     * Die 16 Kriterien aus dem Blatt "Bewertungen" der Excel, in der Reihenfolge der Spalten.
+     * Die 16 Kriterien aus dem Blatt „Bewertungen“ der Excel, in der Reihenfolge der Spalten.
      *
      * Der Prüfblick wird aus dem Eichteil berechnet (Treffer + 1).
      *
@@ -17,8 +17,8 @@ class CriterionSeeder extends Seeder
      * AN → Mentoring-Aufwand und Selbstständigkeit, KO → Interaktion im Team, EI → Eigeninitiative.
      * Code-Verständnis nicht, SF stützt es dort nur (O21).
      *
-     * Welches Kürzel zu welchem Kriterium gehört (observation_field), steht auf der Seite Einzelnoten
-     * neben dem Kriterium. Dazu gehört auch SF bei Code-Verständnis, als Stütze.
+     * observation_field ist das Kürzel, das auf der Seite Einzelnoten neben dem Kriterium steht,
+     * bei Code-Verständnis SF nur als Stütze.
      */
     public function run(): void
     {

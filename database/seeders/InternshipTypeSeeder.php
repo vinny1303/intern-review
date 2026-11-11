@@ -9,10 +9,10 @@ use Illuminate\Database\Seeder;
 class InternshipTypeSeeder extends Seeder
 {
     /**
-     * Die fünf Zielgruppen aus dem Blatt "Listen" der Excel.
+     * Die fünf Zielgruppen aus dem Blatt „Listen“ der Excel.
      *
      * Azubi-Anwärter und Festanstellung decken beide Schwellenregeln ab. Beim Praxissemester
-     * wird "bis" eingetragen, und es ist höchstens ein n.b. je Bereich erlaubt.
+     * ist höchstens ein n.b. je Bereich erlaubt, bei Azubi-Anwärter und Festanstellung zwei.
      * Einen Eichteil (und damit einen Prüfblick) haben alle Zielgruppen mit Noten (O28).
      * Nur beim Praxissemester gehören zu den Wochenkarten Tickets und Reviewbefunde, und die Auszählung
      * ist erst ab 4 Wochenkarten belastbar (09, S. 3).

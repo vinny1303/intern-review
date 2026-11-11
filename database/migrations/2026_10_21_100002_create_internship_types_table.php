@@ -14,13 +14,13 @@ return new class extends Migration
         Schema::create('internship_types', function (Blueprint $table) {
             $table->id();
             $table->string('name')->unique();
-            // falsch für Schülerpraktikum und Orientierung: keine Noten, deshalb entfallen Schwelle und "Belastbar?"
+            // falsch bei Schülerpraktikum und Orientierung: keine Noten, deshalb entfallen Schwelle und „Belastbar?“
             $table->boolean('is_graded')->default(true);
             // welche Schwellenregel gilt: Azubi-Regel oder Festanstellungs-Regel; leer, wenn nicht benotet wird
             $table->enum('threshold_rule', ['apprentice', 'employment'])->nullable();
-            // öfter "n.b" als default hier in einem Abschnitt, heißt Evaluation ist nicht zuverlässig
+            // so viele n.b. darf ein Bereich höchstens haben, mehr heißt: Bewertung nicht belastbar („Belastbar?“)
             $table->unsignedTinyInteger('max_not_observed_per_area')->default(2);
-            // wahr für Festanstellung und Praxissemester: es gibt einen Eichteil, daraus der Prüfblick
+            // wahr bei allen Zielgruppen mit Noten (O28): es gibt einen Eichteil, daraus der Prüfblick
             $table->boolean('has_calibration')->default(false);
             // wahr für Praxissemester: Wochenkarten mit abgeschlossenen Tickets und Reviewbefunden (09, S. 3)
             $table->boolean('has_review_findings')->default(false);

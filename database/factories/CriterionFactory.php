@@ -31,7 +31,7 @@ class CriterionFactory extends Factory
 
     /**
      * Kriterium, dessen Note aus der Belegkarte kommt, z. B. Nachfragen.
-     * Unter 4 Beobachtungstagen zählt seine Note als n.b. (O20).
+     * Ist die Auszählung nicht belastbar, zählt seine Note als n.b. (O20).
      */
     public function basedOnObservations(): static
     {

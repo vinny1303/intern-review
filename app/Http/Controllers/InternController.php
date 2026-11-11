@@ -20,7 +20,7 @@ use Illuminate\View\View;
 class InternController extends Controller
 {
     /**
-     * Zeigt das Formular "Praktikant anlegen".
+     * Zeigt das Formular „Praktikant anlegen“.
      */
     public function create(Request $request): View
     {
@@ -46,7 +46,7 @@ class InternController extends Controller
     }
 
     /**
-     * Zeigt das Formular "Kopfdaten bearbeiten", vorbelegt mit den bisherigen Werten.
+     * Zeigt das Formular „Kopfdaten bearbeiten“, vorbelegt mit den gespeicherten Werten.
      */
     public function edit(Request $request, Intern $intern): View
     {
@@ -59,9 +59,10 @@ class InternController extends Controller
     }
 
     /**
-     * Speichert die geänderten Kopfdaten und führt zurück zur Übersicht des Praktikanten.
+     * Speichert die geänderten Kopfdaten.
      *
-     * Berechtigung, Eingaben und die vorhandenen Tages- und Wochenkarten hat UpdateInternRequest schon geprüft.
+     * Berechtigung, Eingaben und ob die vorhandenen Tages- und Wochenkarten in den neuen Zeitraum passen (O38),
+     * hat UpdateInternRequest schon geprüft.
      *
      * Hat die neue Zielgruppe keine Noten, es sind aber schon welche gespeichert, sagt die Meldung,
      * dass sie nicht mehr zählen. Gelöscht werden sie nicht, falls die Zielgruppe zurückgeändert wird.

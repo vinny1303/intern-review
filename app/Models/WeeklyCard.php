@@ -42,8 +42,8 @@ class WeeklyCard extends Model
     public const MAX_DAYS_PER_WEEK = 5;
 
     /**
-     * Die Reviewbefunde je Woche, nur beim Praxissemester (09, S. 3). Was D und S bedeuten, steht
-     * in Dokument 26, das fehlt (O17). Erklärt ist dort, wohin sie in der Maske gehen.
+     * Die Reviewbefunde je Woche, nur beim Praxissemester (09, S. 3). Erklärt sind in 09 nur F, T, A und W.
+     * Was D und S bedeuten, stünde in Dokument 26, das fehlt (O17).
      *
      * @var array<string, array{code: string, meaning: string}>
      */

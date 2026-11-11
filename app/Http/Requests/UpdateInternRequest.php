@@ -8,7 +8,7 @@ use App\Models\WeeklyCard;
 use Illuminate\Validation\Validator;
 
 /**
- * Prüft das Formular "Kopfdaten bearbeiten" (F2).
+ * Prüft das Formular „Kopfdaten bearbeiten“ (F2).
  *
  * Es gelten dieselben Regeln wie beim Anlegen, auch die Grenzen beim Zeitraum (O36).
  * Dazu kommt eine Prüfung, die es beim Anlegen nicht braucht: Es kann schon Tages- und Wochenkarten geben (O38).
@@ -18,7 +18,7 @@ class UpdateInternRequest extends StoreInternRequest
     /**
      * Determine if the user is authorized to make this request.
      *
-     * Fragt die InternPolicy: nur der Leiter der Abteilung, nur solange die Bewertung in Arbeit ist.
+     * Nur der Leiter der Abteilung des Betreuers und nur solange die Bewertung in Arbeit ist (InternPolicy::update).
      */
     public function authorize(): bool
     {
@@ -28,12 +28,12 @@ class UpdateInternRequest extends StoreInternRequest
     /**
      * Die Prüfungen vom Anlegen und dazu die der vorhandenen Tages- und Wochenkarten.
      *
-     * Ändert der Leiter von oder bis, dürfen keine Tageskarten außerhalb von Woche 1 und 2 des neuen Zeitraums liegen,
-     * es dürfen nicht mehr Tageskarten da sein, als der neue Zeitraum erlaubt, und jede Wochenkarte braucht ihre Woche.
+     * Ändert der Leiter von oder bis, dürfen nicht mehr Tageskarten da sein, als der neue Zeitraum erlaubt,
+     * keine Tageskarte darf außerhalb von Woche 1 und 2 des neuen Zeitraums liegen, und jede Wochenkarte braucht ihre Woche.
      * Löschen oder verschieben darf die Karten nur der Betreuer (O3), deshalb sagt die Meldung, welche es sind, und wer sie ändert.
      *
-     * Gerechnet wird mit einem Praktikanten, der nur im Speicher den neuen Zeitraum hat ($newPeriod).
-     * So stehen die Regeln weiter nur in Intern.
+     * Gerechnet wird mit einem Praktikanten, der den neuen Zeitraum nur im Speicher hat ($newPeriod, nicht gespeichert).
+     * So stehen die Regeln nur an einer Stelle, in Intern (maxDailyCards, lastDailyCardDay, weeklyCardWeeks).
      *
      * @return array<int, callable(Validator): void>
      */
@@ -46,7 +46,6 @@ class UpdateInternRequest extends StoreInternRequest
                     return;
                 }
 
-                // der Praktikant mit dem neuen Zeitraum, nur zum Rechnen, nicht gespeichert
                 $newPeriod = new Intern([
                     'start_date' => $this->input('start_date'),
                     'end_date' => $this->input('end_date'),
@@ -63,7 +62,6 @@ class UpdateInternRequest extends StoreInternRequest
                     );
                 }
 
-                // Tageskarten gibt es nur in Woche 1 und 2, gerechnet mit dem neuen Zeitraum (Intern::lastDailyCardDay)
                 $lastDailyCardDay = $newPeriod->lastDailyCardDay();
                 $cardsOutside = $dailyCards->reject(fn (DailyCard $card): bool => $card->observed_on->between($newPeriod->start_date, $lastDailyCardDay));
 
@@ -77,7 +75,6 @@ class UpdateInternRequest extends StoreInternRequest
                         : "Die Tageskarten {$list} lägen nicht mehr in Woche 1 oder 2 des neuen Zeitraums. Der Betreuer muss sie zuerst auf der Seite Belegkarte ändern oder löschen.");
                 }
 
-                // Wochenkarten nur für Wochen, die es im neuen Zeitraum gibt (Intern::weeklyCardWeeks)
                 $weeklyCardsOutside = $this->intern()->weeklyCards()->orderBy('week')->get()
                     ->reject(fn (WeeklyCard $card): bool => in_array($card->week, $newPeriod->weeklyCardWeeks(), true));
 

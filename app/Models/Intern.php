@@ -64,7 +64,7 @@ class Intern extends Model
     #[Scope]
     protected function visibleTo(Builder $query, User $user): void
     {
-        $department = $user->ledDepartment; // die Abteilung die ich leite, oder null
+        $department = $user->ledDepartment;
 
         $query->where(function (Builder $query) use ($user, $department): void {
             $query->where('mentor_id', $user->id);
@@ -98,8 +98,8 @@ class Intern extends Model
     }
 
     /**
-     * Dauer in angefangenen Wochen, aus von und bis. Beide Tage zählen mit,
-     * 02.11.–13.11. sind also 12 Tage und damit 2 Wochen.
+     * Dauer in angefangenen Wochen, aus von und bis (O38). Beide Tage zählen mit,
+     * 02.11. bis 13.11. sind also 12 Tage und damit 2 Wochen.
      */
     public function weeks(): int
     {
@@ -148,7 +148,8 @@ class Intern extends Model
     /**
      * Die Auswertung des Bogens, berechnet aus den gespeicherten Noten.
      *
-     * Vorher internshipType und evaluation.scores.criterion laden, sonst wird je Note einzeln nachgeladen.
+     * Vorher internshipType, evaluation.scores.criterion, evaluation.dailyCards und evaluation.weeklyCards laden,
+     * sonst wird einzeln nachgeladen (in Listen je Praktikant und je Note).
      */
     public function evaluationResult(): EvaluationResult
     {
@@ -183,9 +184,9 @@ class Intern extends Model
     }
 
     /**
-     * Die Tageskarten aus der Bewertung des Praktikanten, über die Bewertung hinweg.
+     * Die Tageskarten des Praktikanten, über seine Bewertung.
      *
-     * Damit findet Laravel in den Routen eine Tageskarte nur unter den Karten dieses Praktikanten.
+     * Gebraucht für scopeBindings in den Routen: Eine Tageskarte wird nur unter den Karten dieses Praktikanten gefunden, sonst 404.
      *
      * @return HasManyThrough<DailyCard, Evaluation, $this>
      */
@@ -195,9 +196,7 @@ class Intern extends Model
     }
 
     /**
-     * Die Wochenkarten aus der Bewertung des Praktikanten.
-     *
-     * Damit findet Laravel in den Routen eine Wochenkarte nur unter den Karten dieses Praktikanten.
+     * Die Wochenkarten des Praktikanten, über seine Bewertung. Für scopeBindings wie dailyCards().
      *
      * @return HasManyThrough<WeeklyCard, Evaluation, $this>
      */
