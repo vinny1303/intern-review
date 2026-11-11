@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 /**
- * Die Wochenkarten der Belegkarte (ab W3, 09 S. 3): anlegen, ändern und löschen. Aufgebaut wie DailyCardController.
+ * Die Wochenkarten der Belegkarte (ab W3, 09, S. 3): anlegen, ändern und löschen. Aufgebaut wie DailyCardController.
  *
  * Die Liste der Karten zeigt die Seite Belegkarte (EvaluationController::showObservations).
  * Eine Karte aus der Adresse gehört immer zu diesem Praktikanten, sonst gibt es 404 (scopeBindings in routes/web.php).

@@ -36,7 +36,7 @@ class DailyCardController extends Controller
     }
 
     /**
-     * Speichert eine neue Tageskarte. Sie bekommt die kleinste freie Nummer, meist die nächste.
+     * Speichert eine neue Tageskarte. Die Nummer T1, T2, … wird nicht gespeichert, sie folgt dem Datum (DailyCard::dayNumber, O31).
      */
     public function store(SaveDailyCardRequest $request, Intern $intern): RedirectResponse
     {
@@ -56,7 +56,7 @@ class DailyCardController extends Controller
     }
 
     /**
-     * Speichert eine geänderte Tageskarte. Die Nummer bleibt.
+     * Speichert eine geänderte Tageskarte. Ändert sich das Datum, kann sich auch die Nummer ändern (O31).
      */
     public function update(SaveDailyCardRequest $request, Intern $intern, DailyCard $dailyCard): RedirectResponse
     {
@@ -66,7 +66,8 @@ class DailyCardController extends Controller
     }
 
     /**
-     * Löscht eine Tageskarte. Ihre Nummer ist danach wieder frei.
+     * Löscht eine Tageskarte. Die späteren Karten rücken danach eine Nummer vor (O31),
+     * deshalb wird die Nummer für die Meldung vor dem Löschen bestimmt.
      */
     public function destroy(Intern $intern, DailyCard $dailyCard): RedirectResponse
     {

@@ -39,7 +39,7 @@ Route::middleware('auth')->group(function () {
         Route::put('/progress', 'updateProgress')->name('progress.update');
     });
 
-    // Tageskarten der Belegkarte. scopeBindings: Die Karte muss zu diesem Praktikanten gehören, sonst 404.
+    // Tageskarten der Belegkarte. scopeBindings: Laravel sucht die Karte über Intern::dailyCards, eine fremde Karte gibt 404.
     Route::prefix('/interns/{intern}/evaluation/daily-cards')->name('interns.evaluation.daily-cards.')->controller(DailyCardController::class)->scopeBindings()->group(function () {
         Route::get('/create', 'create')->name('create');
         Route::post('/', 'store')->name('store');
@@ -48,7 +48,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('/{dailyCard}', 'destroy')->name('destroy');
     });
 
-    // Wochenkarten der Belegkarte (ab W3). scopeBindings wie bei den Tageskarten.
+    // Wochenkarten der Belegkarte (ab W3). scopeBindings wie bei den Tageskarten, über Intern::weeklyCards.
     Route::prefix('/interns/{intern}/evaluation/weekly-cards')->name('interns.evaluation.weekly-cards.')->controller(WeeklyCardController::class)->scopeBindings()->group(function () {
         Route::get('/create', 'create')->name('create');
         Route::post('/', 'store')->name('store');

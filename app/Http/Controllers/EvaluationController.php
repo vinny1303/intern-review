@@ -29,19 +29,20 @@ use Illuminate\View\View;
  * Die Bewertung eines Praktikanten: eine Übersicht und je Abschnitt eine Seite zum Ausfüllen.
  *
  * Jeder Abschnitt hat eine edit-Methode (Formular anzeigen) und eine update-Methode (speichern).
- * Ausnahme ist die Belegkarte: Sie listet die Tageskarten, die der DailyCardController einzeln speichert.
- * Die Bewertung wird beim ersten Speichern automatisch angelegt.
+ * Ausnahme ist die Belegkarte: Sie listet Tages- und Wochenkarten, die DailyCardController und WeeklyCardController einzeln speichern.
+ * Die Bewertung wird beim ersten Speichern automatisch angelegt (evaluationFor).
  *
  * Dazu der Ablauf (O26): submit() (Betreuer schließt ab) und approve() (Leiter gibt frei).
  *
  * Wer bearbeiten darf, regelt InternPolicy::evaluate. Die Anzeige-Methoden fragen sie über Gate::authorize
- * (in sectionView), die Speicher-Methoden über authorize() in ihrem Request.
+ * (spätestens in sectionView), die Speicher-Methoden über authorize() in ihrem Request.
  */
 class EvaluationController extends Controller
 {
     /**
      * Übersicht: Kopfdaten, Auswertung und Stand der einzelnen Abschnitte.
      *
+     * Bei Zielgruppen ohne Noten, für die Etappen angelegt sind, steht an der Stelle der Einzelnoten der Abschnitt Etappen (O41).
      * Liegt die Bewertung zur Prüfung, sieht der Leiter dort auch die Endabnahme mit „Freigeben“ (InternPolicy::approve).
      */
     public function show(Intern $intern): View
@@ -52,7 +53,6 @@ class EvaluationController extends Controller
 
         $evaluation = $intern->evaluation;
         $result = $intern->evaluationResult();
-        // Zielgruppen ohne Noten mit Etappen (Schülerpraktikum, Orientierung): Etappen statt Einzelnoten (O41)
         $showsMilestones = ! $intern->internshipType->is_graded && $intern->internshipType->milestones->isNotEmpty();
 
         return view('evaluations.show', [
@@ -124,8 +124,8 @@ class EvaluationController extends Controller
     }
 
     /**
-     * Abschnitt Belegkarte: die Tageskarten T1, T2, … mit Links zum Anlegen, Ändern und Löschen,
-     * darunter die Auszählung (Summen, Beobachtungstage, TE-Anteil, AN je Tag).
+     * Abschnitt Belegkarte: die Tageskarten T1, T2, … und ab W3 die Wochenkarten, mit Links zum Anlegen, Ändern
+     * und Löschen, darunter die Auszählung (Summen, Beobachtungstage, TE-Anteil, AN je Tag).
      */
     public function showObservations(Intern $intern): View
     {
@@ -148,7 +148,7 @@ class EvaluationController extends Controller
     }
 
     /**
-     * Abschnitt Etappen (Kurzbogen, 08 S. 6 f.): An welchem Tag hat der Praktikant welche Etappe erreicht?
+     * Abschnitt Etappen (Kurzbogen, 08, S. 6 f.): An welchem Tag hat der Praktikant welche Etappe erreicht?
      *
      * Nur bei Zielgruppen mit Etappen, vorläufig Schülerpraktikum und Orientierung (O41).
      */
@@ -168,12 +168,8 @@ class EvaluationController extends Controller
     /**
      * Speichert den Abschnitt Etappen. Ein leeres Feld heißt: nicht erreicht.
      *
-     * Berechtigung und Eingaben hat UpdateProgressRequest schon geprüft. Zu tun:
-     * - nur bei Zielgruppen mit Etappen (ensureProgressApplies)
-     * - die Bewertung holen, gibt es noch keine, anlegen (evaluationFor)
-     * - die erreichten Etappen mit sync() speichern: [Etappe-id => ['reached_on' => Tag], …], nur die mit Datum.
-     *   sync() entfernt dabei, was nicht mehr in der Liste steht. So wird aus einem geleerten Feld „nicht erreicht“.
-     * - zurück zur Übersicht mit der Meldung „Etappen gespeichert.“ (backToOverview)
+     * Gespeichert werden nur Etappen mit Datum. sync() entfernt, was nicht mehr in der Liste steht,
+     * so wird aus einem geleerten Feld wieder „nicht erreicht“.
      */
     public function updateProgress(UpdateProgressRequest $request, Intern $intern): RedirectResponse
     {
@@ -208,9 +204,7 @@ class EvaluationController extends Controller
     }
 
     /**
-     * Speichert den Abschnitt Einzelnoten.
-     *
-     * Je Kriterium: Note oder n.b. speichern, "offen" löscht eine vorhandene Einzelnote.
+     * Speichert den Abschnitt Einzelnoten: je Kriterium Note oder n.b., „offen“ löscht eine vorhandene Einzelnote.
      */
     public function updateScores(UpdateScoresRequest $request, Intern $intern): RedirectResponse
     {
@@ -264,7 +258,7 @@ class EvaluationController extends Controller
      *
      * Gibt es Warnungen (EvaluationResult::submissionWarnings), geht es erst zurück zur Seite Entscheidung.
      * Abgeschlossen wird dann über „Trotzdem abschließen“, das confirmed mitschickt.
-     * Empfehlung und Begründung prüft vorher SubmitEvaluationRequest.
+     * Was zum Abschließen Pflicht ist, prüft vorher SubmitEvaluationRequest.
      */
     public function submit(SubmitEvaluationRequest $request, Intern $intern): RedirectResponse
     {
@@ -275,7 +269,6 @@ class EvaluationController extends Controller
             $this->gradableCriteria()->count(),
         );
 
-        // erst warnen, außer er hat schon bestätigt
         if ($submissionWarnings !== [] && ! $request->boolean('confirmed')) {
             return redirect()->route('interns.evaluation.decision', $intern)
                 ->withInput()
@@ -328,8 +321,8 @@ class EvaluationController extends Controller
     }
 
     /**
-     * Speichert eine Einzelnote: 1 bis 4 oder n.b. Null löscht sie wieder, das heißt "offen"
-     * bei den Kriterien und "berechnet" beim Prüfblick.
+     * Speichert eine Einzelnote: 1 bis 4 oder n.b. Null löscht sie wieder, das heißt „offen“
+     * bei den Kriterien und „berechnet“ beim Prüfblick.
      */
     private function saveScore(Evaluation $evaluation, int $criterionId, ?string $value): void
     {
@@ -348,8 +341,8 @@ class EvaluationController extends Controller
     }
 
     /**
-     * Den Eichteil gibt es nur bei Zielgruppen mit Eichteil (Festanstellung, Praxissemester).
-     * Für alle anderen gibt es die Seite nicht.
+     * Den Eichteil gibt es nur bei Zielgruppen mit has_calibration, laut O28 alle mit Noten
+     * (Azubi-Anwärter, Festanstellung / Dual-Studium, Praxissemester). Für die anderen gibt es die Seite nicht.
      */
     private function ensureCalibrationApplies(Intern $intern): void
     {
@@ -389,7 +382,7 @@ class EvaluationController extends Controller
     }
 
     /**
-     * Wo die Bewertung im Ablauf steht (O26), z. B. "zur Prüfung seit 30.10.2026, für den Betreuer gesperrt".
+     * Wo die Bewertung im Ablauf steht (O26), z. B. „zur Prüfung seit 30.10.2026, für den Betreuer gesperrt“.
      */
     private function workflowStatus(?Evaluation $evaluation): string
     {
@@ -401,7 +394,7 @@ class EvaluationController extends Controller
     }
 
     /**
-     * Stand des Eichteils mit Prüfblick, z. B. "2 von 3 Fehlern gefunden · Prüfblick 3".
+     * Stand des Eichteils mit Prüfblick, z. B. „2 von 3 Fehlern gefunden · Prüfblick 3“.
      */
     private function calibrationStatus(Intern $intern, EvaluationResult $result): string
     {
@@ -438,7 +431,7 @@ class EvaluationController extends Controller
     }
 
     /**
-     * Stand der Belegkarte, z. B. "6 von 10 Tageskarten", ab 3 Wochen dazu "· 2 von 7 Wochenkarten".
+     * Stand der Belegkarte, z. B. „6 von 10 Tageskarten“, ab 3 Wochen dazu „· 2 von 7 Wochenkarten“.
      */
     private function observationsStatus(Intern $intern): string
     {
@@ -460,8 +453,7 @@ class EvaluationController extends Controller
     }
 
     /**
-     * Stand des Abschnitts Etappen für die Übersicht, z. B. „3 von 7 erreicht“. Ohne Bewertung „0 von 7 erreicht“.
-     * An welchem Tag welche Etappe erreicht wurde, steht auf der Seite Etappen.
+     * Stand der Etappen, z. B. „3 von 7 erreicht“, ohne Bewertung „0 von 7 erreicht“.
      */
     private function progressStatus(Intern $intern): string
     {
@@ -471,7 +463,7 @@ class EvaluationController extends Controller
     }
 
     /**
-     * Stand der Einzelnoten, z. B. "15 von 15 Kriterien bewertet, davon 1× n.b.". Zählt nur manualScores().
+     * Stand der Einzelnoten, z. B. „15 von 15 Kriterien bewertet, davon 1× n.b.“, ohne den Prüfblick (manualScores).
      */
     private function scoresStatus(?Evaluation $evaluation): string
     {
@@ -512,7 +504,7 @@ class EvaluationController extends Controller
     }
 
     /**
-     * Stand der Entscheidung, z. B. "Empfehlung: weiterverfolgen · Endabnahme am 25.09.2026".
+     * Stand der Entscheidung, z. B. „Empfehlung: weiterverfolgen · Endabnahme am 25.09.2026“.
      *
      * Ohne Noten gibt es keine Empfehlung (O39). Dann zählt, ob die Beobachtung eingetragen ist.
      */

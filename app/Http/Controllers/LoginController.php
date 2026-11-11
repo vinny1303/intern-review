@@ -11,7 +11,7 @@ use Illuminate\View\View;
 /**
  * Einfacher Login mit E-Mail und Passwort.
  *
- * Bewusst schlank gehalten: Später übernimmt die Plattform die Anmeldung.
+ * Bewusst schlank gehalten: Später übernimmt die Plattform die Anmeldung (Konzept, Kapitel 7).
  */
 class LoginController extends Controller
 {
@@ -27,6 +27,7 @@ class LoginController extends Controller
      * Meldet den Benutzer an.
      *
      * Gegen zu viele Versuche hilft throttle:5,1 an der Route (routes/web.php): höchstens 5 je Minute.
+     * Nach der Anmeldung bekommt die Sitzung eine neue ID, damit eine vorher untergeschobene nicht weiter gilt.
      */
     public function store(Request $request): RedirectResponse
     {
