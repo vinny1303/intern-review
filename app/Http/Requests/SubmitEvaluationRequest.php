@@ -47,7 +47,7 @@ class SubmitEvaluationRequest extends FormRequest
         if ($this->isGraded()) {
             return [
                 'recommendation' => ['required', Rule::enum(EvaluationRecommendation::class)->only(EvaluationRecommendation::decisions())],
-                'justification' => ['requried', 'string', 'max:2000', 'required_with:recommendation'],
+                'justification' => ['required', 'string', 'max:2000', 'required_with:recommendation'],
                 'self_typing' => ['prohibited'],
                 'asked_when_stuck' => ['prohibited'],
                 'tried_beyond_task' => ['prohibited'],
@@ -63,7 +63,7 @@ class SubmitEvaluationRequest extends FormRequest
             'asked_when_stuck' => ['required', Rule::enum(EvaluationAskedWhenStuck::class)],
             'tried_beyond_task' => ['required', 'boolean'],
             'ai_use_detected' => ['required', 'boolean'],
-            'ai_switched_to' => ['nullable', 'string', 'max:255'],
+            'ai_switched_to' => ['required_if:ai_use_detected,1', 'nullable', 'string', 'max:255'],
         ];
     }
 
