@@ -7,37 +7,59 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
-## About Laravel
+## Praktikanten Bewertung
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Diese Anwendung ermöglich es einem Praktikanten anzulegen, aktiv zu beurteilen und ihnen eine Endeinteilung zu geben.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Setup and use
+Da dieses Repository privat ist, braucht man expliziten Zugriff um es zu klonen.
+Mit dem richtigen Zugriff kann man
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/vinny1303/intern-review.git
 ```
+
+ausführen. Damit hat man das Projekt lokal auf dem Rechner.
+
+Danach einmal
+```bash
+cd intern-review
+```
+
+und die Konsole befindet sich im richtigen Ordner
+
+welcher port genau
+Anmelde daten
+
+Technische Voraussetzungen:
+- PHP 8.4 oder neuer (mit SQLite)
+- Comoposer
+- Node.js 22
+
+Um die Anwendung zu starten und zu benutzen muss man folgende Befehle ausführen:
+
+```bash
+composer run setup
+```
+
+Für Setup der Anwendung.
+
+```bash
+php artisan db:seed
+```
+Um die Datenbank zu befüllen.
+
+```bash
+composer run dev
+```
+
+Um das Frontend und Backend der Anwendung zu starten. 
+Und danach auf den lokalen Port zugreifen.
+
+## Documentation
+
+Es gibt keine Dokumentationswebsite für diese Anwendung. Statt dessen befindet sich die gesamte Dokumentation im Dokument konzept.md.
+
 
 Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
 
