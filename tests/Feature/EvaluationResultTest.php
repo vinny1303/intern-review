@@ -166,6 +166,16 @@ it('zählt einen auf n.b. überschriebenen Prüfblick bei n.b. gesamt, nicht im 
         ->and($result->notObservedCount())->toBe(1);
 });
 
+it('zeigt den von Hand gesetzten Prüfblick als Note oder n.b. und sonst nichts', function (int|string|null $calibrationOverride, ?string $label) {
+    $result = evaluationResultWithGrades([], calibrationAnswers(true, true, false), calibrationOverride: $calibrationOverride);
+
+    expect($result->calibrationOverrideLabel())->toBe($label);
+})->with([
+    'berechnet, nicht überschrieben' => [null, null],
+    'Note 2 von Hand' => [2, '2'],
+    'n.b. von Hand' => ['n.b.', 'n.b.'],
+]);
+
 it('rechnet die Beispielzeile aus der Excel nach', function () {
     $this->seed();
     $intern = Intern::where('last_name', 'Praktikant')->sole()->load('evaluation.scores.criterion');

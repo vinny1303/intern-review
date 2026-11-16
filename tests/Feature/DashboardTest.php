@@ -84,6 +84,18 @@ class DashboardTest extends TestCase
             ->assertSee('(2 Wochen)');
     }
 
+    public function test_names_are_shown_as_text_and_never_run_as_html(): void
+    {
+        $mentor = User::factory()->for(Department::factory())->create();
+        Intern::factory()->for($mentor, 'mentor')->create(['first_name' => '<script>alert(1)</script>']);
+
+        $this->actingAs($mentor)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false)
+            ->assertDontSee('<script>alert(1)</script>', false);
+    }
+
     public function test_the_dashboard_says_when_there_are_no_interns(): void
     {
         $this->actingAs(User::factory()->create())
