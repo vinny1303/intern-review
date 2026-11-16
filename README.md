@@ -68,7 +68,10 @@ Es gibt keine Dokumentationswebsite für diese Anwendung. Statt dessen befindet 
 | Oberfläche | Blade mit Tailwind CSS 4 | Formulare und Tabellen, die der Server erzeugt, vermeidet unnötiges JavaScript |
 | Build | Vite 8 | baut CSS |
 | Tests | Pest 4 | minimal klein für Tests |
-| Formatierung | Laravel Pint | einfache Formatierung, funktioniert automatisch
+| Formatierung | Laravel Pint | einfache Formatierung, funktioniert automatisch |
+| KI Unterstützung | Claude Code Opus 5.5 | schnellere, saubere und einfachere Bearbeitung und Erstellung der Anwendung |
+
+
 
 ## Security Vulnerabilities
 
