@@ -70,9 +70,9 @@ Es gibt keine Dokumentationswebsite für diese Anwendung. Statt dessen befindet 
 
 | Kategorie | verwendete Technologie | Begründung |
 | --- | --- | --- |
-| Programmiersprache | PHP 8.5 | vorgegeben (aktuellste Version) |
-| Framework | Laravel 13 | vorgegeben (aktuellste Version) |
-| Datenbank | SQLite | 
+| Programmiersprache | PHP 8.5 | vorgegeben (aktuellste Version für Integration mit Zielsystem) |
+| Framework | Laravel 13 | vorgegeben (aktuellste Version für Integration mit Zielsystem) |
+| Datenbank | MySQL 8 | aktuellste Version für Integration mit Zielsystem |
 | Oberfläche | Blade mit Tailwind CSS 4 | Formulare und Tabellen, die der Server erzeugt, vermeidet unnötiges JavaScript |
 | Build | Vite 8 | baut CSS |
 | Tests | Pest 4 | minimal klein für Tests |
