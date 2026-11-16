@@ -19,7 +19,7 @@ Sie löst die Excel-Datei „Bewertungsmatrix Praktika“ ab. Der Abteilungsleit
 ## Einrichten und starten
 
 ### Voraussetzungen
-- PHP 8.4 oder neuer (mit SQLite)
+- PHP 8.4 oder neuer (mit MySQL 26.10)
 - Composer
 - Node.js 22
 - Internetverbindung (beim Einrichten werden Pakete heruntergeladen)
