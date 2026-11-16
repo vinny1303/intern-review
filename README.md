@@ -1,6 +1,6 @@
-## Praktikanten Bewertung
+# Praktikantenbewertung
 
-Diese Anwendung ermöglich es einem Praktikanten anzulegen, aktiv zu beurteilen und ihnen eine Endeinteilung zu geben.
+Diese Anwendung ermöglicht es, Praktikanten anzulegen, sie während des Praktikums zu beurteilen und ihnen eine abschließende Bewertung zu geben.
 Sie löst die Excel-Datei „Bewertungsmatrix Praktika“ ab. Der Abteilungsleiter legt Praktikanten an und gibt die Bewertung am Ende frei. Der Betreuer führt den Bewertungsbogen (Eichteil, Belegkarte, Einzelnoten, Entscheidung). Die Anwendung rechnet daraus Schnitte, Schwelle und einen Vorschlag aus.
 
 ## Technik
@@ -10,16 +10,18 @@ Sie löst die Excel-Datei „Bewertungsmatrix Praktika“ ab. Der Abteilungsleit
 | Programmiersprache | PHP 8.5 | vorgegeben (aktuellste Version für Integration mit Zielsystem) |
 | Framework | Laravel 13 | vorgegeben (aktuellste Version für Integration mit Zielsystem) |
 | Datenbank | MySQL 26.10 | aktuellste Version für Integration mit Zielsystem |
-| Oberfläche | Blade mit Tailwind CSS 4 | Formulare und Tabellen, die der Server erzeugt, vermeidet unnötiges JavaScript |
-| Build | Vite 8 | baut CSS |
+| Oberfläche | Blade mit Tailwind CSS 4 | Formulare und Tabellen, die der Server erzeugt. Das vermeidet unnötiges JavaScript |
+| Build | Vite 8 | baut das CSS |
 | Tests | Pest 4 | minimal klein für Tests |
 | Formatierung | Laravel Pint | einfache Formatierung, funktioniert automatisch |
-| KI Unterstützung | Claude Code Opus 5.5 | schnellere, saubere und einfachere Bearbeitung und Erstellung der Anwendung |
+| KI-Unterstützung | Claude Code mit Opus 5.5 | schnellere, sauberere und einfachere Bearbeitung und Erstellung der Anwendung |
 
 ## Einrichten und starten
 
 ### Voraussetzungen
-- PHP 8.4 oder neuer (mit MySQL 26.10)
+- Git (zum Klonen)
+- PHP 8.4 oder neuer (mit den Erweiterungen `pdo_mysql` und, für die Tests, `pdo_sqlite`)
+- MySQL 26.10 (läuft auch mit MySQL 8.0). Der Server muss installiert sein und laufen, der Benutzer aus der `.env` braucht das Recht, eine Datenbank anzulegen (z. B. `root`)
 - Composer
 - Node.js 22
 - Internetverbindung (beim Einrichten werden Pakete heruntergeladen)
@@ -36,7 +38,15 @@ cd intern-review
 ausführen. Damit hat man das Projekt lokal auf dem Rechner, und die Konsole befindet sich im richtigen Ordner.
 
 ### Einrichten
-Einmal die Anwendung einrichten (Pakete installieren, `.env` und Datenbank anlegen, Oberfläche bauen):
+Zuerst die Einstellungen anlegen (unter Windows `copy` statt `cp`):
+
+```bash
+cp .env.example .env
+```
+
+In der `.env` die Zugangsdaten zu MySQL eintragen (`DB_USERNAME`, `DB_PASSWORD`). Die Datenbank `intern_review` muss es noch nicht geben, die legt der nächste Schritt selbst an.
+
+Dann einmal die Anwendung einrichten (Pakete installieren, Datenbank und Tabellen anlegen, Oberfläche bauen):
 
 ```bash
 composer run setup
@@ -49,7 +59,7 @@ php artisan db:seed
 ```
 
 ### Starten
-Frontend und Backend der Anwendung starten:
+Der MySQL-Server muss laufen. Dann Frontend und Backend der Anwendung starten:
 
 ```bash
 composer run dev
@@ -69,34 +79,31 @@ Es gibt zwei Abteilungen mit fünf Benutzern. Das Passwort ist bei allen `passwo
 | Betreuer Vertrieb | betreuer.vertrieb@example.com |
 
 ## Nützliche Befehle
+
 | Befehl | Nutzen |
 | --- | --- |
-| `php artisan test` | alle Tests ausführen
-| `php artisan migrate:fresh -- seed` | Datenbank neu aufsetzen, mit Testdaten
+| `php artisan test` | alle Tests ausführen (laufen mit SQLite im Arbeitsspeicher, ohne MySQL-Server) |
+| `php artisan migrate:fresh --seed` | Datenbank neu aufsetzen, mit Testdaten |
+| `vendor/bin/pint` | Code formatieren |
 | `composer audit` | installierte Pakete auf bekannte Sicherheitslücken prüfen |
-| `composer update` | Pakete aktualisieren, um bekannte Sicherheitslücken zu schließen |
-| `vendor/bin/pint` | Code formatieren
+| `composer update` | Pakete aktualisieren, um bekannte Sicherheitslücken zu schließen. Danach alle Tests laufen lassen |
 
 ## Aufbau
 
 | Ort | Inhalt |
 | --- | --- |
 | `app/Services/EvaluationResult.php` | alle Rechenregeln an einer Stelle: Schnitte, Belastbar?, Schwelle, Vorschlag |
-| `app/Policies/` | Policies zu Autorisierung, wer darf welche Bewertung sehen und bearbeiten? |
+| `app/Policies/` | Rechte: wer welche Bewertung sehen und bearbeiten darf |
 | `app/Http/Requests/` | Prüfung der Formulare, mit Fehlermeldungen |
 | `app/Models/` | Tabellen als Models mit ihren Beziehungen |
-| `database/migrations/`, `database/seeders` | Migrationen und Testdaten |
-| `resources/views/` | Views mit Blade, Komponenten |
-| `tests/Feature` | Tests (Pest) |
+| `database/migrations/`, `database/seeders/` | Migrationen und Testdaten |
+| `resources/views/` | Seiten und Komponenten (Blade) |
+| `tests/Feature/` | Tests (Pest) |
 
-## Documentation
+## Dokumentation
 
-Es gibt keine Dokumentationswebsite für diese Anwendung. Statt dessen befindet sich die gesamte Dokumentation im Dokument `docs/konzept.md` und `docs/datenmodell.drawio`.
+Es gibt keine Dokumentationswebsite für diese Anwendung. Stattdessen liegt die Dokumentation im Ordner `docs/`:
 
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- `docs/konzept.md`: Anforderungen, Rechenregeln, offene Punkte
+- `docs/datenmodell.drawio`: Datenmodell, mit draw.io öffnen
+- `docs/arbeitsjournal.md`: was an welchem Tag gemacht und entschieden wurde
