@@ -1,6 +1,7 @@
 ## Praktikanten Bewertung
 
 Diese Anwendung ermöglich es einem Praktikanten anzulegen, aktiv zu beurteilen und ihnen eine Endeinteilung zu geben.
+Sie löst die Excel-Datei „Bewertungsmatrix Praktika“ ab. Der Abteilungsleiter legt Praktikanten an und gibt die Bewertung am Ende frei. Der Betreuer führt den Bewertungsbogen (Eichteil, Belegkarte, Einzelnoten, Entscheidung). Die Anwendung rechnet daraus Schnitte, Schwelle und einen Vorschlag aus.
 
 ## Einrichten und starten
 
@@ -54,9 +55,16 @@ Es gibt zwei Abteilungen mit fünf Benutzern. Das Passwort ist bei allen `passwo
 | Abteilungsleiter Vertrieb | leiter.vertrieb@example.com |
 | Betreuer Vertrieb | betreuer.vertrieb@example.com |
 
+## Nützliche Befehle
+| Befehl | Nutzen |
+| --- | --- |
+| `php artisan test` | alle Tests ausführen
+| `php artisan migrate:fresh -- seed` | Datenbank neu aufsetzen, mit Testdaten
+| `vendor/bin/pint` | Code formatieren
+
 ## Documentation
 
-Es gibt keine Dokumentationswebsite für diese Anwendung. Statt dessen befindet sich die gesamte Dokumentation im Dokument konzept.md.
+Es gibt keine Dokumentationswebsite für diese Anwendung. Statt dessen befindet sich die gesamte Dokumentation im Dokument `docs/konzept.md` und `docs/datenmodell.drawio`.
 
 ## Technik
 
@@ -71,7 +79,17 @@ Es gibt keine Dokumentationswebsite für diese Anwendung. Statt dessen befindet 
 | Formatierung | Laravel Pint | einfache Formatierung, funktioniert automatisch |
 | KI Unterstützung | Claude Code Opus 5.5 | schnellere, saubere und einfachere Bearbeitung und Erstellung der Anwendung |
 
+## Aufbau
 
+| Ort | Inhalt |
+| --- | --- |
+| `app/Services/EvaluationResult.php` | alle Rechenregeln an einer Stelle: Schnitte, Belastbar?, Schwelle, Vorschlag |
+| `app/Policies/` | Policies zu Autorisierung, wer darf welche Bewertung sehen und bearbeiten? |
+| `app/Http/Requests/` | Prüfung der Formulare, mit Fehlermeldungen |
+| `app/Models/` | Tabellen als Models mit ihren Beziehungen |
+| `database/migrations/`, `database/seeders` | Migrationen und Testdaten |
+| `resources/views/` | Views mit Blade, Komponenten |
+| `tests/Feature` | Tests (Pest) |
 
 ## Security Vulnerabilities
 
