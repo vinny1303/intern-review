@@ -305,7 +305,7 @@ Festgelegte Werte (Enums in `app/Enums`). Enums heißen nach Model und Attribut,
 |---|---|---|
 | PHP | 8.5 | Programmiersprache der Anwendung. |
 | Laravel | 13.38 | PHP-Framework. Enthält Datenbankzugriff (Eloquent), Migrations, Seeder, Routing, Anmeldung und Validierung. |
-| SQLite | in PHP enthalten | Datenbank als einzelne Datei (`database/database.sqlite`), ohne Server und ohne Admin-Rechte nutzbar. Ein späterer Wechsel zu MySQL erfolgt über die `.env`. |
+| MySQL | 8 | Datenbankserver, näher an dem, was in den Projekten läuft. Bis 16.11. lief die Anwendung mit SQLite. Gewechselt wurde nur über die `.env`, weil der Code nur Eloquent und Migrationen nutzt und kein eigenes SQL. Die Tests laufen weiter mit SQLite im Arbeitsspeicher (`phpunit.xml`), so braucht es für die Tests keinen Server. Am 16.11. liefen alle Tests einmal gegen MySQL 8.0, alle grün. |
 | Frontend | Blade (Laravel 13), Tailwind CSS 4 | Seiten werden mit Blade-Templates auf dem Server erzeugt. Gestaltet wird mit Tailwind-Klassen, der Grundstil für Formulare und Tabellen steht einmal in `resources/css/app.css`. JavaScript nur für Kleinigkeiten, z. B. das Ein- und Ausblenden von „bis“. |
 | Vite / npm | Vite 8 | Baut das CSS. Beim Entwickeln läuft `npm run dev` neben `php artisan serve` (oder beides mit `composer run dev`), sonst einmal `npm run build`. |
 | Pest | 4.7 | Testframework auf Basis von PHPUnit 12.5 (`php artisan test`). Neue Tests in Pest, die bestehenden PHPUnit-Testklassen laufen weiter. Die Tests laufen in einer eigenen In-Memory-Datenbank. |
