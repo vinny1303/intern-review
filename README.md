@@ -11,50 +11,57 @@
 
 Diese Anwendung ermöglich es einem Praktikanten anzulegen, aktiv zu beurteilen und ihnen eine Endeinteilung zu geben.
 
-## Setup and use
-Da dieses Repository privat ist, braucht man expliziten Zugriff um es zu klonen.
+## Einrichten und starten
+
+### Voraussetzungen
+- PHP 8.4 oder neuer (mit SQLite)
+- Composer
+- Node.js 22
+- Internetverbindung (beim Einrichten werden Pakete heruntergeladen)
+
+### Projekt klonen
+Da dieses Repository privat ist, braucht man expliziten Zugriff, um es zu klonen.
 Mit dem richtigen Zugriff kann man
 
 ```bash
 git clone https://github.com/vinny1303/intern-review.git
-```
-
-ausführen. Damit hat man das Projekt lokal auf dem Rechner.
-
-Danach einmal
-```bash
 cd intern-review
 ```
 
-und die Konsole befindet sich im richtigen Ordner
+ausführen. Damit hat man das Projekt lokal auf dem Rechner, und die Konsole befindet sich im richtigen Ordner.
 
-welcher port genau
-Anmelde daten
-
-Technische Voraussetzungen:
-- PHP 8.4 oder neuer (mit SQLite)
-- Comoposer
-- Node.js 22
-
-Um die Anwendung zu starten und zu benutzen muss man folgende Befehle ausführen:
+### Einrichten
+Einmal die Anwendung einrichten (Pakete installieren, `.env` und Datenbank anlegen, Oberfläche bauen):
 
 ```bash
 composer run setup
 ```
 
-Für Setup der Anwendung.
+Danach die Datenbank mit Testdaten befüllen:
 
 ```bash
 php artisan db:seed
 ```
-Um die Datenbank zu befüllen.
+
+### Starten
+Frontend und Backend der Anwendung starten:
 
 ```bash
 composer run dev
 ```
 
-Um das Frontend und Backend der Anwendung zu starten. 
-Und danach auf den lokalen Port zugreifen.
+Die Anwendung ist danach unter http://localhost:8000 erreichbar.
+
+### Anmelden
+Es gibt zwei Abteilungen mit fünf Benutzern. Das Passwort ist bei allen `password`.
+
+| Rolle | E-Mail-Adresse |
+|---|---|
+| Abteilungsleiter Entwicklung (kann auch Betreuer sein) | leiter@example.com |
+| Betreuer Entwicklung | betreuer@example.com |
+| Betreuer Entwicklung | betreuer2@example.com |
+| Abteilungsleiter Vertrieb | leiter.vertrieb@example.com |
+| Betreuer Vertrieb | betreuer.vertrieb@example.com |
 
 ## Documentation
 
