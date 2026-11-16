@@ -3,6 +3,19 @@
 Diese Anwendung ermöglich es einem Praktikanten anzulegen, aktiv zu beurteilen und ihnen eine Endeinteilung zu geben.
 Sie löst die Excel-Datei „Bewertungsmatrix Praktika“ ab. Der Abteilungsleiter legt Praktikanten an und gibt die Bewertung am Ende frei. Der Betreuer führt den Bewertungsbogen (Eichteil, Belegkarte, Einzelnoten, Entscheidung). Die Anwendung rechnet daraus Schnitte, Schwelle und einen Vorschlag aus.
 
+## Technik
+
+| Kategorie | verwendete Technologie | Begründung |
+| --- | --- | --- |
+| Programmiersprache | PHP 8.5 | vorgegeben (aktuellste Version für Integration mit Zielsystem) |
+| Framework | Laravel 13 | vorgegeben (aktuellste Version für Integration mit Zielsystem) |
+| Datenbank | MySQL 26.10 | aktuellste Version für Integration mit Zielsystem |
+| Oberfläche | Blade mit Tailwind CSS 4 | Formulare und Tabellen, die der Server erzeugt, vermeidet unnötiges JavaScript |
+| Build | Vite 8 | baut CSS |
+| Tests | Pest 4 | minimal klein für Tests |
+| Formatierung | Laravel Pint | einfache Formatierung, funktioniert automatisch |
+| KI Unterstützung | Claude Code Opus 5.5 | schnellere, saubere und einfachere Bearbeitung und Erstellung der Anwendung |
+
 ## Einrichten und starten
 
 ### Voraussetzungen
@@ -60,24 +73,9 @@ Es gibt zwei Abteilungen mit fünf Benutzern. Das Passwort ist bei allen `passwo
 | --- | --- |
 | `php artisan test` | alle Tests ausführen
 | `php artisan migrate:fresh -- seed` | Datenbank neu aufsetzen, mit Testdaten
+| `composer audit` | installierte Pakete auf bekannte Sicherheitslücken prüfen |
+| `composer update` | Pakete aktualisieren, um bekannte Sicherheitslücken zu schließen |
 | `vendor/bin/pint` | Code formatieren
-
-## Documentation
-
-Es gibt keine Dokumentationswebsite für diese Anwendung. Statt dessen befindet sich die gesamte Dokumentation im Dokument `docs/konzept.md` und `docs/datenmodell.drawio`.
-
-## Technik
-
-| Kategorie | verwendete Technologie | Begründung |
-| --- | --- | --- |
-| Programmiersprache | PHP 8.5 | vorgegeben (aktuellste Version für Integration mit Zielsystem) |
-| Framework | Laravel 13 | vorgegeben (aktuellste Version für Integration mit Zielsystem) |
-| Datenbank | MySQL 8 | aktuellste Version für Integration mit Zielsystem |
-| Oberfläche | Blade mit Tailwind CSS 4 | Formulare und Tabellen, die der Server erzeugt, vermeidet unnötiges JavaScript |
-| Build | Vite 8 | baut CSS |
-| Tests | Pest 4 | minimal klein für Tests |
-| Formatierung | Laravel Pint | einfache Formatierung, funktioniert automatisch |
-| KI Unterstützung | Claude Code Opus 5.5 | schnellere, saubere und einfachere Bearbeitung und Erstellung der Anwendung |
 
 ## Aufbau
 
@@ -90,6 +88,10 @@ Es gibt keine Dokumentationswebsite für diese Anwendung. Statt dessen befindet 
 | `database/migrations/`, `database/seeders` | Migrationen und Testdaten |
 | `resources/views/` | Views mit Blade, Komponenten |
 | `tests/Feature` | Tests (Pest) |
+
+## Documentation
+
+Es gibt keine Dokumentationswebsite für diese Anwendung. Statt dessen befindet sich die gesamte Dokumentation im Dokument `docs/konzept.md` und `docs/datenmodell.drawio`.
 
 ## Security Vulnerabilities
 
