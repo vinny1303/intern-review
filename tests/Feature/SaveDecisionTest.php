@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\EvaluationRecommendation;
+use App\Enums\EvaluationStatus;
 use App\Models\Department;
 use App\Models\Intern;
 use App\Models\User;
@@ -52,6 +53,21 @@ class SaveDecisionTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $this->assertNull($this->intern->evaluation()->sole()->final_review_date);
+    }
+
+    public function test_a_status_sent_along_is_ignored(): void
+    {
+        // Abschließen und Freigeben gehen nur über die eigenen Knöpfe, nicht über ein mitgeschicktes Feld.
+        $this->submit([
+            'recommendation' => 'pursue',
+            'justification' => 'Hat den Fehler selbst gefunden.',
+            'status' => 'approved',
+            'submitted_at' => '2026-09-25',
+        ])->assertSessionHasNoErrors();
+
+        $evaluation = $this->intern->evaluation()->sole();
+        $this->assertSame(EvaluationStatus::InProgress, $evaluation->status);
+        $this->assertNull($evaluation->submitted_at);
     }
 
     public function test_a_recommendation_needs_a_justification(): void

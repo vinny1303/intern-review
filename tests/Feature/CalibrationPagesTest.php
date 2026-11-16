@@ -79,6 +79,31 @@ it('lässt den Prüfblick überschreiben und wieder auf berechnet zurückstellen
     expect($intern->evaluation->scores()->count())->toBe(0);
 });
 
+it('zeigt einen auf n.b. gesetzten Prüfblick auf der Seite Eichteil und auf der Übersicht', function () {
+    $intern = Intern::factory()->for($this->mentor, 'mentor')->create();
+
+    $this->actingAs($this->mentor)
+        ->put(route('interns.evaluation.calibration.update', $intern), [...calibrationAnswers(true, true, false), 'calibration_grade' => 'nb'])
+        ->assertSessionHasNoErrors();
+
+    $this->actingAs($this->mentor)
+        ->get(route('interns.evaluation.calibration', $intern))
+        ->assertSee('<option value="nb" selected>n.b. (von Hand)</option>', false);
+
+    $this->actingAs($this->mentor)
+        ->get(route('interns.evaluation.show', $intern))
+        ->assertSee('Prüfblick von Hand: n.b. (berechnet: 3)');
+});
+
+it('zeigt auf der Übersicht, wenn der Eichteil erst zum Teil beantwortet ist', function () {
+    $intern = Intern::factory()->for($this->mentor, 'mentor')->create();
+    Evaluation::factory()->for($intern)->create(calibrationAnswers(true, false, null));
+
+    $this->actingAs($this->mentor)
+        ->get(route('interns.evaluation.show', $intern))
+        ->assertSee('1 von 3 Fehlern gefunden (2 von 3 beantwortet)');
+});
+
 it('lehnt einen Prüfblick außerhalb von 1 bis 4 und n.b. ab', function () {
     $intern = Intern::factory()->for($this->mentor, 'mentor')->create();
 

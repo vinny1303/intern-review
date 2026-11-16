@@ -135,6 +135,28 @@ it('ändert und löscht eine Wochenkarte', function () {
     expect(WeeklyCard::count())->toBe(0);
 });
 
+it('öffnet eine Wochenkarte zum Ändern mit ihrer Woche und den gespeicherten Werten', function () {
+    $weeklyCard = WeeklyCard::factory()->for($this->evaluation)->create(['week' => 4, 'note' => 'Testet inzwischen selbst.']);
+
+    // W4 hat schon eine Karte, beim Ändern der eigenen Karte steht sie trotzdem zur Auswahl
+    $this->actingAs($this->mentor)
+        ->get(route('interns.evaluation.weekly-cards.edit', [$this->intern, $weeklyCard]))
+        ->assertOk()
+        ->assertSee('Wochenkarte W4 bearbeiten')
+        ->assertSee('<option value="4" selected>', false)
+        ->assertSee('Testet inzwischen selbst.')
+        ->assertSee(route('interns.evaluation.weekly-cards.update', [$this->intern, $weeklyCard]));
+});
+
+it('zeigt auf der Übersicht, wie viele Wochenkarten schon da sind', function () {
+    WeeklyCard::factory()->for($this->evaluation)->count(2)->sequence(['week' => 3], ['week' => 4])->create();
+
+    // 9 Wochen: höchstens 10 Tageskarten (Woche 1 und 2) und eine Wochenkarte je Woche von W3 bis W9
+    $this->actingAs($this->mentor)
+        ->get(route('interns.evaluation.show', $this->intern))
+        ->assertSee('0 von 10 Tageskarten · 2 von 7 Wochenkarten');
+});
+
 it('findet unter der Adresse des eigenen Praktikanten keine fremde Wochenkarte', function () {
     $foreignCard = WeeklyCard::factory()->create(['week' => 3]);
 
