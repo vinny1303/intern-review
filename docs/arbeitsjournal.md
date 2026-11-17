@@ -490,3 +490,12 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
   - **Vom Werkzeug:** `.env.example` auf MySQL, gegen MySQL 8.0 geprüft: `migrate --force` legt die Datenbank selbst an, Seeder, alle 460 Tests grün. Am Code musste nichts geändert werden, weil er nur Eloquent und Migrationen nutzt. Die Tests laufen weiter mit SQLite im Arbeitsspeicher, so brauchen sie keinen Server und leeren nie die Arbeitsdatenbank. Konzept Kapitel 7 (MySQL 26.10, MySQL Workbench statt Letos).
 - **Noch offen:** Tests einmal gegen MySQL 26.10 laufen lassen (mit eigener Testdatenbank), Begründungen in der Technik-Tabelle prüfen, Werkzeugwahl begründen, Verlauf mit den drei wichtigsten Stellen, Konzept Kapitel 9.
 - **Stand:** 460 Tests grün (in der Testumgebung des Werkzeugs, mit den Paketversionen vor dem Update).
+
+### 17.11.2026: MySQL lokal starten, Praktikumsbericht
+
+- **README:** Das Starten des MySQL-Servers ist jetzt ein eigener Schritt, beim Einrichten (`composer run setup` braucht den laufenden Server) und beim Starten, mit dem Befehl für eine Installation aus dem ZIP-Archiv und wie man den Server beendet. Vom Werkzeug auf meine Frage hin.
+- **MySQL lokal starten, noch nicht fertig:** Die Pfade in der `my.ini` stimmen jetzt. Beim Start kam „Can't connect to MySQL server“, weil nur der Client `mysql` lief und nicht der Server `mysqld`. Danach meldete `mysqld` „Failed to open required defaults file“: Unter dem angegebenen Pfad gibt es keine `my.ini`. Vermutlich liegt sie woanders oder heißt `my.ini.txt`.
+  - **Gelernt:** `mysqld` ist der Server und muss in einem eigenen Fenster laufen, `mysql` ist nur der Client. `--defaults-file` muss die erste Angabe sein. Windows blendet bekannte Dateiendungen aus, eine `my.ini.txt` sieht im Explorer aus wie `my.ini`.
+- **Praktikumsbericht:** Gliederung festgelegt (Einleitung, Betrieb, Projekte, Reflexion) und je Projekt die Punkte Ziel, Vorgehen, Umsetzung, Ergebnis. Die Abschnitte zum Einführungsprojekt und zu den Single-Use-Links geschrieben, vom Werkzeug sprachlich durchgesehen. Wegen des Umfangs von etwa 10 Seiten nur Technik, die eine Entscheidung, ein Problem oder der Kern des Projekts ist. Den Tech-Stack nur beim ersten Projekt ausführlich, danach die Unterschiede.
+- **Noch offen:** `my.ini` finden und MySQL starten, danach die Tests einmal gegen MySQL 26.10. Begründungen in der Technik-Tabelle des README, Werkzeugwahl, Verlauf mit den drei wichtigsten Stellen, Konzept Kapitel 9.
+- **Stand:** 460 Tests grün (in der Testumgebung des Werkzeugs, unverändert seit 16.11.).
