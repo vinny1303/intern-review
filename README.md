@@ -46,6 +46,8 @@ cp .env.example .env
 
 In der `.env` die Zugangsdaten zu MySQL eintragen (`DB_USERNAME`, `DB_PASSWORD`). Die Datenbank `intern_review` muss es noch nicht geben, die legt der nächste Schritt selbst an.
 
+Den MySQL-Server starten (siehe [Starten](#starten)), denn der nächste Schritt legt die Tabellen an.
+
 Dann einmal die Anwendung einrichten (Pakete installieren, Datenbank und Tabellen anlegen, Oberfläche bauen):
 
 ```bash
@@ -59,7 +61,15 @@ php artisan db:seed
 ```
 
 ### Starten
-Der MySQL-Server muss laufen. Dann Frontend und Backend der Anwendung starten:
+**1. MySQL-Server starten.** Läuft MySQL als Windows-Dienst, ist er schon gestartet. Bei einer Installation aus dem ZIP-Archiv in einem eigenen Terminal, mit den Pfaden der eigenen Installation:
+
+```bash
+<MySQL-Ordner>/bin/mysqld --defaults-file=<MySQL-Ordner>/my.ini --console
+```
+
+Der Server ist bereit, wenn „ready for connections“ erscheint. Das Terminal bleibt offen, solange man arbeitet. Beenden mit `<MySQL-Ordner>/bin/mysqladmin -u root shutdown`.
+
+**2. Anwendung starten.** In einem zweiten Terminal im Projektordner Frontend und Backend starten:
 
 ```bash
 composer run dev
