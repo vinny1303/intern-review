@@ -499,3 +499,19 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
 - **Praktikumsbericht:** Gliederung festgelegt (Einleitung, Betrieb, Projekte, Reflexion) und je Projekt die Punkte Ziel, Vorgehen, Umsetzung, Ergebnis. Die Abschnitte zum Einführungsprojekt und zu den Single-Use-Links geschrieben, vom Werkzeug sprachlich durchgesehen. Wegen des Umfangs von etwa 10 Seiten nur Technik, die eine Entscheidung, ein Problem oder der Kern des Projekts ist. Den Tech-Stack nur beim ersten Projekt ausführlich, danach die Unterschiede.
 - **Noch offen:** `my.ini` finden und MySQL starten, danach die Tests einmal gegen MySQL 26.10. Begründungen in der Technik-Tabelle des README, Werkzeugwahl, Verlauf mit den drei wichtigsten Stellen, Konzept Kapitel 9.
 - **Stand:** 460 Tests grün (in der Testumgebung des Werkzeugs, unverändert seit 16.11.).
+
+### 18.11.2026: Zwei eigene Pest-Tests, Testliste, Testarten
+
+- **Testliste („Zeigenplan“) im Konzept angelegt:** zehn Zeilen, woran sich zeigen lässt, dass die Anwendung funktioniert, jeweils mit Fall und erwartetem Ergebnis, abgeleitet aus den Abnahmekriterien „Rechnen“ und „Funktion“. Sie ist nachträglich entstanden, nicht vor dem Bauen. Die Spalte „Nachweis“ ist noch leer.
+- **Zwei Pest-Tests selbst geschrieben**, beide als Feature-Test über das Formular wie ein echter Betreuer:
+  - `AverageWithNotObservedTest` (Zeile 1): vier Noten und ein n.b. im Fachlichen, die Seite Entscheidung zeigt den Schnitt 3,00 und nicht 2,40.
+  - `ThresholdByInternshipTypeTest` (Zeile 5): im Fachlichen überall eine 3, also genau 3,00. Mit einem Dataset für zwei Zielgruppen: Die Azubi-Regel ist erfüllt (ab 3), die Festanstellungs-Regel nicht (ab 3,5).
+  - **Stolpersteine:** Den erwarteten Wert hatte ich zuerst im Test ausgerechnet. Heraus kam die Zahl 3 statt „3,00“, und der Test blieb grün, auch als im Code n.b. absichtlich als 0 zählte (in der Testumgebung des Werkzeugs geprüft). Weitere Fehler: das ganze Kriterium statt seiner ID als Schlüssel, `for()` mit vertauschten Argumenten, der falsche Typ beim Parameter, `evaluationResult` ohne Klammern, der Tippfehler „Treshold“ im Filter.
+  - **Gelernt:** Den erwarteten Wert von Hand ausrechnen und fest eintragen. Jeden neuen Test einmal absichtlich rot werden lassen. Ein Fall sollte aus genau einem Grund scheitern, deshalb keine zusätzlichen 1en im Persönlichen. `mapWithKeys()` und `combine()` bauen die Noten für das Formular, `+` statt Spread führt zwei Notenlisten zusammen, weil Spread Zahlen-Schlüssel neu nummeriert.
+  - Die zweite Variante (ein Praktikant, Zielgruppe wechseln) gibt es schon als Härtefall 8 in `UpdateInternTest`.
+- **Testarten nachgelesen:** Unit-, Integrations-, Feature- und End-to-End-Test, dazu Regressions-, Abnahme-, Smoke- und Mutationstest. Bei uns sind es fast nur Feature- und Integrationstests, bei einer Anwendung aus Formularen, Rechten und Datenbank vertretbar.
+- **Gefragt, warum bei 3 n.b. im Fachlichen beim Praxissemester kein „nicht belastbar“ erscheint:** Gerechnet wird richtig, angezeigt wird es nach O26 auf Übersicht und Matrix erst nach dem Abschließen, vorher als Vorschau auf der Seite Entscheidung. Offen: ein Hinweis direkt auf der Seite Einzelnoten.
+- **README:** Begründung bei Pest umformuliert, die Begründung bei der KI-Unterstützung ist noch leer.
+- **MySQL:** `mysqld` mit `--defaults-file` als erster Angabe und `--console`, ohne `-u root` (das gehört zum Client).
+- **Fehler gefunden (vom Werkzeug):** In `package.json` stand seit dem 17.11. `laravel-vite-pluginn`. Das Paket gibt es nicht, ein frisches `npm install` und damit `composer run setup` wären abgebrochen. Lokal fiel es nicht auf, weil das Paket schon installiert war. Korrigiert.
+- **Stand:** 463 Tests grün (in der Testumgebung des Werkzeugs).
