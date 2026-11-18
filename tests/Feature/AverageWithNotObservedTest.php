@@ -1,10 +1,10 @@
 <?php
 
-use App\Model\CriterionArea;
-use App\Model\Intern;
-use App\Model\User;
+use App\Enums\CriterionArea;
 use App\Models\Criterion;
 use App\Models\Department;
+use App\Models\Intern;
+use App\Models\User;
 use Database\Seeders\CriterionSeeder;
 
 it('zählt n.b nicht in den Schnitt fachlich', function () {
