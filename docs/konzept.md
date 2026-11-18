@@ -378,3 +378,25 @@ Wegen der späteren Integration in die Plattform gilt:
 O13 und O14 sind nicht mehr vergeben (am 26.10. gestrichen). O8, O9, O10 und O12 sind am 28.10. gestrichen, sie werden nicht mehr gebraucht. O34 ist am 09.11. gestrichen, die Frage ist mit O18, O23 und O40 beantwortet. Nummern werden nie neu vergeben, damit Verweise im Code und im Arbeitsjournal stimmen.
 
 ## 9. Nächste Schritte
+
+
+## Zeigenplan
+
+Zehn Zeilen woran zeigen, dass es funktioniert
+| Nr | Was wird gezeigt | Fall | Erwartet | Nachweis |
+| --- | --- | --- | --- | --- |
+| 1 | n.b zählt nicht in den Schnitt | Fachlich: Noten 4, 3, 3, 2 und zwei n.b | Schnitt 3,0 nicht 2 | |
+| 2 | Prüfblick ohne Eichteil | Eichteil nicht ausgefüllt | Prüfblick bleibt leer | |
+| 3 | Belastbar? je Bereich | 3 n.b in einem Bereich gegen 3 n.b auf drei Bereiche verteilt | einmal nicht belastbar, einmal belastbar | |
+| 4 | n.b Grenze hängt an der Zielgruppe | 2 n.b in einem Bericht | Praxissemester nicht belastbar, Festanstellung belastbar | |
+| 5 | Schwelle hängt an der Zielgruppe | fachlich 3, 3, 3, 4 (Schnitt 3,25), keine 1, Schnitt persönlich 3 | Azubi-Anwärter: erfüllt. Festanstellung und Praxissemester: nicht erfüllt (dort erst ab 3,5). Schülerpraktikum: entfällt | |
+| 6 | Vorschlag und Abweichung | Empfehlung des Betreuers weicht vom Vorschlag ab | als abweichend markiert | |
+| 7 | Praktikant anlegen mit Prüfung | "bis" vor "von" | verständliche Meldung, nichts gespeichert, keine weiße Seite | |
+| 8 | Fremder Bogen | zweiter Betreuer tippt die Adresse eines fremden Bogens ein | "Kein Zugriff" (403) | |
+| 9 | Ablauf mit Sperre | Betreuer schließt ab, Leiter gibt frei | danach für den Betreuer gespert, nach Freigabe für alle | |
+| 10 | Matrix | mehrere Praktikanten mit unterschiedlichen Schnitten | eine Zeile je Praktikant, Farbe mit Schnitt (ab 3,5 grün, ab 3,0 gelb, darunter rot) | |
+
+
+2 pest tests
+
+read me fertig machen
