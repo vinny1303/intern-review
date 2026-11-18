@@ -12,9 +12,9 @@ Sie löst die Excel-Datei „Bewertungsmatrix Praktika“ ab. Der Abteilungsleit
 | Datenbank | MySQL 26.10 | aktuellste Version für Integration mit Zielsystem |
 | Oberfläche | Blade mit Tailwind CSS 4 | Formulare und Tabellen, die der Server erzeugt. Das vermeidet unnötiges JavaScript |
 | Build | Vite 8 | baut das CSS |
-| Tests | Pest 4 | minimal klein für Tests |
+| Tests | Pest 4 | von der Aufgabe verlangt. Tests sind einfach lesbar, kurz und übersichtlich |
 | Formatierung | Laravel Pint | einfache Formatierung, funktioniert automatisch |
-| KI-Unterstützung | Claude Code mit Opus 5.5 | schnellere, sauberere und einfachere Bearbeitung und Erstellung der Anwendung |
+| KI-Unterstützung | Claude Code mit Opus 5.5 | |
 
 ## Einrichten und starten
 
