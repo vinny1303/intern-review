@@ -14,17 +14,17 @@ it('zählt n.b nicht in den Schnitt fachlich', function () {
     $mentor = User::factory()->for(Department::factory())->create();
     $intern = Intern::factory()->for($mentor, 'mentor')->create();
 
-    $criterias = Criterion::gradable()->where('area', CriterionArea::Technical)->take(5)->get();
+    $criteria = Criterion::gradable()->where('area', CriterionArea::Technical)->take(5)->get();
     // act
     // give student scores then and one n.b
     $this->actingAs($mentor)
         ->put(route('interns.evaluation.scores.update', $intern), [
             'scores' => [
-                $criterias[0]->id => '4',
-                $criterias[1]->id => '3',
-                $criterias[2]->id => '3',
-                $criterias[3]->id => '2',
-                $criterias[4]->id => 'nb',
+                $criteria[0]->id => '4',
+                $criteria[1]->id => '3',
+                $criteria[2]->id => '3',
+                $criteria[3]->id => '2',
+                $criteria[4]->id => 'nb',
             ],
         ])
         ->assertSessionHasNoErrors();
