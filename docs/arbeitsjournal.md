@@ -515,3 +515,16 @@ Am 26.10. lagen die Praxisaufgabe, die Bewertungsmaske (08), die Belegkarte (09)
 - **MySQL:** `mysqld` mit `--defaults-file` als erster Angabe und `--console`, ohne `-u root` (das gehört zum Client).
 - **Fehler gefunden (vom Werkzeug):** In `package.json` stand seit dem 17.11. `laravel-vite-pluginn`. Das Paket gibt es nicht, ein frisches `npm install` und damit `composer run setup` wären abgebrochen. Lokal fiel es nicht auf, weil das Paket schon installiert war. Korrigiert.
 - **Stand:** 463 Tests grün (in der Testumgebung des Werkzeugs).
+
+### 23.11.2026: README erweitert, Praktikumsbericht
+
+- **README selbst erweitert:**
+  - Neuer Abschnitt **Ablauf**: vom Anlegen über den Bewertungsbogen und das Abschließen bis zur Freigabe, mit den Status „zur Prüfung“ und „freigegeben“.
+  - Neuer Abschnitt **Fachbegriffe**: Zielgruppe, Bereich, Eichteil, Belegkarte, Einzelnoten, Etappen, Belastbar?, Schwelle, Vorschlag, Entscheidung, mit Verweis auf Kapitel 5 des Konzepts.
+  - **MySQL-Server starten** ist ein eigener Abschnitt vor dem Einrichten. Das Einrichten hat jetzt vier nummerierte Schritte.
+  - Neue Tabelle **Häufige Fehler**: fehlender Treiber, falsche Zugangsdaten, fehlendes Vite-Manifest, belegter Port.
+  - Begründung bei der KI-Unterstützung ergänzt, Node.js 22.12 oder neuer, Hinweis, dass die Testbenutzer nur für die lokale Entwicklung sind.
+- **MySQL starten:** `--defaults-file=\mysql8install\my.ini` fand die Datei nicht. Ein Pfad, der unter Windows mit `\` beginnt, zählt ab der Wurzel des Laufwerks. Richtig ist `.\mysql8install\my.ini` oder der volle Pfad.
+- **Praktikumsbericht (seit 19.11.):** die Abschnitte Vorgehen und Umsetzung zur Bewertungsmatrix geschrieben und vom Werkzeug durchsehen lassen. In der Umsetzung stehen drei Entscheidungen: das Datenmodell statt 51 Spalten, die Rechenregeln an einer Stelle („rechnen statt speichern“) und Rechte und Ablauf. Eine eigene „Besonderheit“ gibt es bei diesem Projekt bewusst nicht. Die Geschichten dazu kommen in die Reflexion.
+- **Noch offen:** in der Testliste die Spalte „Nachweis“ und die Zeilen 1 und 5 an die eigenen Tests anpassen, Werkzeugwahl, Verlauf mit den drei wichtigsten Stellen, Konzept Kapitel 9, Tests einmal gegen MySQL 26.10, im Bericht Ergebnis und Reflexion.
+- **Stand:** 463 Tests grün (in der Testumgebung des Werkzeugs, unverändert seit 18.11.).
